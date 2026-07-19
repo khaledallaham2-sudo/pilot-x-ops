@@ -9,8 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { relativeTime, initialsOf } from "@/lib/format";
-import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircle2, ArchiveX, User, Tag as TagIcon, Loader2, X } from "lucide-react";
+import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircle2, ArchiveX, User, Tag as TagIcon, Loader2, X, Sparkles, Wand2, Hand } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { generateReply, transformText, setConversationMode, takeOverConversation, returnToAi, recordDraftOutcome } from "@/lib/ai/ai.functions";
+
 
 type FilterKey = "all" | "mine" | "unassigned" | "pending" | "resolved" | "closed";
 
@@ -131,7 +134,19 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftInteractionId, setDraftInteractionId] = useState<string | null>(null);
+  const [draftMeta, setDraftMeta] = useState<{ confidence?: number; sources?: number } | null>(null);
+  const [originalDraft, setOriginalDraft] = useState<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const runGenerate = useServerFn(generateReply);
+  const runTransform = useServerFn(transformText);
+  const runSetMode = useServerFn(setConversationMode);
+  const runTakeOver = useServerFn(takeOverConversation);
+  const runReturnToAi = useServerFn(returnToAi);
+  const runRecordOutcome = useServerFn(recordDraftOutcome);
+
 
   const { data: conv } = useQuery({
     queryKey: ["conv", conversationId],
@@ -221,7 +236,12 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
         is_internal: mode === "note",
       });
       if (error) throw error;
-      setBody("");
+
+      if (mode === "reply" && draftInteractionId && orgId) {
+        const edited = body.trim() !== originalDraft.trim();
+        void runRecordOutcome({ data: { orgId, interactionId: draftInteractionId, conversationId, outcome: edited ? "edited" : "accepted" } }).catch(() => {});
+      }
+      setBody(""); setDraftInteractionId(null); setDraftMeta(null); setOriginalDraft("");
       qc.invalidateQueries({ queryKey: ["messages", conversationId] });
       qc.invalidateQueries({ queryKey: ["conv", conversationId] });
       qc.invalidateQueries({ queryKey: ["inbox"] });
@@ -229,6 +249,41 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
       toast.error(e instanceof Error ? e.message : "Failed to send");
     } finally { setSending(false); }
   }
+
+  async function generateDraft() {
+    if (!orgId || !conv) return;
+    setDraftLoading(true);
+    try {
+      const res = await runGenerate({ data: { conversationId } }) as unknown as { reply: string; confidence?: number; sources?: unknown[]; interactionId?: string };
+      setBody(res.reply);
+      setOriginalDraft(res.reply);
+      setDraftInteractionId(res.interactionId ?? null);
+      setDraftMeta({ confidence: res.confidence, sources: res.sources?.length });
+      setMode("reply");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to generate draft");
+    } finally { setDraftLoading(false); }
+  }
+
+  async function transform(action: "improve" | "shorter" | "friendlier" | "professional") {
+    if (!body.trim() || !orgId) return;
+    setDraftLoading(true);
+    try {
+      const res = await runTransform({ data: { orgId, text: body, mode: action } }) as unknown as { text: string };
+      setBody(res.text);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally { setDraftLoading(false); }
+  }
+
+
+  async function discardDraft() {
+    if (draftInteractionId && orgId) {
+      void runRecordOutcome({ data: { orgId, interactionId: draftInteractionId, conversationId, outcome: "discarded" } }).catch(() => {});
+    }
+    setBody(""); setDraftInteractionId(null); setDraftMeta(null); setOriginalDraft("");
+  }
+
 
   async function updateConv(patch: Record<string, unknown>) {
     const { error } = await supabase.from("conversations").update(patch as never).eq("id", conversationId);
@@ -280,10 +335,43 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
               {["low","normal","high","urgent"].map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Select value={conv.ai_mode ?? "human_only"} onValueChange={async (v) => {
+            try { await runSetMode({ data: { conversationId, mode: v as "human_only" | "copilot" | "ai_first" | "fully_automated" } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); }
+            catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); }
+          }}>
+            <SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="human_only" className="text-xs">Human only</SelectItem>
+              <SelectItem value="copilot" className="text-xs">Copilot</SelectItem>
+              <SelectItem value="ai_first" className="text-xs">AI-first</SelectItem>
+              <SelectItem value="fully_automated" className="text-xs">Automated</SelectItem>
+            </SelectContent>
+          </Select>
           <Button size="sm" variant="ghost" onClick={() => updateConv({ status: conv.status === "closed" ? "open" : "closed" })}>
             {conv.status === "closed" ? <ArchiveX className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
           </Button>
         </div>
+
+        {conv.ai_mode && conv.ai_mode !== "human_only" && !conv.ai_paused && (
+          <div className="px-4 py-2 border-b border-border bg-primary/5 flex items-center gap-2 text-xs">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <span>AI is handling this conversation ({conv.ai_mode.replace("_", " ")}).</span>
+            <Button size="sm" variant="outline" className="ml-auto h-6 gap-1"
+              onClick={async () => { try { await runTakeOver({ data: { conversationId } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); toast.success("You've taken over"); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>
+              <Hand className="h-3 w-3" /> Take over
+            </Button>
+          </div>
+        )}
+        {conv.ai_paused && conv.ai_mode && conv.ai_mode !== "human_only" && (
+          <div className="px-4 py-2 border-b border-border bg-warning/5 flex items-center gap-2 text-xs">
+            <Hand className="h-3.5 w-3.5 text-warning" />
+            <span>Human has taken over. AI is paused.</span>
+            <Button size="sm" variant="outline" className="ml-auto h-6 gap-1"
+              onClick={async () => { try { await runReturnToAi({ data: { conversationId } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); toast.success("Returned to AI"); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>
+              <Sparkles className="h-3 w-3" /> Return to AI
+            </Button>
+          </div>
+        )}
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {(messages ?? []).length === 0 && <div className="text-center text-xs text-muted-foreground py-8">No messages yet.</div>}
@@ -296,7 +384,31 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
           <div className="flex items-center gap-1 mb-2">
             <button onClick={() => setMode("reply")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "reply" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent/40"}`}><MessageSquare className="h-3 w-3" /> Reply</button>
             <button onClick={() => setMode("note")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "note" ? "bg-warning/20 text-warning" : "text-muted-foreground hover:bg-accent/40"}`}><StickyNote className="h-3 w-3" /> Internal note</button>
+            <div className="ml-auto flex items-center gap-1">
+              {mode === "reply" && (
+                <>
+                  <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={generateDraft} disabled={draftLoading}>
+                    {draftLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3 text-primary" />} Draft with AI
+                  </Button>
+                  {body.trim() && (
+                    <>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("improve")}><Wand2 className="h-3 w-3" /></Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("shorter")}>Shorten</Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("friendlier")}>Friendlier</Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("professional")}>Formal</Button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
+          {draftInteractionId && draftMeta && (
+            <div className="text-[11px] px-2 py-1 mb-2 bg-primary/5 border border-primary/20 rounded flex items-center gap-2">
+              <Sparkles className="h-3 w-3 text-primary" />
+              <span>AI draft · confidence {((draftMeta.confidence ?? 0) * 100).toFixed(0)}%{draftMeta.sources ? ` · ${draftMeta.sources} sources` : ""}</span>
+              <button className="ml-auto text-muted-foreground hover:text-foreground" onClick={discardDraft}>Discard</button>
+            </div>
+          )}
           <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -314,6 +426,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
             </Button>
           </div>
         </div>
+
       </div>
 
       {/* Right rail */}

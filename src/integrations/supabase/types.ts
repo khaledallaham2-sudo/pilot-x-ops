@@ -14,46 +14,550 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_agent_escalation_rules: {
+        Row: {
+          agent_id: string
+          config: Json
+          created_at: string
+          enabled: boolean
+          id: string
+          organization_id: string
+          reason: Database["public"]["Enums"]["escalation_reason"]
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          organization_id: string
+          reason: Database["public"]["Enums"]["escalation_reason"]
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          organization_id?: string
+          reason?: Database["public"]["Enums"]["escalation_reason"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_agent_escalation_rules_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_agent_escalation_rules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_agent_knowledge_sources: {
+        Row: {
+          agent_id: string
+          created_at: string
+          id: string
+          knowledge_source_id: string
+          organization_id: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          id?: string
+          knowledge_source_id: string
+          organization_id: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          id?: string
+          knowledge_source_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_agent_knowledge_sources_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_agent_knowledge_sources_knowledge_source_id_fkey"
+            columns: ["knowledge_source_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_agent_knowledge_sources_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_agents: {
         Row: {
+          activated_at: string | null
+          auto_send_enabled: boolean | null
+          confidence_threshold: number | null
+          conversation_mode:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           created_at: string
+          custom_instructions: string | null
+          description: string | null
           id: string
           instructions: string | null
           language: string | null
+          max_messages_before_escalation: number | null
+          model: string | null
           name: string
           organization_id: string
+          primary_language: string | null
           role: string | null
           status: Database["public"]["Enums"]["ai_agent_status"]
+          supported_languages: string[] | null
           tone: string | null
           updated_at: string
         }
         Insert: {
+          activated_at?: string | null
+          auto_send_enabled?: boolean | null
+          confidence_threshold?: number | null
+          conversation_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           created_at?: string
+          custom_instructions?: string | null
+          description?: string | null
           id?: string
           instructions?: string | null
           language?: string | null
+          max_messages_before_escalation?: number | null
+          model?: string | null
           name: string
           organization_id: string
+          primary_language?: string | null
           role?: string | null
           status?: Database["public"]["Enums"]["ai_agent_status"]
+          supported_languages?: string[] | null
           tone?: string | null
           updated_at?: string
         }
         Update: {
+          activated_at?: string | null
+          auto_send_enabled?: boolean | null
+          confidence_threshold?: number | null
+          conversation_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           created_at?: string
+          custom_instructions?: string | null
+          description?: string | null
           id?: string
           instructions?: string | null
           language?: string | null
+          max_messages_before_escalation?: number | null
+          model?: string | null
           name?: string
           organization_id?: string
+          primary_language?: string | null
           role?: string | null
           status?: Database["public"]["Enums"]["ai_agent_status"]
+          supported_languages?: string[] | null
           tone?: string | null
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "ai_agents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_escalations: {
+        Row: {
+          agent_id: string | null
+          conversation_id: string
+          created_at: string
+          detail: string | null
+          id: string
+          organization_id: string
+          reason: Database["public"]["Enums"]["escalation_reason"]
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          conversation_id: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          organization_id: string
+          reason: Database["public"]["Enums"]["escalation_reason"]
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          conversation_id?: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          organization_id?: string
+          reason?: Database["public"]["Enums"]["escalation_reason"]
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_escalations_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_escalations_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_escalations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_feedback: {
+        Row: {
+          actor_user_id: string | null
+          conversation_id: string | null
+          created_at: string
+          id: string
+          interaction_id: string | null
+          note: string | null
+          organization_id: string
+          outcome: Database["public"]["Enums"]["ai_feedback_outcome"]
+        }
+        Insert: {
+          actor_user_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          note?: string | null
+          organization_id: string
+          outcome: Database["public"]["Enums"]["ai_feedback_outcome"]
+        }
+        Update: {
+          actor_user_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          note?: string | null
+          organization_id?: string
+          outcome?: Database["public"]["Enums"]["ai_feedback_outcome"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_feedback_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_feedback_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: false
+            referencedRelation: "ai_interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_feedback_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_interactions: {
+        Row: {
+          actor_user_id: string | null
+          agent_id: string | null
+          confidence: number | null
+          conversation_id: string | null
+          created_at: string
+          error: string | null
+          escalation_reason:
+            | Database["public"]["Enums"]["escalation_reason"]
+            | null
+          escalation_triggered: boolean | null
+          estimated_cost: number | null
+          id: string
+          input_summary: string | null
+          input_tokens: number | null
+          is_playground: boolean | null
+          kind: Database["public"]["Enums"]["ai_interaction_kind"]
+          knowledge_article_ids: string[] | null
+          knowledge_source_ids: string[] | null
+          latency_ms: number | null
+          message_id: string | null
+          model: string | null
+          organization_id: string
+          output: string | null
+          output_tokens: number | null
+          suggested_actions: Json | null
+        }
+        Insert: {
+          actor_user_id?: string | null
+          agent_id?: string | null
+          confidence?: number | null
+          conversation_id?: string | null
+          created_at?: string
+          error?: string | null
+          escalation_reason?:
+            | Database["public"]["Enums"]["escalation_reason"]
+            | null
+          escalation_triggered?: boolean | null
+          estimated_cost?: number | null
+          id?: string
+          input_summary?: string | null
+          input_tokens?: number | null
+          is_playground?: boolean | null
+          kind: Database["public"]["Enums"]["ai_interaction_kind"]
+          knowledge_article_ids?: string[] | null
+          knowledge_source_ids?: string[] | null
+          latency_ms?: number | null
+          message_id?: string | null
+          model?: string | null
+          organization_id: string
+          output?: string | null
+          output_tokens?: number | null
+          suggested_actions?: Json | null
+        }
+        Update: {
+          actor_user_id?: string | null
+          agent_id?: string | null
+          confidence?: number | null
+          conversation_id?: string | null
+          created_at?: string
+          error?: string | null
+          escalation_reason?:
+            | Database["public"]["Enums"]["escalation_reason"]
+            | null
+          escalation_triggered?: boolean | null
+          estimated_cost?: number | null
+          id?: string
+          input_summary?: string | null
+          input_tokens?: number | null
+          is_playground?: boolean | null
+          kind?: Database["public"]["Enums"]["ai_interaction_kind"]
+          knowledge_article_ids?: string[] | null
+          knowledge_source_ids?: string[] | null
+          latency_ms?: number | null
+          message_id?: string | null
+          model?: string | null
+          organization_id?: string
+          output?: string | null
+          output_tokens?: number | null
+          suggested_actions?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_interactions_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_interactions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_interactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_interactions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_quality_reviews: {
+        Row: {
+          agent_id: string | null
+          conversation_id: string
+          created_at: string
+          id: string
+          interaction_id: string | null
+          organization_id: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          trigger: string
+          verdict: Database["public"]["Enums"]["quality_verdict"] | null
+        }
+        Insert: {
+          agent_id?: string | null
+          conversation_id: string
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          organization_id: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          trigger: string
+          verdict?: Database["public"]["Enums"]["quality_verdict"] | null
+        }
+        Update: {
+          agent_id?: string | null
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          organization_id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          trigger?: string
+          verdict?: Database["public"]["Enums"]["quality_verdict"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_quality_reviews_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quality_reviews_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quality_reviews_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: false
+            referencedRelation: "ai_interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_quality_reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_usage_records: {
+        Row: {
+          agent_id: string | null
+          conversation_id: string | null
+          created_at: string
+          estimated_cost: number | null
+          id: string
+          input_tokens: number | null
+          interaction_id: string | null
+          interaction_type: Database["public"]["Enums"]["ai_interaction_kind"]
+          latency_ms: number | null
+          model: string | null
+          organization_id: string
+          output_tokens: number | null
+          total_tokens: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          id?: string
+          input_tokens?: number | null
+          interaction_id?: string | null
+          interaction_type: Database["public"]["Enums"]["ai_interaction_kind"]
+          latency_ms?: number | null
+          model?: string | null
+          organization_id: string
+          output_tokens?: number | null
+          total_tokens?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          id?: string
+          input_tokens?: number | null
+          interaction_id?: string | null
+          interaction_type?: Database["public"]["Enums"]["ai_interaction_kind"]
+          latency_ms?: number | null
+          model?: string | null
+          organization_id?: string
+          output_tokens?: number | null
+          total_tokens?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_records_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_usage_records_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_usage_records_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: false
+            referencedRelation: "ai_interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_usage_records_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -240,63 +744,91 @@ export type Database = {
       }
       conversations: {
         Row: {
+          ai_agent_id: string | null
+          ai_auto_message_count: number | null
           ai_handled: boolean
+          ai_mode: Database["public"]["Enums"]["conversation_mode"] | null
+          ai_paused: boolean | null
           assigned_team_id: string | null
           assigned_user_id: string | null
           channel: Database["public"]["Enums"]["conversation_channel"]
           created_at: string
           customer_id: string | null
+          detected_language: string | null
           id: string
+          intent: string | null
           is_unread: boolean
           last_message_at: string
           last_message_preview: string | null
           message_count: number
           organization_id: string
           priority: Database["public"]["Enums"]["conversation_priority"]
+          sentiment: string | null
           snooze_until: string | null
           status: Database["public"]["Enums"]["conversation_status"]
           subject: string | null
           updated_at: string
         }
         Insert: {
+          ai_agent_id?: string | null
+          ai_auto_message_count?: number | null
           ai_handled?: boolean
+          ai_mode?: Database["public"]["Enums"]["conversation_mode"] | null
+          ai_paused?: boolean | null
           assigned_team_id?: string | null
           assigned_user_id?: string | null
           channel?: Database["public"]["Enums"]["conversation_channel"]
           created_at?: string
           customer_id?: string | null
+          detected_language?: string | null
           id?: string
+          intent?: string | null
           is_unread?: boolean
           last_message_at?: string
           last_message_preview?: string | null
           message_count?: number
           organization_id: string
           priority?: Database["public"]["Enums"]["conversation_priority"]
+          sentiment?: string | null
           snooze_until?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           subject?: string | null
           updated_at?: string
         }
         Update: {
+          ai_agent_id?: string | null
+          ai_auto_message_count?: number | null
           ai_handled?: boolean
+          ai_mode?: Database["public"]["Enums"]["conversation_mode"] | null
+          ai_paused?: boolean | null
           assigned_team_id?: string | null
           assigned_user_id?: string | null
           channel?: Database["public"]["Enums"]["conversation_channel"]
           created_at?: string
           customer_id?: string | null
+          detected_language?: string | null
           id?: string
+          intent?: string | null
           is_unread?: boolean
           last_message_at?: string
           last_message_preview?: string | null
           message_count?: number
           organization_id?: string
           priority?: Database["public"]["Enums"]["conversation_priority"]
+          sentiment?: string | null
           snooze_until?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           subject?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "conversations_ai_agent_id_fkey"
+            columns: ["ai_agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "conversations_assigned_team_id_fkey"
             columns: ["assigned_team_id"]
@@ -426,8 +958,10 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
+          embedding_generated_at: string | null
           id: string
           organization_id: string
+          published_at: string | null
           source_id: string | null
           title: string
           updated_at: string
@@ -436,8 +970,10 @@ export type Database = {
         Insert: {
           body?: string | null
           created_at?: string
+          embedding_generated_at?: string | null
           id?: string
           organization_id: string
+          published_at?: string | null
           source_id?: string | null
           title: string
           updated_at?: string
@@ -446,8 +982,10 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
+          embedding_generated_at?: string | null
           id?: string
           organization_id?: string
+          published_at?: string | null
           source_id?: string | null
           title?: string
           updated_at?: string
@@ -466,6 +1004,137 @@ export type Database = {
             columns: ["source_id"]
             isOneToOne: false
             referencedRelation: "knowledge_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      knowledge_chunks: {
+        Row: {
+          content: string
+          created_at: string
+          embedding: string | null
+          id: string
+          knowledge_article_id: string | null
+          knowledge_source_id: string | null
+          metadata: Json
+          organization_id: string
+          token_estimate: number | null
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          knowledge_article_id?: string | null
+          knowledge_source_id?: string | null
+          metadata?: Json
+          organization_id: string
+          token_estimate?: number | null
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          knowledge_article_id?: string | null
+          knowledge_source_id?: string | null
+          metadata?: Json
+          organization_id?: string
+          token_estimate?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_chunks_knowledge_article_id_fkey"
+            columns: ["knowledge_article_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "knowledge_chunks_knowledge_source_id_fkey"
+            columns: ["knowledge_source_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "knowledge_chunks_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      knowledge_gaps: {
+        Row: {
+          created_at: string
+          example_customer_message: string | null
+          first_seen_at: string
+          frequency: number
+          id: string
+          last_seen_at: string
+          normalized_question: string
+          organization_id: string
+          related_conversation_id: string | null
+          resolved_article_id: string | null
+          status: Database["public"]["Enums"]["knowledge_gap_status"]
+          suggested_title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          example_customer_message?: string | null
+          first_seen_at?: string
+          frequency?: number
+          id?: string
+          last_seen_at?: string
+          normalized_question: string
+          organization_id: string
+          related_conversation_id?: string | null
+          resolved_article_id?: string | null
+          status?: Database["public"]["Enums"]["knowledge_gap_status"]
+          suggested_title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          example_customer_message?: string | null
+          first_seen_at?: string
+          frequency?: number
+          id?: string
+          last_seen_at?: string
+          normalized_question?: string
+          organization_id?: string
+          related_conversation_id?: string | null
+          resolved_article_id?: string | null
+          status?: Database["public"]["Enums"]["knowledge_gap_status"]
+          suggested_title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_gaps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "knowledge_gaps_related_conversation_id_fkey"
+            columns: ["related_conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "knowledge_gaps_resolved_article_id_fkey"
+            columns: ["resolved_article_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_articles"
             referencedColumns: ["id"]
           },
         ]
@@ -656,6 +1325,10 @@ export type Database = {
           country: string | null
           created_at: string
           created_by: string | null
+          default_ai_agent_id: string | null
+          default_ai_mode:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           id: string
           industry: string | null
           logo_url: string | null
@@ -673,6 +1346,10 @@ export type Database = {
           country?: string | null
           created_at?: string
           created_by?: string | null
+          default_ai_agent_id?: string | null
+          default_ai_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           id?: string
           industry?: string | null
           logo_url?: string | null
@@ -690,6 +1367,10 @@ export type Database = {
           country?: string | null
           created_at?: string
           created_by?: string | null
+          default_ai_agent_id?: string | null
+          default_ai_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
           id?: string
           industry?: string | null
           logo_url?: string | null
@@ -702,7 +1383,15 @@ export type Database = {
           updated_at?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "organizations_default_ai_agent_id_fkey"
+            columns: ["default_ai_agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -1020,6 +1709,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
         Args: {
           _country?: string
@@ -1041,6 +1731,21 @@ export type Database = {
         Returns: boolean
       }
       is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
+      match_knowledge_chunks: {
+        Args: {
+          _agent: string
+          _embedding: string
+          _limit?: number
+          _org: string
+        }
+        Returns: {
+          content: string
+          id: string
+          knowledge_article_id: string
+          knowledge_source_id: string
+          similarity: number
+        }[]
+      }
       my_org_ids: { Args: never; Returns: string[] }
       org_role: {
         Args: { _org: string; _user: string }
@@ -1048,7 +1753,24 @@ export type Database = {
       }
     }
     Enums: {
-      ai_agent_status: "draft" | "active" | "paused"
+      ai_agent_status: "draft" | "active" | "paused" | "testing"
+      ai_feedback_outcome:
+        | "accepted"
+        | "edited"
+        | "discarded"
+        | "human_takeover_after_response"
+        | "escalated"
+        | "resolved"
+        | "reopened"
+      ai_interaction_kind:
+        | "copilot_reply"
+        | "automatic_reply"
+        | "summary"
+        | "rewrite"
+        | "translation"
+        | "classification"
+        | "playground"
+        | "embedding"
       automation_status: "draft" | "active" | "paused"
       conversation_channel:
         | "email"
@@ -1057,6 +1779,11 @@ export type Database = {
         | "social"
         | "api"
         | "portal"
+      conversation_mode:
+        | "human_only"
+        | "copilot"
+        | "ai_first"
+        | "fully_automated"
       conversation_priority: "low" | "normal" | "high" | "urgent"
       conversation_status:
         | "open"
@@ -1064,10 +1791,33 @@ export type Database = {
         | "snoozed"
         | "resolved"
         | "closed"
+      escalation_reason:
+        | "human_requested"
+        | "low_confidence"
+        | "negative_sentiment"
+        | "angry_sentiment"
+        | "billing_keyword"
+        | "refund_keyword"
+        | "legal_keyword"
+        | "security_keyword"
+        | "vip_customer"
+        | "max_messages"
+        | "tag_match"
+        | "high_priority"
+        | "ai_failure"
+        | "manual"
+      knowledge_gap_status: "open" | "planned" | "resolved" | "ignored"
       knowledge_source_kind: "website" | "upload" | "manual" | "api"
       knowledge_source_status: "pending" | "crawling" | "ready" | "error"
       member_role: "owner" | "admin" | "manager" | "agent" | "viewer"
       message_kind: "customer" | "agent" | "ai" | "note" | "system"
+      quality_verdict:
+        | "good"
+        | "needs_improvement"
+        | "incorrect"
+        | "missing_knowledge"
+        | "correct_escalation"
+        | "unnecessary_escalation"
       task_status: "todo" | "in_progress" | "done"
       ticket_priority: "low" | "normal" | "high" | "urgent"
       ticket_status:
@@ -1204,15 +1954,65 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      ai_agent_status: ["draft", "active", "paused"],
+      ai_agent_status: ["draft", "active", "paused", "testing"],
+      ai_feedback_outcome: [
+        "accepted",
+        "edited",
+        "discarded",
+        "human_takeover_after_response",
+        "escalated",
+        "resolved",
+        "reopened",
+      ],
+      ai_interaction_kind: [
+        "copilot_reply",
+        "automatic_reply",
+        "summary",
+        "rewrite",
+        "translation",
+        "classification",
+        "playground",
+        "embedding",
+      ],
       automation_status: ["draft", "active", "paused"],
       conversation_channel: ["email", "chat", "sms", "social", "api", "portal"],
+      conversation_mode: [
+        "human_only",
+        "copilot",
+        "ai_first",
+        "fully_automated",
+      ],
       conversation_priority: ["low", "normal", "high", "urgent"],
       conversation_status: ["open", "pending", "snoozed", "resolved", "closed"],
+      escalation_reason: [
+        "human_requested",
+        "low_confidence",
+        "negative_sentiment",
+        "angry_sentiment",
+        "billing_keyword",
+        "refund_keyword",
+        "legal_keyword",
+        "security_keyword",
+        "vip_customer",
+        "max_messages",
+        "tag_match",
+        "high_priority",
+        "ai_failure",
+        "manual",
+      ],
+      knowledge_gap_status: ["open", "planned", "resolved", "ignored"],
       knowledge_source_kind: ["website", "upload", "manual", "api"],
       knowledge_source_status: ["pending", "crawling", "ready", "error"],
       member_role: ["owner", "admin", "manager", "agent", "viewer"],
       message_kind: ["customer", "agent", "ai", "note", "system"],
+      quality_verdict: [
+        "good",
+        "needs_improvement",
+        "incorrect",
+        "missing_knowledge",
+        "correct_escalation",
+        "unnecessary_escalation",
+      ],
       task_status: ["todo", "in_progress", "done"],
       ticket_priority: ["low", "normal", "high", "urgent"],
       ticket_status: [
