@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/app/settings")({
 });
 
 const NAV = ["General", "Workspace", "Channels", "Inbox", "AI", "Knowledge", "Team", "Roles & permissions", "Notifications", "Business hours", "SLA policies", "Customer portal", "Chat widget", "Integrations", "API keys", "Webhooks", "Billing", "Security", "Audit log", "Data & privacy"];
+
 
 function Settings() {
   const [active, setActive] = useState("General");
