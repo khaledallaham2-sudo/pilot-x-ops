@@ -68,6 +68,27 @@ export function withApi<TBody = unknown>(
         return apiRateLimited(rl.policy === "fail_closed" ? 30 : 60);
       }
 
+      // 2b. BILLING QUOTA (Stage G). Rate limits protect infrastructure;
+      // usage limits protect commercial packaging. Both must pass. AI
+      // invocations are additionally checked for the `ai_interactions`
+      // metric — token/cost limits are enforced inside `logInteraction`
+      // once the LLM response arrives.
+      try {
+        await assertUsageLimit(auth.organizationId, "api_requests", 1);
+        if (opts.bucket === "ai") {
+          await assertUsageLimit(auth.organizationId, "ai_interactions", 1);
+        }
+      } catch (err) {
+        if (err instanceof BillingError) {
+          const status = err.code === BILLING_ERROR.subscription_required ? 402 : 402;
+          return apiError(status, "billing_limit", err.message, undefined, {
+            "x-billing-error": err.code,
+            ...(err.metric ? { "x-billing-metric": err.metric } : {}),
+          });
+        }
+        throw err;
+      }
+
       // 3. BODY
       let bodyRaw: unknown = null;
       let bodyText = "";
