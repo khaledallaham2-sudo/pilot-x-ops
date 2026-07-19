@@ -19,7 +19,11 @@ function Settings() {
       <div className="grid grid-cols-[240px_1fr] h-full">
         <aside className="border-r border-border p-3 overflow-y-auto">
           {NAV.map((n) => (
-            <button key={n} onClick={() => setActive(n)} className={`w-full text-left px-2.5 py-1.5 rounded-md text-[13px] ${active === n ? "bg-accent" : "text-muted-foreground hover:bg-accent/60"}`}>{n}</button>
+            n === "Channels" ? (
+              <Link key={n} to="/app/settings/channels" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
+            ) : (
+              <button key={n} onClick={() => setActive(n)} className={`w-full text-left px-2.5 py-1.5 rounded-md text-[13px] ${active === n ? "bg-accent" : "text-muted-foreground hover:bg-accent/60"}`}>{n}</button>
+            )
           ))}
         </aside>
         <div className="p-6 max-w-3xl">
