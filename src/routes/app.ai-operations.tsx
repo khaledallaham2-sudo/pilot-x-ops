@@ -1,32 +1,82 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
-import { Sparkles, Activity, AlertTriangle, ThumbsUp, ThumbsDown, MessageSquare } from "lucide-react";
-import { AI_AGENTS, KNOWLEDGE_GAPS } from "@/lib/mock-data";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentOrg } from "@/lib/auth";
+import { Sparkles, AlertTriangle, ThumbsUp, ThumbsDown, MessageSquare, DollarSign, TrendingUp } from "lucide-react";
+import { relativeTime } from "@/lib/format";
 
 export const Route = createFileRoute("/app/ai-operations")({
   head: () => ({ meta: [{ title: "AI Operations — OpsPilot" }] }),
   component: AIOps,
 });
 
-const REVIEW_QUEUE = [
-  { q: "How do I connect Shopify subscription plans?", agent: "Alex", outcome: "Escalated", reason: "Low confidence 0.42", csat: null },
-  { q: "Where can I find my invoice history?", agent: "Alex", outcome: "Resolved", reason: "High confidence", csat: 5 },
-  { q: "Refund not received after 10 days", agent: "Maya", outcome: "Human corrected", reason: "Incorrect policy quoted", csat: 3 },
-  { q: "SLA on enterprise webhooks?", agent: "Nova", outcome: "Escalated", reason: "Knowledge gap", csat: null },
-  { q: "Can I bulk update customer tags?", agent: "Alex", outcome: "Escalated", reason: "Feature not documented", csat: null },
-];
-
 function AIOps() {
+  const { orgId } = useCurrentOrg();
+
+  const { data: kpis } = useQuery({
+    queryKey: ["ai-ops-kpis", orgId], enabled: !!orgId,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 7 * 86400_000).toISOString();
+      const [{ data: interactions }, { data: escalations }, { data: usage }, { data: feedback }] = await Promise.all([
+        supabase.from("ai_interactions").select("id, confidence, escalation_triggered, kind").eq("organization_id", orgId!).gte("created_at", since),
+        supabase.from("ai_escalations").select("id, reason").eq("organization_id", orgId!).gte("created_at", since),
+        supabase.from("ai_usage_records").select("estimated_cost, total_tokens").eq("organization_id", orgId!).gte("created_at", since),
+        supabase.from("ai_feedback").select("outcome").eq("organization_id", orgId!).gte("created_at", since),
+      ]);
+      const totalInteractions = interactions?.length ?? 0;
+      const avgConf = interactions && interactions.length > 0
+        ? interactions.filter((i) => i.confidence != null).reduce((a, i) => a + (i.confidence ?? 0), 0) / Math.max(1, interactions.filter((i) => i.confidence != null).length)
+        : 0;
+      const escalated = escalations?.length ?? 0;
+      const totalCost = (usage ?? []).reduce((a, u) => a + Number(u.estimated_cost ?? 0), 0);
+      const totalTokens = (usage ?? []).reduce((a, u) => a + Number(u.total_tokens ?? 0), 0);
+      const discarded = (feedback ?? []).filter((f) => f.outcome === "discarded").length;
+      const accepted = (feedback ?? []).filter((f) => f.outcome === "accepted").length;
+      return { totalInteractions, avgConf, escalated, totalCost, totalTokens, discarded, accepted };
+    },
+  });
+
+  const { data: escalations } = useQuery({
+    queryKey: ["ai-escalations", orgId], enabled: !!orgId,
+    queryFn: async () => (await supabase.from("ai_escalations").select("id, reason, summary, created_at, conversation_id, resolved_at").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
+  });
+
+  const { data: reviews } = useQuery({
+    queryKey: ["ai-reviews", orgId], enabled: !!orgId,
+    queryFn: async () => (await supabase.from("ai_quality_reviews").select("id, trigger, status, created_at, conversation_id").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
+  });
+
+  const { data: gaps } = useQuery({
+    queryKey: ["kn-gaps", orgId], enabled: !!orgId,
+    queryFn: async () => (await supabase.from("knowledge_gaps").select("id, question, frequency, last_asked_at, status").eq("organization_id", orgId!).order("frequency", { ascending: false }).limit(10)).data ?? [],
+  });
+
+  const { data: reasons } = useQuery({
+    queryKey: ["esc-reasons", orgId], enabled: !!orgId,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 30 * 86400_000).toISOString();
+      const { data } = await supabase.from("ai_escalations").select("reason").eq("organization_id", orgId!).gte("created_at", since);
+      const counts = new Map<string, number>();
+      (data ?? []).forEach((r) => counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1));
+      const total = Array.from(counts.values()).reduce((a, b) => a + b, 0) || 1;
+      return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ label: k.replace(/_/g, " "), pct: Math.round((v / total) * 100) }));
+    },
+  });
+
+  const resolutionRate = kpis && kpis.totalInteractions > 0 ? Math.round(((kpis.totalInteractions - kpis.escalated) / kpis.totalInteractions) * 100) : 0;
+
   return (
-    <AppShell title="AI Operations" subtitle="What your AI team is doing right now">
+    <AppShell title="AI Operations" subtitle="Last 7 days">
       <div className="p-6 max-w-[1600px] space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
           {[
-            { l: "AI conversations today", v: "1,284", i: MessageSquare },
-            { l: "AI resolved", v: "74%", i: ThumbsUp },
-            { l: "Human escalations", v: "18%", i: AlertTriangle },
-            { l: "Avg confidence", v: "0.82", i: Sparkles },
-            { l: "Human corrections", v: "8%", i: ThumbsDown },
+            { l: "AI interactions", v: kpis?.totalInteractions ?? 0, i: MessageSquare },
+            { l: "Resolution rate", v: `${resolutionRate}%`, i: ThumbsUp },
+            { l: "Escalations", v: kpis?.escalated ?? 0, i: AlertTriangle },
+            { l: "Avg confidence", v: kpis ? kpis.avgConf.toFixed(2) : "—", i: Sparkles },
+            { l: "Drafts discarded", v: kpis?.discarded ?? 0, i: ThumbsDown },
+            { l: "AI cost (est.)", v: kpis ? `$${kpis.totalCost.toFixed(4)}` : "—", i: DollarSign },
           ].map((k) => (
             <div key={k.l} className="rounded-xl border border-border bg-surface p-4">
               <div className="flex items-center justify-between">
@@ -40,25 +90,23 @@ function AIOps() {
 
         <div className="grid lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-5">
-            <div className="text-sm font-medium mb-1">Quality review queue</div>
-            <div className="text-xs text-muted-foreground mb-4">Conversations flagged for manager review</div>
+            <div className="text-sm font-medium mb-1">Recent escalations</div>
+            <div className="text-xs text-muted-foreground mb-4">Conversations the AI handed off to a human</div>
             <div className="space-y-2">
-              {REVIEW_QUEUE.map((r, i) => (
-                <div key={i} className="p-3 rounded-lg border border-border hover:border-primary/30 cursor-pointer">
+              {(escalations ?? []).length === 0 && <div className="text-xs text-muted-foreground py-8 text-center">No escalations yet.</div>}
+              {(escalations ?? []).map((e) => (
+                <div key={e.id} className="p-3 rounded-lg border border-border">
                   <div className="flex items-start gap-3">
                     <div className="flex-1">
-                      <div className="text-[13px]">{r.q}</div>
+                      <div className="text-[13px]">{e.summary ?? "(no summary)"}</div>
                       <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                        <span className="flex items-center gap-1"><Sparkles className="h-2.5 w-2.5" />{r.agent}</span>
-                        · <span>{r.reason}</span>
-                        {r.csat && <span>· CSAT {r.csat}/5</span>}
+                        <span className="capitalize">{e.reason?.replace(/_/g, " ")}</span>
+                        <span>· {relativeTime(e.created_at)}</span>
                       </div>
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded shrink-0 ${
-                      r.outcome === "Resolved" ? "bg-success/15 text-success" :
-                      r.outcome === "Escalated" ? "bg-warning/15 text-warning" :
-                      "bg-destructive/15 text-destructive"
-                    }`}>{r.outcome}</span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded shrink-0 ${e.resolved_at ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>
+                      {e.resolved_at ? "Resolved" : "Open"}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -67,25 +115,27 @@ function AIOps() {
 
           <div className="space-y-4">
             <div className="rounded-xl border border-border bg-surface p-5">
-              <div className="text-sm font-medium mb-3">Top escalation reasons</div>
+              <div className="text-sm font-medium mb-3 flex items-center gap-2"><TrendingUp className="h-3.5 w-3.5 text-primary" /> Top escalation reasons</div>
               <div className="space-y-2 text-xs">
-                {[["Billing questions", 32], ["Low confidence", 28], ["VIP customer", 18], ["Technical bugs", 12], ["Refund policy", 10]].map(([l, v]) => (
-                  <div key={l as string}>
-                    <div className="flex justify-between mb-1"><span>{l}</span><span className="text-muted-foreground">{v}%</span></div>
-                    <div className="h-1.5 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary" style={{ width: `${v}%` }} /></div>
+                {(reasons ?? []).length === 0 && <div className="text-muted-foreground">No data yet.</div>}
+                {(reasons ?? []).map((r) => (
+                  <div key={r.label}>
+                    <div className="flex justify-between mb-1"><span className="capitalize">{r.label}</span><span className="text-muted-foreground">{r.pct}%</span></div>
+                    <div className="h-1.5 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary" style={{ width: `${r.pct}%` }} /></div>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-5">
-              <div className="text-sm font-medium mb-3">Agent performance</div>
+              <div className="text-sm font-medium mb-3">Quality review queue</div>
               <div className="space-y-2">
-                {AI_AGENTS.filter((a) => a.status === "Active").map((a) => (
-                  <div key={a.id} className="flex items-center gap-2 text-xs">
-                    <div className="h-6 w-6 rounded-md bg-primary/15 text-primary flex items-center justify-center text-[9px] font-semibold">{a.initials}</div>
-                    <div className="flex-1">{a.name}</div>
-                    <div className="text-muted-foreground">{a.resolution}%</div>
+                {(reviews ?? []).length === 0 && <div className="text-xs text-muted-foreground">No items to review.</div>}
+                {(reviews ?? []).map((r) => (
+                  <div key={r.id} className="text-xs flex items-center gap-2">
+                    <span className="capitalize flex-1 truncate">{r.trigger?.replace(/_/g, " ")}</span>
+                    <span className="text-muted-foreground">{relativeTime(r.created_at)}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${r.status === "pending" ? "bg-warning/15 text-warning" : "bg-success/15 text-success"}`}>{r.status}</span>
                   </div>
                 ))}
               </div>
@@ -94,12 +144,13 @@ function AIOps() {
         </div>
 
         <div className="rounded-xl border border-border bg-surface p-5">
-          <div className="flex items-center gap-2 mb-4"><Activity className="h-4 w-4 text-primary" /><div className="text-sm font-medium">Active knowledge gaps</div></div>
+          <div className="flex items-center gap-2 mb-4"><AlertTriangle className="h-4 w-4 text-warning" /><div className="text-sm font-medium">Knowledge gaps</div></div>
           <div className="grid md:grid-cols-2 gap-3">
-            {KNOWLEDGE_GAPS.map((g, i) => (
-              <div key={i} className="p-3 rounded-lg bg-muted/40 border border-border">
+            {(gaps ?? []).length === 0 && <div className="text-xs text-muted-foreground col-span-2">The AI hasn't reported any gaps yet.</div>}
+            {(gaps ?? []).map((g) => (
+              <div key={g.id} className="p-3 rounded-lg bg-muted/40 border border-border">
                 <div className="text-[13px]">{g.question}</div>
-                <div className="text-[11px] text-muted-foreground mt-1">{g.frequency} asks · last {g.lastAsked}</div>
+                <div className="text-[11px] text-muted-foreground mt-1">{g.frequency} asks · last {relativeTime(g.last_asked_at)}</div>
               </div>
             ))}
           </div>
