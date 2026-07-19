@@ -488,6 +488,65 @@ export type Database = {
           },
         ]
       }
+      ai_response_locks: {
+        Row: {
+          ai_interaction_id: string | null
+          completed_at: string | null
+          conversation_id: string
+          created_at: string
+          organization_id: string
+          source_message_id: string
+          status: string
+        }
+        Insert: {
+          ai_interaction_id?: string | null
+          completed_at?: string | null
+          conversation_id: string
+          created_at?: string
+          organization_id: string
+          source_message_id: string
+          status?: string
+        }
+        Update: {
+          ai_interaction_id?: string | null
+          completed_at?: string | null
+          conversation_id?: string
+          created_at?: string
+          organization_id?: string
+          source_message_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_response_locks_ai_interaction_id_fkey"
+            columns: ["ai_interaction_id"]
+            isOneToOne: false
+            referencedRelation: "ai_interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_response_locks_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_response_locks_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_response_locks_source_message_id_fkey"
+            columns: ["source_message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage_records: {
         Row: {
           agent_id: string | null
@@ -1139,6 +1198,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "chat_visitors"
             referencedColumns: ["id"]
           },
         ]
@@ -2326,6 +2392,48 @@ export type Database = {
           },
         ]
       }
+      visitor_message_rate_limits: {
+        Row: {
+          bucket_kind: string
+          count: number
+          id: string
+          organization_id: string
+          visitor_session_id: string
+          window_start: string
+        }
+        Insert: {
+          bucket_kind: string
+          count?: number
+          id?: string
+          organization_id: string
+          visitor_session_id: string
+          window_start: string
+        }
+        Update: {
+          bucket_kind?: string
+          count?: number
+          id?: string
+          organization_id?: string
+          visitor_session_id?: string
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitor_message_rate_limits_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visitor_message_rate_limits_visitor_session_id_fkey"
+            columns: ["visitor_session_id"]
+            isOneToOne: false
+            referencedRelation: "visitor_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visitor_sessions: {
         Row: {
           channel_account_id: string
@@ -2394,6 +2502,48 @@ export type Database = {
           },
         ]
       }
+      widget_signing_secrets: {
+        Row: {
+          channel_account_id: string
+          created_at: string
+          organization_id: string
+          rotated_at: string | null
+          rotated_from: string | null
+          secret: string
+        }
+        Insert: {
+          channel_account_id: string
+          created_at?: string
+          organization_id: string
+          rotated_at?: string | null
+          rotated_from?: string | null
+          secret: string
+        }
+        Update: {
+          channel_account_id?: string
+          created_at?: string
+          organization_id?: string
+          rotated_at?: string | null
+          rotated_from?: string | null
+          secret?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "widget_signing_secrets_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: true
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "widget_signing_secrets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -2447,6 +2597,15 @@ export type Database = {
           channel_account_id: string
           organization_id: string
         }[]
+      }
+      visitor_rate_limit_consume: {
+        Args: {
+          _kind: string
+          _org: string
+          _visitor_session: string
+          _window_seconds?: number
+        }
+        Returns: number
       }
     }
     Enums: {
