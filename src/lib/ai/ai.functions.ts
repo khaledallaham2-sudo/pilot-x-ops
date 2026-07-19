@@ -149,7 +149,7 @@ async function retrieve(
   void supabase;
   const { data, error } = await supabaseAdmin.rpc("match_knowledge_chunks", {
     _org: orgId,
-    _agent: agentId,
+    _agent: agentId as unknown as string,
     _embedding: emb as unknown as string,
     _limit: limit,
   });
