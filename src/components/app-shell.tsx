@@ -141,7 +141,7 @@ export function AppShell({ children, title, subtitle, actions }: { children: Rea
                 <div className="h-7 w-7 rounded-md bg-gradient-to-br from-chart-4 to-primary flex items-center justify-center text-[11px] font-semibold text-primary-foreground">{orgInitials}</div>
                 <div className="flex-1 text-left overflow-hidden">
                   <div className="text-[13px] font-medium truncate">{membership?.organizations.name ?? "Loading…"}</div>
-                  <div className="text-[11px] text-muted-foreground truncate capitalize">{membership?.role ?? ""}{membership?.organizations.plan ? ` · ${membership.organizations.plan}` : ""}</div>
+                  <div className="text-[11px] text-muted-foreground truncate capitalize">{membership?.role ?? ""}{membership?.organizations?.plan ? ` · ${membership.organizations.plan}` : ""}</div>
                 </div>
                 <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
