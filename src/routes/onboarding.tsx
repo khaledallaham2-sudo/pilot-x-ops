@@ -80,8 +80,15 @@ function Onboarding() {
       toast.success("Workspace ready");
       nav({ to: "/app", replace: true });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Failed to complete onboarding";
-      toast.error(msg);
+      // Log full detail server-side via console (captured by Lovable) but
+      // show the user a concise, actionable message + stable error code.
+      console.error("[onboarding] failed", e);
+      const raw = e instanceof Error ? e.message : String(e ?? "");
+      let msg = "We couldn't finish setting up your workspace. Please try again.";
+      if (/plan_limit_reached/i.test(raw)) msg = "Your plan's limit was reached. Contact support.";
+      else if (/Not authorized/i.test(raw)) msg = "Session expired — please sign in again.";
+      else if (/duplicate key|unique/i.test(raw)) msg = "A workspace with that name already exists.";
+      toast.error(msg, { description: `Error code: ONBOARDING_FAILED` });
     } finally {
       setSaving(false);
     }
