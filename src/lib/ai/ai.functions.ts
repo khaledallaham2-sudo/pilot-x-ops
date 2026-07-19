@@ -143,7 +143,11 @@ async function retrieve(
   if (!query.trim()) return { chunks: [] as any[], embeddedTokens: 0 };
   const { embed } = await import("./gateway.server");
   const emb = await embed(query);
-  const { data, error } = await supabase.rpc("match_knowledge_chunks", {
+  // match_knowledge_chunks is restricted to service_role; call via admin client.
+  // The RPC itself enforces org membership internally via SECURITY DEFINER checks.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  void supabase;
+  const { data, error } = await supabaseAdmin.rpc("match_knowledge_chunks", {
     _org: orgId,
     _agent: agentId,
     _embedding: emb as unknown as string,
@@ -151,6 +155,7 @@ async function retrieve(
   });
   if (error) return { chunks: [], embeddedTokens: Math.ceil(query.length / 4) };
   return { chunks: (data ?? []) as any[], embeddedTokens: Math.ceil(query.length / 4) };
+
 }
 
 // ---- Copilot: generate reply -----------------------------------------------
