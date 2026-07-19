@@ -229,7 +229,7 @@ export const generateReply = createServerFn({ method: "POST" })
 
     const messages = [
       { role: "system" as const, content: buildSystemPrompt(agent, chunks, "copilot") },
-      ...history.map((m: any) => ({ role: (m.kind === "customer" ? "user" : "assistant") as const, content: m.body })),
+      ...history.map((m: any) => ({ role: (m.kind === "customer" ? "user" as const : "assistant" as const), content: m.body })),
     ];
     if (data.asCustomerMessage) messages.push({ role: "user" as const, content: data.asCustomerMessage });
 
@@ -375,7 +375,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
         json: true,
         messages: [
           { role: "system", content: buildSystemPrompt(agent, chunks, "auto") },
-          ...history.map((m: any) => ({ role: (m.kind === "customer" ? "user" : "assistant") as const, content: m.body })),
+          ...history.map((m: any) => ({ role: (m.kind === "customer" ? "user" as const : "assistant" as const), content: m.body })),
         ],
       });
     } catch (e: any) {
@@ -403,7 +403,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
       knowledge_source_ids: chunks.map((c: any) => c.knowledge_source_id).filter(Boolean),
       knowledge_article_ids: chunks.map((c: any) => c.knowledge_article_id).filter(Boolean),
       escalation_triggered: !!escalate_reason,
-      escalation_reason: escalate_reason,
+      escalation_reason: escalate_reason as any,
     });
 
     if (escalate_reason) {
@@ -421,7 +421,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
       kind: "ai",
       body: parsed.reply,
       is_internal: false,
-      metadata: { interaction_id: interactionId, agent_id: agent.id, confidence: parsed.confidence },
+      author_name: agent.name,
     });
     await supabase
       .from("conversations")
@@ -537,7 +537,7 @@ export const takeOverConversation = createServerFn({ method: "POST" })
       .eq("id", conv.id);
     await context.supabase.from("conversation_events").insert({
       conversation_id: conv.id, organization_id: conv.organization_id,
-      actor_user_id: context.userId, kind: "human_takeover",
+      actor_user_id: context.userId, event_type: "human_takeover",
     });
     return { ok: true };
   });
@@ -554,7 +554,7 @@ export const returnToAi = createServerFn({ method: "POST" })
       .update({ ai_paused: false }).eq("id", conv.id);
     await context.supabase.from("conversation_events").insert({
       conversation_id: conv.id, organization_id: conv.organization_id,
-      actor_user_id: context.userId, kind: "returned_to_ai",
+      actor_user_id: context.userId, event_type: "returned_to_ai",
     });
     return { ok: true };
   });
@@ -576,7 +576,7 @@ export const recordDraftOutcome = createServerFn({ method: "POST" })
     });
     // Add to quality review queue if edited significantly or discarded
     if (data.outcome === "discarded") {
-      await context.supabase.from("ai_quality_reviews").insert({
+      if (data.conversationId) await context.supabase.from("ai_quality_reviews").insert({
         organization_id: data.orgId,
         conversation_id: data.conversationId,
         interaction_id: data.interactionId,
