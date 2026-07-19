@@ -22,10 +22,25 @@ export type OrgMembership = {
   };
 };
 
+/**
+ * Explicit tri-state:
+ *   - "hydrating"       — first paint; getSession()/INITIAL_SESSION not yet resolved.
+ *   - "authenticated"   — session + user known-good.
+ *   - "unauthenticated" — no session; safe to redirect to /login.
+ *
+ * Route guards MUST NOT treat "hydrating" as "unauthenticated". A transient
+ * network failure during hydration must fail closed to "unauthenticated"
+ * (never remain "hydrating" forever) but only after getSession() has
+ * definitively settled.
+ */
+export type AuthStatus = "hydrating" | "authenticated" | "unauthenticated";
+
 type AuthCtx = {
+  status: AuthStatus;
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  /** @deprecated prefer `status === "hydrating"`. Kept for existing callers. */
   loading: boolean;
   signOut: () => Promise<void>;
   refetchProfile: () => Promise<void>;
@@ -34,11 +49,18 @@ type AuthCtx = {
 const AuthContext = createContext<AuthCtx | undefined>(undefined);
 const CURRENT_ORG_KEY = "opspilot.currentOrgId";
 
+// onAuthStateChange fires for many non-identity events (TOKEN_REFRESHED
+// hourly and on tab focus, PASSWORD_RECOVERY, MFA_CHALLENGE_VERIFIED, etc.).
+// We only reload the profile / mutate app state on true identity changes.
+// A successful TOKEN_REFRESHED keeps the same user/session; supabase-js
+// updates its own session store — we don't need to refetch the profile.
+const IDENTITY_EVENTS = new Set(["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "INITIAL_SESSION"]);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>("hydrating");
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
   const qc = useQueryClient();
 
   async function loadProfile(uid: string) {
@@ -47,35 +69,84 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    let hydrated = false;
+    let lastUserId: string | null | undefined;
+
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      // Ignore events that don't change identity — TOKEN_REFRESHED in
+      // particular fires ~hourly and on tab focus; reloading the profile
+      // then is unnecessary and thrashes downstream queries.
+      if (!IDENTITY_EVENTS.has(event)) {
+        // Still keep the session object fresh so bearer-token attachers
+        // that read from context stay current, but do not touch user/profile.
+        setSession(s);
+        return;
+      }
+
       setSession(s);
-      setUser(s?.user ?? null);
+      const nextUser = s?.user ?? null;
+      setUser(nextUser);
+
       if (event === "SIGNED_OUT") {
         setProfile(null);
+        setStatus("unauthenticated");
         try { localStorage.removeItem(CURRENT_ORG_KEY); } catch { /* noop */ }
         qc.clear();
-      } else if (s?.user) {
-        // defer to avoid deadlocks
-        setTimeout(() => { void loadProfile(s.user.id); }, 0);
+        lastUserId = null;
+        hydrated = true;
+        return;
       }
+
+      if (nextUser) {
+        setStatus("authenticated");
+        // Only reload the profile when the user identity actually changed.
+        // Same-user INITIAL_SESSION on tab re-focus should not refetch.
+        if (nextUser.id !== lastUserId) {
+          lastUserId = nextUser.id;
+          setTimeout(() => { void loadProfile(nextUser.id); }, 0);
+        }
+      } else {
+        setStatus("unauthenticated");
+        lastUserId = null;
+      }
+      hydrated = true;
     });
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      if (data.session?.user) void loadProfile(data.session.user.id).finally(() => setLoading(false));
-      else setLoading(false);
-    });
+    // Bounded hydration: fail closed to "unauthenticated" if getSession()
+    // rejects or hangs. A network blip during boot must never leave the
+    // app stuck in "hydrating" forever (previously the spinner could stick
+    // because setLoading(false) only ran inside .finally() on the happy path).
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (hydrated) return; // onAuthStateChange already resolved it
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+        if (data.session?.user) {
+          lastUserId = data.session.user.id;
+          setStatus("authenticated");
+          void loadProfile(data.session.user.id);
+        } else {
+          setStatus("unauthenticated");
+        }
+        hydrated = true;
+      })
+      .catch((err) => {
+        console.warn("[auth] getSession() failed during hydration; treating as unauthenticated", err);
+        if (hydrated) return;
+        setStatus("unauthenticated");
+        hydrated = true;
+      });
 
     return () => { sub.subscription.unsubscribe(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value: AuthCtx = {
+    status,
     session,
     user,
     profile,
-    loading,
+    loading: status === "hydrating",
     signOut: async () => { await supabase.auth.signOut(); },
     refetchProfile: async () => { if (user) await loadProfile(user.id); },
   };
