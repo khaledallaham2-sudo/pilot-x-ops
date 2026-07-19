@@ -2,7 +2,7 @@
 // signature verification, subscription normalization, form encoding).
 // Provider I/O and DB triggers are covered by other suites.
 
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
 import { __testing } from "@/lib/billing/providers/stripe.server";
 import { BillingProviderError } from "@/lib/billing/providers/types";
