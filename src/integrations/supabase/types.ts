@@ -1279,6 +1279,59 @@ export type Database = {
           },
         ]
       }
+      billing_usage_ledger: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string
+          metadata: Json
+          metric: string
+          occurred_at: string
+          organization_id: string
+          period_end: string | null
+          period_start: string | null
+          quantity: number
+          source_id: string | null
+          source_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          metadata?: Json
+          metric: string
+          occurred_at?: string
+          organization_id: string
+          period_end?: string | null
+          period_start?: string | null
+          quantity: number
+          source_id?: string | null
+          source_type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          metadata?: Json
+          metric?: string
+          occurred_at?: string
+          organization_id?: string
+          period_end?: string | null
+          period_start?: string | null
+          quantity?: number
+          source_id?: string | null
+          source_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_usage_ledger_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_hours: {
         Row: {
           after_hours_behavior: string
@@ -3783,6 +3836,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      billing_current_period: {
+        Args: { _org: string }
+        Returns: {
+          period_end: string
+          period_start: string
+        }[]
+      }
       billing_effective_entitlement: {
         Args: { _feature: string; _org: string }
         Returns: {
@@ -3793,6 +3853,10 @@ export type Database = {
           subscription_status: string
           value_type: string
         }[]
+      }
+      billing_usage_current_period: {
+        Args: { _metric: string; _org: string }
+        Returns: number
       }
       can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
