@@ -82,9 +82,9 @@ export const publishArticle = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: article, error } = await supabase
       .from("knowledge_articles")
-      .select("id, organization_id, title, body, knowledge_source_id")
+      .select("id, organization_id, title, body, source_id")
       .eq("id", data.articleId)
-      .maybeSingle();
+      .maybeSingle<{ id: string; organization_id: string; title: string; body: string | null; source_id: string | null }>();
     if (error || !article) throw new Error("Article not found");
     await assertMember(context, article.organization_id);
 
@@ -100,7 +100,7 @@ export const publishArticle = createServerFn({ method: "POST" })
       totalTokens += Math.ceil(content.length / 4);
       await supabaseAdmin.from("knowledge_chunks").insert({
         organization_id: article.organization_id,
-        knowledge_source_id: article.knowledge_source_id,
+        knowledge_source_id: article.source_id,
         knowledge_article_id: article.id,
         content,
         embedding: embedding as unknown as string,
@@ -109,8 +109,9 @@ export const publishArticle = createServerFn({ method: "POST" })
     }
     await supabase
       .from("knowledge_articles")
-      .update({ published_at: new Date().toISOString(), embedding_generated_at: new Date().toISOString(), status: "published" })
+      .update({ published_at: new Date().toISOString(), embedding_generated_at: new Date().toISOString() })
       .eq("id", article.id);
+
 
     await supabase.from("audit_logs").insert({
       organization_id: article.organization_id,
