@@ -170,7 +170,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     queryKey: ["messages", conversationId],
     queryFn: async () => {
       const { data } = await supabase.from("messages")
-        .select("id, kind, body, is_internal, created_at, author_name, author_user_id")
+        .select("id, kind, body, is_internal, created_at, author_name, author_user_id, delivery_status, error_detail")
         .eq("conversation_id", conversationId).order("created_at", { ascending: true });
       return data ?? [];
     },
