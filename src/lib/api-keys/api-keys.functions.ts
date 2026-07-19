@@ -199,7 +199,7 @@ export const revokeApiKey = createServerFn({ method: "POST" })
       action: "api_key.revoked",
       entity_type: "api_key",
       entity_id: row.id,
-      metadata: sanitizeAuditMetadata({ name: row.name, prefix: row.key_prefix }),
+      metadata: sanitizeAuditMetadata({ name: row.name, prefix: row.key_prefix }) as any,
     });
 
     return { ok: true };
