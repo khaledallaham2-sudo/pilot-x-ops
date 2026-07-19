@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Home, Inbox, Ticket, Users, Building2, Sparkles, BookOpen, Zap, BarChart3,
-  CheckSquare, UsersRound, Globe, Puzzle, Settings, Search, Bell, HelpCircle,
+  CheckSquare, UsersRound, Globe, Puzzle, Settings, Search, Bell, HelpCircle, Webhook,
   Sun, Moon, ChevronsUpDown, Activity, Loader2, Plus, LogOut, Check,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
