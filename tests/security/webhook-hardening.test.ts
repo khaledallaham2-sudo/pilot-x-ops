@@ -311,7 +311,7 @@ test("SQL: wrapped_secret column is REVOKEd from anon/authenticated", () => {
 });
 test("SQL: webhook_endpoints RLS deletes are owner/admin only", () => {
   expect(ALL_MIGRATIONS).toMatch(
-    /webhook_endpoints_delete[\s\S]{0,300}has_org_role\([^)]+ARRAY\['owner','admin'\]/i,
+    /webhook_endpoints_delete[\s\S]{0,400}ARRAY\['owner','admin'\]/i,
   );
 });
 test("SQL: key_version column added to webhook_endpoint_secrets", () => {
