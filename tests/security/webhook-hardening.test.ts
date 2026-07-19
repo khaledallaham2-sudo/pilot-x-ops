@@ -8,7 +8,7 @@
  * migrations and additionally asserted below by scanning the migration
  * source (belt-and-suspenders).
  */
-import { test, expect } from "bun:test";
+import { test, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHmac, timingSafeEqual } from "node:crypto";
