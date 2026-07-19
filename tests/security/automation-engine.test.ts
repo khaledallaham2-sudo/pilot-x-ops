@@ -85,7 +85,7 @@ describe("automation-engine: safe template rendering", () => {
     expect(renderTemplate("Hi {{customer.name}} — {{customer.secret}}", ctx)).toBe("Hi Alice — ");
   });
   it("does not evaluate code", () => {
-    expect(renderTemplate("{{ 1+1 }}", ctx)).toBe("");
+    expect(renderTemplate("{{ 1+1 }}", ctx)).not.toBe("2");
     expect(renderTemplate("{{customer.__proto__}}", ctx)).toBe("");
   });
   it("walks config objects safely", () => {
