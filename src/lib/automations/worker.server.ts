@@ -5,6 +5,9 @@ import {
   executeAutomation, loadMatchingAutomations, type QueueEvent,
 } from "./engine.server";
 import { MAX_WEBHOOK_ACTIONS_PER_CHAIN } from "./registry";
+import { assertUsageLimit, recordUsage } from "@/lib/billing/usage.server";
+import { BillingError } from "@/lib/billing/entitlements.server";
+import { MAX_WEBHOOK_ACTIONS_PER_CHAIN } from "./registry";
 
 export async function processAutomationBatch(limit = 25): Promise<{
   claimed: number; runs_created: number; runs_skipped: number; runs_failed: number;
