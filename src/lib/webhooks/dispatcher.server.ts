@@ -227,10 +227,15 @@ export async function processDeliveryBatch(limit = 25): Promise<{
       });
       succeeded++;
     } else {
-      const isTerminal = d.attempt_count >= d.max_attempts;
+      // Permanent 4xx (non-retryable) → mark dead immediately regardless of
+      // remaining attempts, so we don't hammer a badly-configured endpoint.
+      const isTerminal = !outcome.retryable || d.attempt_count >= d.max_attempts;
       const nextAt = isTerminal
         ? null
-        : new Date(Date.now() + nextAttemptDelaySeconds(d.attempt_count) * 1000).toISOString();
+        : new Date(
+            Date.now() +
+              nextAttemptDelaySeconds(d.attempt_count, outcome.retry_after_seconds) * 1000,
+          ).toISOString();
       await admin
         .from("webhook_deliveries")
         .update({
@@ -239,6 +244,7 @@ export async function processDeliveryBatch(limit = 25): Promise<{
           last_response_excerpt: outcome.excerpt,
           last_duration_ms: outcome.duration_ms,
           last_error: outcome.error,
+          claim_expires_at: null,
           ...(nextAt ? { next_attempt_at: nextAt } : {}),
         })
         .eq("id", d.id);
