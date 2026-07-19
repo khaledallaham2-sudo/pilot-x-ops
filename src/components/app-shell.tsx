@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Home, Inbox, Ticket, Users, Building2, Sparkles, BookOpen, Zap, BarChart3,
   CheckSquare, UsersRound, Globe, Puzzle, Settings, Search, Bell, HelpCircle, Webhook,
-  Sun, Moon, ChevronsUpDown, Activity, Loader2, Plus, LogOut, Check,
+  Sun, Moon, ChevronsUpDown, Activity, Loader2, Plus, LogOut, Check, Code2,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Logo } from "./logo";
@@ -34,7 +34,7 @@ const NAV = [
   { to: "/app/team", icon: UsersRound, label: "Team" },
   { to: "/app/portal", icon: Globe, label: "Customer Portal" },
   { to: "/app/integrations", icon: Puzzle, label: "Integrations" },
-  { to: "/app/webhooks", icon: Webhook, label: "Webhooks" },
+  { to: "/app/developer", icon: Code2, label: "Developer" },
   { to: "/app/settings", icon: Settings, label: "Settings" },
 ] as const;
 
