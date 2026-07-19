@@ -70,23 +70,22 @@ export const Route = createFileRoute("/api/v1/conversations/$id/messages")({
           if (typeof body.body !== "string" || body.body.trim().length === 0 || body.body.length > 32_000) {
             const e: any = new Error("`body` is required (1-32000 chars)"); e.status = 400; e.code = "validation_failed"; throw e;
           }
-          // Author kind is tightly whitelisted. External integrations MUST
-          // NOT impersonate a specific human user — we never accept
-          // author_user_id from external callers.
-          const kind = (body.kind ?? "system") as string;
-          if (!ALLOWED_KINDS.includes(kind as AllowedKind)) {
-            const e: any = new Error("`kind` must be one of: customer, ai, system"); e.status = 400; e.code = "validation_failed"; throw e;
+          // Reject any attempt to specify `kind` — external API messages
+          // are always `system`. Prevents impersonation of customers,
+          // human agents, or AI via the public API.
+          if ("kind" in body) {
+            const e: any = new Error("`kind` cannot be set from the external API; messages are always `system`");
+            e.status = 400; e.code = "validation_failed"; throw e;
           }
           if (body.author_name != null && (typeof body.author_name !== "string" || body.author_name.length > 200)) {
             const e: any = new Error("Invalid author_name"); e.status = 400; e.code = "validation_failed"; throw e;
           }
-          body.kind = kind;
           return body;
         },
       }, async (ctx) => {
         const conv = await loadConv(ctx.params.id, ctx.auth.organizationId);
         if (!conv) return apiNotFound();
-        const kind = ctx.body.kind as AllowedKind;
+        const kind: AllowedKind = "system";
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.from("messages").insert({
           conversation_id: ctx.params.id,
