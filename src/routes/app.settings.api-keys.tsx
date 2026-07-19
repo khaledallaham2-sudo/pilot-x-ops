@@ -97,7 +97,7 @@ function ApiKeysPage() {
           <EmptyState
             icon={KeyRound}
             title="No API keys yet"
-            description="Create a key to give scripts, integrations, or your own backend access to OpsPilot."
+            body="Create a key to give scripts, integrations, or your own backend access to OpsPilot."
             action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4 mr-1.5" /> New key</Button>}
           />
         ) : (
