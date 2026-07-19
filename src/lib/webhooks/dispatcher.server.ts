@@ -218,6 +218,7 @@ export async function processDeliveryBatch(limit = 25): Promise<{
           last_response_excerpt: outcome.excerpt,
           last_duration_ms: outcome.duration_ms,
           last_error: null,
+          claim_expires_at: null,
           delivered_at: new Date().toISOString(),
         })
         .eq("id", d.id);
