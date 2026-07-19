@@ -3,7 +3,7 @@
 //   <script src="https://<app>/api/public/widget.js" data-opspilot-key="pk_..." defer></script>
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/api/public/widget[.]js")({
+export const Route = createFileRoute("/api/public/widget.js")({
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, {

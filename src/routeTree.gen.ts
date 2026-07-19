@@ -19,6 +19,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
 import { Route as AppTicketsRouteImport } from './routes/app.tickets'
 import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as AppTasksRouteImport } from './routes/app.tasks'
@@ -35,7 +36,10 @@ import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
 import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
+import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
+import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
+import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -86,6 +90,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const WidgetEmbedRoute = WidgetEmbedRouteImport.update({
+  id: '/widget/embed',
+  path: '/widget/embed',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppTicketsRoute = AppTicketsRouteImport.update({
   id: '/tickets',
@@ -167,9 +176,24 @@ const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
   path: '/channels',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const ApiPublicWidgetDotjsRoute = ApiPublicWidgetDotjsRouteImport.update({
+  id: '/api/public/widget.js',
+  path: '/api/public/widget.js',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
   id: '/api/public/email/inbound',
   path: '/api/public/email/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatSessionRoute = ApiPublicChatSessionRouteImport.update({
+  id: '/api/public/chat/session',
+  path: '/api/public/chat/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
+  id: '/api/public/chat/messages',
+  path: '/api/public/chat/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -198,8 +222,12 @@ export interface FileRoutesByFullPath {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesByTo {
@@ -226,8 +254,12 @@ export interface FileRoutesByTo {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/widget/embed': typeof WidgetEmbedRoute
   '/app': typeof AppIndexRoute
+  '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesById {
@@ -256,8 +288,12 @@ export interface FileRoutesById {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
+  '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRouteTypes {
@@ -287,8 +323,12 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/widget/embed'
     | '/app/'
+    | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/api/public/chat/messages'
+    | '/api/public/chat/session'
     | '/api/public/email/inbound'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -315,8 +355,12 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/widget/embed'
     | '/app'
+    | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/api/public/chat/messages'
+    | '/api/public/chat/session'
     | '/api/public/email/inbound'
   id:
     | '__root__'
@@ -344,8 +388,12 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/widget/embed'
     | '/app/'
+    | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/api/public/chat/messages'
+    | '/api/public/chat/session'
     | '/api/public/email/inbound'
   fileRoutesById: FileRoutesById
 }
@@ -359,6 +407,10 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WidgetEmbedRoute: typeof WidgetEmbedRoute
+  ApiPublicWidgetDotjsRoute: typeof ApiPublicWidgetDotjsRoute
+  ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
+  ApiPublicChatSessionRoute: typeof ApiPublicChatSessionRoute
   ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
 }
 
@@ -433,6 +485,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/widget/embed': {
+      id: '/widget/embed'
+      path: '/widget/embed'
+      fullPath: '/widget/embed'
+      preLoaderRoute: typeof WidgetEmbedRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/tickets': {
       id: '/app/tickets'
@@ -546,11 +605,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsChannelsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/api/public/widget.js': {
+      id: '/api/public/widget.js'
+      path: '/api/public/widget.js'
+      fullPath: '/api/public/widget.js'
+      preLoaderRoute: typeof ApiPublicWidgetDotjsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/email/inbound': {
       id: '/api/public/email/inbound'
       path: '/api/public/email/inbound'
       fullPath: '/api/public/email/inbound'
       preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat/session': {
+      id: '/api/public/chat/session'
+      path: '/api/public/chat/session'
+      fullPath: '/api/public/chat/session'
+      preLoaderRoute: typeof ApiPublicChatSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat/messages': {
+      id: '/api/public/chat/messages'
+      path: '/api/public/chat/messages'
+      fullPath: '/api/public/chat/messages'
+      preLoaderRoute: typeof ApiPublicChatMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -618,6 +698,10 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WidgetEmbedRoute: WidgetEmbedRoute,
+  ApiPublicWidgetDotjsRoute: ApiPublicWidgetDotjsRoute,
+  ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
+  ApiPublicChatSessionRoute: ApiPublicChatSessionRoute,
   ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
 }
 export const routeTree = rootRouteImport
