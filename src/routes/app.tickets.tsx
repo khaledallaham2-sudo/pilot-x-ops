@@ -38,7 +38,7 @@ function Tickets() {
     queryFn: async () => {
       let q = supabase.from("tickets").select("id, number, title, status, priority, created_at, customers(id, full_name), companies(id, name)")
         .eq("organization_id", orgId!).order("created_at", { ascending: false });
-      if (filter !== "all") q = q.eq("status", filter);
+      if (filter !== "all") q = q.eq("status", filter as "open");
       const { data } = await q;
       return data ?? [];
     },
@@ -158,7 +158,7 @@ function TicketEditDialog({ ticketId, onClose, onChange }: { ticketId: string; o
   const [comment, setComment] = useState("");
 
   async function update(patch: Record<string, unknown>) {
-    await supabase.from("tickets").update(patch).eq("id", ticketId);
+    await supabase.from("tickets").update(patch as never).eq("id", ticketId);
     qc.invalidateQueries({ queryKey: ["ticket", ticketId] });
     onChange();
   }

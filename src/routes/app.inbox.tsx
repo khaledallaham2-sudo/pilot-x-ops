@@ -231,7 +231,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
   }
 
   async function updateConv(patch: Record<string, unknown>) {
-    const { error } = await supabase.from("conversations").update(patch).eq("id", conversationId);
+    const { error } = await supabase.from("conversations").update(patch as never).eq("id", conversationId);
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["conv", conversationId] });
     qc.invalidateQueries({ queryKey: ["inbox"] });

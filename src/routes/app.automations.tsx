@@ -37,7 +37,7 @@ function Automations() {
     qc.invalidateQueries({ queryKey: ["automations"] });
   }
   async function setStatus(id: string, s: string) {
-    await supabase.from("automations").update({ status: s }).eq("id", id);
+    await supabase.from("automations").update({ status: s as "draft" | "active" | "paused" }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["automations"] });
   }
 

@@ -54,7 +54,7 @@ function Team() {
   }
 
   async function changeRole(mid: string, role: string) {
-    const { error } = await supabase.from("organization_members").update({ role }).eq("id", mid);
+    const { error } = await supabase.from("organization_members").update({ role: role as "owner" }).eq("id", mid);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["members"] });
   }
