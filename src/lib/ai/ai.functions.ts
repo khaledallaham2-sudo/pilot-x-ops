@@ -719,6 +719,19 @@ export const setAgentStatus = createServerFn({ method: "POST" })
         .from("ai_agent_knowledge_sources").select("*", { count: "exact", head: true }).eq("agent_id", agent.id);
       if (!agent.custom_instructions?.trim()) throw new Error("Add instructions before activating");
       if (agent.auto_send_enabled && (count ?? 0) === 0) throw new Error("Assign at least one knowledge source before enabling auto-send");
+      // Billing: active_ai_agents is a gauge metric — check the live count
+      // BEFORE the activation write. Already-active agents (no state change)
+      // do not trigger this branch.
+      if (agent.status !== "active") {
+        const { assertUsageLimit } = await import("@/lib/billing/usage.server");
+        const { BillingError } = await import("@/lib/billing/entitlements.server");
+        try {
+          await assertUsageLimit(agent.organization_id, "active_ai_agents", 1);
+        } catch (err) {
+          if (err instanceof BillingError) throw new Error(err.message);
+          throw err;
+        }
+      }
     }
     await context.supabase
       .from("ai_agents")
