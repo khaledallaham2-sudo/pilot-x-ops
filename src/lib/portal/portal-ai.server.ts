@@ -135,7 +135,7 @@ Respond with STRICT JSON: {"reply": string, "confidence": number 0..1, "answered
   const cost = estimateCost(result.model, result.input_tokens, result.output_tokens);
   const { data: interaction } = await supabaseAdmin.from("ai_interactions").insert({
     organization_id: ctx.organizationId,
-    agent_id: (agent?.id as string | undefined) ?? null,
+    agent_id: agent?.id ?? null,
     kind: "portal_assistant",
     model: result.model,
     input_summary: question.slice(0, 300),
@@ -152,7 +152,7 @@ Respond with STRICT JSON: {"reply": string, "confidence": number 0..1, "answered
   if (interaction?.id) {
     await supabaseAdmin.from("ai_usage_records").insert({
       organization_id: ctx.organizationId,
-      agent_id: (agent?.id as string | undefined) ?? null,
+      agent_id: agent?.id ?? null,
       interaction_id: interaction.id,
       interaction_type: "portal_assistant",
       model: result.model,
