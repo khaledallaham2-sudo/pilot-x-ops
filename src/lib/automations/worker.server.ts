@@ -5,6 +5,8 @@ import {
   executeAutomation, loadMatchingAutomations, type QueueEvent,
 } from "./engine.server";
 import { MAX_WEBHOOK_ACTIONS_PER_CHAIN } from "./registry";
+import { assertUsageLimit, recordUsage } from "@/lib/billing/usage.server";
+import { BillingError } from "@/lib/billing/entitlements.server";
 
 export async function processAutomationBatch(limit = 25): Promise<{
   claimed: number; runs_created: number; runs_skipped: number; runs_failed: number;
@@ -22,6 +24,19 @@ export async function processAutomationBatch(limit = 25): Promise<{
       const webhookBudget = { remaining: MAX_WEBHOOK_ACTIONS_PER_CHAIN };
 
       for (const auto of automations) {
+        // Billing enforcement (Stage G). Refuse to schedule a new run once
+        // the org has exhausted its automation_runs quota for the period.
+        // Idempotency below still absorbs duplicates on retry.
+        try {
+          await assertUsageLimit(ev.organization_id, "automation_runs", 1);
+        } catch (err) {
+          if (err instanceof BillingError) {
+            runsSkipped++;
+            continue; // silently skip; the event stays processed after the loop
+          }
+          throw err;
+        }
+
         // Idempotency: unique (automation_id, source_event_id).
         const { data: inserted, error: insErr } = await admin
           .from("automation_runs")
@@ -41,6 +56,16 @@ export async function processAutomationBatch(limit = 25): Promise<{
           throw insErr;
         }
         const runId = inserted!.id as string;
+
+        // Meter usage. Idempotency key = run id, so worker crash + reclaim
+        // of the same run (which produces the same runId once inserted)
+        // cannot double-charge.
+        await recordUsage({
+          orgId: ev.organization_id, metric: "automation_runs", quantity: 1,
+          sourceType: "automation_run", sourceId: runId,
+          idempotencyKey: `arun:${runId}`,
+          metadata: { automation_id: auto.id, event_type: ev.event_type },
+        }).catch((e) => console.error("[billing.usage] automation metering failed", e.message));
 
         // Set chain depth in a session variable so trigger-based emitters can
         // forward it (prevents unbounded automation loops via cascading writes).

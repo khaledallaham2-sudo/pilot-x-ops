@@ -69,6 +69,33 @@ async function logInteraction(supabase: any, row: Record<string, unknown>) {
       estimated_cost: row.estimated_cost ?? null,
       latency_ms: row.latency_ms ?? null,
     });
+
+    // Billing usage ledger (Stage F). Deterministic keys tied to the
+    // interaction id — worker retries, webhook replays and duplicated
+    // AI ingestions cannot double count. Best-effort: never block the
+    // AI request on a metering failure, but log for observability.
+    try {
+      const { recordUsage } = await import("@/lib/billing/usage.server");
+      const { AI_COST_LEDGER_SCALE } = await import("@/lib/billing/features");
+      const orgId = row.organization_id as string;
+      const iid = data.id as string;
+      const inTok = Number(row.input_tokens ?? 0);
+      const outTok = Number(row.output_tokens ?? 0);
+      const costUsd = Number(row.estimated_cost ?? 0);
+      await Promise.all([
+        recordUsage({ orgId, metric: "ai_interactions", quantity: 1,
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_int:${iid}` }),
+        inTok > 0 ? recordUsage({ orgId, metric: "ai_input_tokens", quantity: inTok,
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_in:${iid}` }) : Promise.resolve({ recorded: false }),
+        outTok > 0 ? recordUsage({ orgId, metric: "ai_output_tokens", quantity: outTok,
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_out:${iid}` }) : Promise.resolve({ recorded: false }),
+        costUsd > 0 ? recordUsage({ orgId, metric: "ai_estimated_cost",
+          quantity: Math.round(costUsd * AI_COST_LEDGER_SCALE),
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_cost:${iid}` }) : Promise.resolve({ recorded: false }),
+      ]);
+    } catch (err) {
+      console.error("[billing.usage] logInteraction metering failed", (err as Error).message);
+    }
   }
   return data?.id as string | undefined;
 }
@@ -692,6 +719,19 @@ export const setAgentStatus = createServerFn({ method: "POST" })
         .from("ai_agent_knowledge_sources").select("*", { count: "exact", head: true }).eq("agent_id", agent.id);
       if (!agent.custom_instructions?.trim()) throw new Error("Add instructions before activating");
       if (agent.auto_send_enabled && (count ?? 0) === 0) throw new Error("Assign at least one knowledge source before enabling auto-send");
+      // Billing: active_ai_agents is a gauge metric — check the live count
+      // BEFORE the activation write. Already-active agents (no state change)
+      // do not trigger this branch.
+      if (agent.status !== "active") {
+        const { assertUsageLimit } = await import("@/lib/billing/usage.server");
+        const { BillingError } = await import("@/lib/billing/entitlements.server");
+        try {
+          await assertUsageLimit(agent.organization_id, "active_ai_agents", 1);
+        } catch (err) {
+          if (err instanceof BillingError) throw new Error(err.message);
+          throw err;
+        }
+      }
     }
     await context.supabase
       .from("ai_agents")

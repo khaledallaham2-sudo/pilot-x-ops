@@ -19,6 +19,9 @@ import {
   releaseIdempotency,
   validIdempotencyKey,
 } from "./idempotency.server";
+import { assertUsageLimit, recordUsage } from "@/lib/billing/usage.server";
+import { BillingError } from "@/lib/billing/entitlements.server";
+import { BILLING_ERROR } from "@/lib/billing/features";
 
 export interface ApiContext {
   request: Request;
@@ -63,6 +66,27 @@ export function withApi<TBody = unknown>(
         // Surface fail-closed decisions distinctly so ops can alert on them;
         // clients still see a standard 429 shape.
         return apiRateLimited(rl.policy === "fail_closed" ? 30 : 60);
+      }
+
+      // 2b. BILLING QUOTA (Stage G). Rate limits protect infrastructure;
+      // usage limits protect commercial packaging. Both must pass. AI
+      // invocations are additionally checked for the `ai_interactions`
+      // metric — token/cost limits are enforced inside `logInteraction`
+      // once the LLM response arrives.
+      try {
+        await assertUsageLimit(auth.organizationId, "api_requests", 1);
+        if (opts.bucket === "ai") {
+          await assertUsageLimit(auth.organizationId, "ai_interactions", 1);
+        }
+      } catch (err) {
+        if (err instanceof BillingError) {
+          const status = err.code === BILLING_ERROR.subscription_required ? 402 : 402;
+          return apiError(status, "billing_limit", err.message, undefined, {
+            "x-billing-error": err.code,
+            ...(err.metric ? { "x-billing-metric": err.metric } : {}),
+          });
+        }
+        throw err;
       }
 
       // 3. BODY
@@ -156,6 +180,23 @@ export function withApi<TBody = unknown>(
         } else {
           void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
         }
+      }
+
+      // 7. USAGE METERING (Stage F). Counted per FRESH handler execution —
+      // idempotent replays never reach this line because they returned above
+      // at claim.state === "replay". Deterministic key: idem-header when
+      // present so a retry inside the same idem window is a no-op; otherwise
+      // a random suffix so we count each fresh call exactly once.
+      const usageKey = idemHeader
+        ? `api:${idemHeader}`
+        : `api:${crypto.randomUUID()}`;
+      if (res.status >= 200 && res.status < 300) {
+        void recordUsage({
+          orgId: auth.organizationId, metric: "api_requests", quantity: 1,
+          sourceType: "api_request", sourceId: null,
+          idempotencyKey: usageKey,
+          metadata: { endpoint: opts.endpoint, method: opts.method },
+        }).catch((e) => console.error("[billing.usage] api_requests metering failed", (e as Error).message));
       }
 
       return res;

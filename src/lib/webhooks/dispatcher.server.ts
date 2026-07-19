@@ -246,6 +246,23 @@ export async function processDeliveryBatch(limit = 25): Promise<{
         _endpoint: endpoint.id,
         _success: true,
       });
+      // Billing usage (Stage F). Policy: one billable event per SUCCESSFUL
+      // delivery. Retries do NOT increment usage because the idempotency key
+      // is the delivery id — the append-only unique index absorbs replays.
+      try {
+        const { recordUsage } = await import("@/lib/billing/usage.server");
+        await recordUsage({
+          orgId: endpoint.organization_id,
+          metric: "webhook_deliveries",
+          quantity: 1,
+          sourceType: "webhook_delivery",
+          sourceId: d.id,
+          idempotencyKey: `whd:${d.id}`,
+          metadata: { endpoint_id: endpoint.id, event_type: d.event_type },
+        });
+      } catch (err) {
+        console.error("[billing.usage] webhook metering failed", (err as Error).message);
+      }
       succeeded++;
     } else {
       // Permanent 4xx (non-retryable) → mark dead immediately regardless of
