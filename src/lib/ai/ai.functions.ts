@@ -84,14 +84,14 @@ async function logInteraction(supabase: any, row: Record<string, unknown>) {
       const costUsd = Number(row.estimated_cost ?? 0);
       await Promise.all([
         recordUsage({ orgId, metric: "ai_interactions", quantity: 1,
-          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_int:${iid}` }, { db: supabase }),
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_int:${iid}` }),
         inTok > 0 ? recordUsage({ orgId, metric: "ai_input_tokens", quantity: inTok,
-          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_in:${iid}` }, { db: supabase }) : Promise.resolve({ recorded: false }),
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_in:${iid}` }) : Promise.resolve({ recorded: false }),
         outTok > 0 ? recordUsage({ orgId, metric: "ai_output_tokens", quantity: outTok,
-          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_out:${iid}` }, { db: supabase }) : Promise.resolve({ recorded: false }),
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_out:${iid}` }) : Promise.resolve({ recorded: false }),
         costUsd > 0 ? recordUsage({ orgId, metric: "ai_estimated_cost",
           quantity: Math.round(costUsd * AI_COST_LEDGER_SCALE),
-          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_cost:${iid}` }, { db: supabase }) : Promise.resolve({ recorded: false }),
+          sourceType: "ai_interaction", sourceId: iid, idempotencyKey: `ai_cost:${iid}` }) : Promise.resolve({ recorded: false }),
       ]);
     } catch (err) {
       console.error("[billing.usage] logInteraction metering failed", (err as Error).message);
