@@ -19,7 +19,7 @@ const migrationDir = resolve(__dirname, "../../supabase/migrations");
 
 function readAllMigrations(): string {
   const fs = require("node:fs") as typeof import("node:fs");
-  const files = fs.readdirSync(migrationDir).filter((f: string) => f.endsWith(".sql"));
+  const files = fs.readdirSync(migrationDir).filter((f: string) => f.endsWith(".sql")).sort();
   return files.map((f: string) => readFileSync(resolve(migrationDir, f), "utf8")).join("\n---\n");
 }
 
