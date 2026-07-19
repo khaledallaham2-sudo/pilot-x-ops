@@ -33,7 +33,7 @@ function Home() {
   const { orgId, membership } = useCurrentOrg();
   const { profile } = useAuth();
 
-  const { data: metrics, isLoading } = useQuery({
+  const { data: metrics } = useQuery({
     queryKey: ["home-metrics", orgId],
     enabled: !!orgId,
     queryFn: async () => {
