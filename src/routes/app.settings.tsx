@@ -21,6 +21,8 @@ function Settings() {
           {NAV.map((n) => (
             n === "Channels" ? (
               <Link key={n} to="/app/settings/channels" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
+            ) : n === "Chat widget" ? (
+              <Link key={n} to="/app/settings/widget" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
             ) : (
               <button key={n} onClick={() => setActive(n)} className={`w-full text-left px-2.5 py-1.5 rounded-md text-[13px] ${active === n ? "bg-accent" : "text-muted-foreground hover:bg-accent/60"}`}>{n}</button>
             )
