@@ -335,10 +335,43 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
               {["low","normal","high","urgent"].map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Select value={conv.ai_mode ?? "human_only"} onValueChange={async (v) => {
+            try { await runSetMode({ data: { conversationId, mode: v as "human_only" | "copilot" | "ai_first" | "fully_automated" } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); }
+            catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); }
+          }}>
+            <SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="human_only" className="text-xs">Human only</SelectItem>
+              <SelectItem value="copilot" className="text-xs">Copilot</SelectItem>
+              <SelectItem value="ai_first" className="text-xs">AI-first</SelectItem>
+              <SelectItem value="fully_automated" className="text-xs">Automated</SelectItem>
+            </SelectContent>
+          </Select>
           <Button size="sm" variant="ghost" onClick={() => updateConv({ status: conv.status === "closed" ? "open" : "closed" })}>
             {conv.status === "closed" ? <ArchiveX className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
           </Button>
         </div>
+
+        {conv.ai_mode && conv.ai_mode !== "human_only" && !conv.ai_paused && (
+          <div className="px-4 py-2 border-b border-border bg-primary/5 flex items-center gap-2 text-xs">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <span>AI is handling this conversation ({conv.ai_mode.replace("_", " ")}).</span>
+            <Button size="sm" variant="outline" className="ml-auto h-6 gap-1"
+              onClick={async () => { try { await runTakeOver({ data: { conversationId } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); toast.success("You've taken over"); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>
+              <Hand className="h-3 w-3" /> Take over
+            </Button>
+          </div>
+        )}
+        {conv.ai_paused && conv.ai_mode && conv.ai_mode !== "human_only" && (
+          <div className="px-4 py-2 border-b border-border bg-warning/5 flex items-center gap-2 text-xs">
+            <Hand className="h-3.5 w-3.5 text-warning" />
+            <span>Human has taken over. AI is paused.</span>
+            <Button size="sm" variant="outline" className="ml-auto h-6 gap-1"
+              onClick={async () => { try { await runReturnToAi({ data: { conversationId } }); qc.invalidateQueries({ queryKey: ["conv", conversationId] }); toast.success("Returned to AI"); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>
+              <Sparkles className="h-3 w-3" /> Return to AI
+            </Button>
+          </div>
+        )}
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {(messages ?? []).length === 0 && <div className="text-center text-xs text-muted-foreground py-8">No messages yet.</div>}
@@ -351,7 +384,31 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
           <div className="flex items-center gap-1 mb-2">
             <button onClick={() => setMode("reply")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "reply" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent/40"}`}><MessageSquare className="h-3 w-3" /> Reply</button>
             <button onClick={() => setMode("note")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "note" ? "bg-warning/20 text-warning" : "text-muted-foreground hover:bg-accent/40"}`}><StickyNote className="h-3 w-3" /> Internal note</button>
+            <div className="ml-auto flex items-center gap-1">
+              {mode === "reply" && (
+                <>
+                  <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={generateDraft} disabled={draftLoading}>
+                    {draftLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3 text-primary" />} Draft with AI
+                  </Button>
+                  {body.trim() && (
+                    <>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("improve")}><Wand2 className="h-3 w-3" /></Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("shorter")}>Shorten</Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("friendlier")}>Friendlier</Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={draftLoading} onClick={() => transform("professional")}>Formal</Button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
+          {draftInteractionId && draftMeta && (
+            <div className="text-[11px] px-2 py-1 mb-2 bg-primary/5 border border-primary/20 rounded flex items-center gap-2">
+              <Sparkles className="h-3 w-3 text-primary" />
+              <span>AI draft · confidence {((draftMeta.confidence ?? 0) * 100).toFixed(0)}%{draftMeta.sources ? ` · ${draftMeta.sources} sources` : ""}</span>
+              <button className="ml-auto text-muted-foreground hover:text-foreground" onClick={discardDraft}>Discard</button>
+            </div>
+          )}
           <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -369,6 +426,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
             </Button>
           </div>
         </div>
+
       </div>
 
       {/* Right rail */}
