@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/v1/customers/$id")({
         }
         if (typeof patch.email === "string") patch.email = patch.email.trim().toLowerCase();
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.from("customers").update(patch)
+        const { data, error } = await supabaseAdmin.from("customers").update(patch as any)
           .eq("id", ctx.params.id).eq("organization_id", ctx.auth.organizationId)
           .select("*").maybeSingle();
         if (error || !data) return apiError(500, "internal_error", "Failed to update customer");

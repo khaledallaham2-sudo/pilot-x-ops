@@ -82,7 +82,7 @@ export const Route = createFileRoute("/api/v1/conversations/$id/messages")({
           author_name: ctx.body.author_name ?? `API (${ctx.auth.keyPrefix})`,
           author_user_id: null,
           is_internal: false,
-        }).select("*").maybeSingle();
+        } as any).select("*").maybeSingle();
         if (error || !data) return apiError(500, "internal_error", "Failed to record message");
         void auditApi({
           auth: ctx.auth,

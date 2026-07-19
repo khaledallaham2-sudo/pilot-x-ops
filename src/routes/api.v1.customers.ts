@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/v1/customers")({
           location: body.location ?? null,
           company_id: body.company_id ?? null,
           notes: body.notes ?? null,
-        }).select("*").maybeSingle();
+        } as any).select("*").maybeSingle();
         if (error || !data) return apiError(500, "internal_error", "Failed to create customer");
         void auditApi({ auth: ctx.auth, action: "api.customer.created", entityType: "customer", entityId: (data as any).id });
         return apiOk(customerRepr(data), { status: 201 });

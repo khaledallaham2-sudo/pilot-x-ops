@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api/v1/tickets")({
           .order("created_at", { ascending: false }).order("id", { ascending: false })
           .limit(limit + 1);
         if (cursor) q = q.or(`created_at.lt.${cursor.t},and(created_at.eq.${cursor.t},id.lt.${cursor.i})`);
-        const st = p.get("status"); if (st) { if (!T_STATUS.includes(st)) return apiError(400, "invalid_request", "Invalid status"); q = q.eq("status", st); }
-        const pr = p.get("priority"); if (pr) { if (!T_PRIORITY.includes(pr)) return apiError(400, "invalid_request", "Invalid priority"); q = q.eq("priority", pr); }
+        const st = p.get("status"); if (st) { if (!T_STATUS.includes(st)) return apiError(400, "invalid_request", "Invalid status"); q = q.eq("status", st as any); }
+        const pr = p.get("priority"); if (pr) { if (!T_PRIORITY.includes(pr)) return apiError(400, "invalid_request", "Invalid priority"); q = q.eq("priority", pr as any); }
         for (const key of ["customer_id", "company_id", "assigned_user_id", "assigned_team_id"] as const) {
           const v = p.get(key); if (v) { if (!isUuid(v)) return apiError(400, "invalid_request", `Invalid ${key}`); q = q.eq(key, v); }
         }

@@ -30,11 +30,11 @@ export const Route = createFileRoute("/api/v1/conversations")({
           .limit(limit + 1);
         if (cursor) q = q.or(`created_at.lt.${cursor.t},and(created_at.eq.${cursor.t},id.lt.${cursor.i})`);
         const status = p.get("status");
-        if (status) { if (!STATUS.includes(status)) return apiError(400, "invalid_request", "Invalid status filter"); q = q.eq("status", status); }
+        if (status) { if (!STATUS.includes(status)) return apiError(400, "invalid_request", "Invalid status filter"); q = q.eq("status", status as any); }
         const ch = p.get("channel");
-        if (ch) { if (!CHANNELS.includes(ch)) return apiError(400, "invalid_request", "Invalid channel filter"); q = q.eq("channel", ch); }
+        if (ch) { if (!CHANNELS.includes(ch)) return apiError(400, "invalid_request", "Invalid channel filter"); q = q.eq("channel", ch as any); }
         const pr = p.get("priority");
-        if (pr) { if (!PRIORITIES.includes(pr)) return apiError(400, "invalid_request", "Invalid priority filter"); q = q.eq("priority", pr); }
+        if (pr) { if (!PRIORITIES.includes(pr)) return apiError(400, "invalid_request", "Invalid priority filter"); q = q.eq("priority", pr as any); }
         for (const [key, col] of [["customer_id", "customer_id"], ["assigned_user_id", "assigned_user_id"], ["assigned_team_id", "assigned_team_id"]] as const) {
           const v = p.get(key);
           if (v) { if (!isUuid(v)) return apiError(400, "invalid_request", `Invalid ${key}`); q = q.eq(col, v); }

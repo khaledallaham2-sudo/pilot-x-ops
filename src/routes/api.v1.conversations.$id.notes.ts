@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/v1/conversations/$id/notes")({
           body: ctx.body.body,
           author_name: ctx.body.author_name ?? `API (${ctx.auth.keyPrefix})`,
           is_internal: true, // notes MUST always be internal
-        }).select("*").maybeSingle();
+        } as any).select("*").maybeSingle();
         if (error || !data) return apiError(500, "internal_error", "Failed to create note");
         void auditApi({ auth: ctx.auth, action: "api.note.created", entityType: "message", entityId: (data as any).id, metadata: { conversation_id: ctx.params.id } });
         return apiOk(messageRepr(data), { status: 201 });

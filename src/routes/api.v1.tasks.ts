@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/v1/tasks")({
           .limit(limit + 1);
         if (cursor) q = q.or(`created_at.lt.${cursor.t},and(created_at.eq.${cursor.t},id.lt.${cursor.i})`);
         const st = ctx.url.searchParams.get("status");
-        if (st) { if (!T_STATUS.includes(st)) return apiError(400, "invalid_request", "Invalid status"); q = q.eq("status", st); }
+        if (st) { if (!T_STATUS.includes(st)) return apiError(400, "invalid_request", "Invalid status"); q = q.eq("status", st as any); }
         const { data, error } = await q;
         if (error) return apiError(500, "internal_error", "Failed to list tasks");
         const rows = (data ?? []) as any[];

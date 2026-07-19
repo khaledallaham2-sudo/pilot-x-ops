@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/v1/companies")({
           size: b.size ?? null,
           website: b.website ?? null,
           notes: b.notes ?? null,
-        }).select("*").maybeSingle();
+        } as any).select("*").maybeSingle();
         if (error || !data) return apiError(500, "internal_error", "Failed to create company");
         void auditApi({ auth: ctx.auth, action: "api.company.created", entityType: "company", entityId: (data as any).id });
         return apiOk(companyRepr(data), { status: 201 });
