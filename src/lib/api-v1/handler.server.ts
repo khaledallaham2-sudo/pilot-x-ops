@@ -13,9 +13,10 @@ import type { ApiScope } from "@/lib/api-keys/scopes";
 import { apiError, apiFromThrown, apiPayloadTooLarge, apiRateLimited, apiValidation } from "./envelope.server";
 import { consumeRateLimit, type BucketKind } from "./rate-limit.server";
 import {
+  claimIdempotency,
+  finalizeIdempotency,
   fingerprintRequest,
-  lookupIdempotency,
-  saveIdempotency,
+  releaseIdempotency,
   validIdempotencyKey,
 } from "./idempotency.server";
 
@@ -58,7 +59,11 @@ export function withApi<TBody = unknown>(
 
       // 2. RATE LIMIT
       const rl = await consumeRateLimit(auth, opts.bucket);
-      if (!rl.allowed) return apiRateLimited();
+      if (!rl.allowed) {
+        // Surface fail-closed decisions distinctly so ops can alert on them;
+        // clients still see a standard 429 shape.
+        return apiRateLimited(rl.policy === "fail_closed" ? 30 : 60);
+      }
 
       // 3. BODY
       let bodyRaw: unknown = null;
@@ -91,25 +96,31 @@ export function withApi<TBody = unknown>(
         return apiValidation(e?.message ?? "validation error");
       }
 
-      // 4. IDEMPOTENCY (write endpoints only)
+      // 4. IDEMPOTENCY (write endpoints only). Atomic claim/finalize.
       const idemHeader = validIdempotencyKey(request.headers.get("idempotency-key"));
+      let claimed = false;
+      let fingerprint = "";
       if (opts.idempotent && idemHeader) {
-        const fp = fingerprintRequest(opts.method, opts.endpoint, bodyRaw);
-        const hit = await lookupIdempotency({
-          key: idemHeader, endpoint: opts.endpoint, auth, fingerprint: fp,
+        fingerprint = fingerprintRequest(opts.method, opts.endpoint, bodyRaw);
+        const claim = await claimIdempotency({
+          key: idemHeader, endpoint: opts.endpoint, auth, fingerprint,
         });
-        if (hit.matched === false && hit.conflict) {
+        if (claim.state === "fingerprint_mismatch") {
           return apiError(409, "conflict", "Idempotency-Key was reused with a different payload");
         }
-        if (hit.matched) {
-          return new Response(JSON.stringify(hit.body), {
-            status: hit.status,
+        if (claim.state === "in_flight") {
+          return apiError(409, "conflict", "A request with this Idempotency-Key is still being processed", undefined, { "retry-after": "1" });
+        }
+        if (claim.state === "replay") {
+          return new Response(JSON.stringify(claim.body), {
+            status: claim.status,
             headers: {
               "content-type": "application/json; charset=utf-8",
               "idempotent-replay": "true",
             },
           });
         }
+        claimed = true;
       }
 
       // 5. HANDLE
@@ -117,23 +128,33 @@ export function withApi<TBody = unknown>(
       const ctx: ApiContext & { body: TBody } = {
         request, auth, url, params, json: bodyRaw, body,
       };
-      const res = await handler(ctx);
+      let res: Response;
+      try {
+        res = await handler(ctx);
+      } catch (err) {
+        if (claimed) {
+          void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+        }
+        return apiFromThrown(err);
+      }
 
-      // 6. IDEMPOTENCY store on success (2xx only)
-      if (opts.idempotent && idemHeader && res.status >= 200 && res.status < 300) {
-        // We need to buffer the response body to persist it. Response is JSON
-        // by contract from these routes.
-        try {
-          const cloned = res.clone();
-          const txt = await cloned.text();
-          const parsed = txt ? JSON.parse(txt) : null;
-          const fp = fingerprintRequest(opts.method, opts.endpoint, bodyRaw);
-          void saveIdempotency({
-            key: idemHeader, endpoint: opts.endpoint, auth, fingerprint: fp,
-            status: res.status, body: parsed,
-          }).catch(() => {});
-        } catch {
-          // do not fail the response if storage fails
+      // 6. IDEMPOTENCY finalize on 2xx; release on non-2xx so retries succeed.
+      if (claimed) {
+        if (res.status >= 200 && res.status < 300) {
+          try {
+            const cloned = res.clone();
+            const txt = await cloned.text();
+            const parsed = txt ? JSON.parse(txt) : null;
+            void finalizeIdempotency({
+              key: idemHeader!, endpoint: opts.endpoint, auth,
+              status: res.status, body: parsed,
+            }).catch(() => {});
+          } catch {
+            // If we can't buffer the body, drop the claim so retries work.
+            void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+          }
+        } else {
+          void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
         }
       }
 
