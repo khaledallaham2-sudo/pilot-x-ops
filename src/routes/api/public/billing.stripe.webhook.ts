@@ -69,9 +69,9 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
             provider: provider.code,
             provider_event_id: verified.providerEventId,
             event_type: verified.eventType,
-            occurred_at: verified.occurredAt,
+            event_created_at: verified.occurredAt,
             payload: verified.payload as any,
-            processed_at: null,
+            status: "received",
           } as any)
           .select("id")
           .maybeSingle();
@@ -90,10 +90,14 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
             await handleEvent(provider.code, verified, provider.normalizeSubscription.bind(provider));
             await supabaseAdmin
               .from("billing_provider_events")
-              .update({ processed_at: new Date().toISOString() } as any)
+              .update({ processed_at: new Date().toISOString(), status: "processed" } as any)
               .eq("id", (inserted as any).id);
           } catch (err) {
             console.error("stripe webhook: handler failed", err);
+            await supabaseAdmin
+              .from("billing_provider_events")
+              .update({ status: "failed", error: err instanceof Error ? err.message : String(err) } as any)
+              .eq("id", (inserted as any).id);
             // Return 500 so Stripe retries.
             return new Response("handler failed", { status: 500 });
           }
@@ -101,9 +105,10 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
           // Stored for audit but not acted on.
           await supabaseAdmin
             .from("billing_provider_events")
-            .update({ processed_at: new Date().toISOString() } as any)
+            .update({ processed_at: new Date().toISOString(), status: "ignored" } as any)
             .eq("id", (inserted as any).id);
         }
+
 
         return new Response("ok", { status: 200 });
       },
