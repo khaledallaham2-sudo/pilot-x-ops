@@ -171,9 +171,9 @@ export async function processDeliveryBatch(limit = 25): Promise<{
   if (released.length) {
     await admin
       .from("webhook_deliveries")
-      .update({ status: "pending", claim_expires_at: null, attempt_count: undefined as any })
+      .update({ status: "pending", claim_expires_at: null })
       .in("id", released);
-    // Note: attempt_count was incremented by claim; leave it — worst case we
+  }
     // burn attempts on a hot endpoint, which is preferable to starving other
     // endpoints. Release just moves them to the front of the next tick.
   }
