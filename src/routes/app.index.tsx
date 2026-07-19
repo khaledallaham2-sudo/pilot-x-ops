@@ -33,7 +33,7 @@ function Home() {
   const { orgId, membership } = useCurrentOrg();
   const { profile } = useAuth();
 
-  const { data: metrics, isLoading } = useQuery({
+  const { data: metrics } = useQuery({
     queryKey: ["home-metrics", orgId],
     enabled: !!orgId,
     queryFn: async () => {
@@ -73,13 +73,14 @@ function Home() {
     <AppShell title={`Good ${greet()}, ${profile?.full_name?.split(" ")[0] ?? "there"}`} subtitle={membership?.organizations.name}>
       <div className="p-6 max-w-[1400px] space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Kpi label="Open" value={isLoading ? "—" : metrics!.open} icon={Inbox} />
-          <Kpi label="Unassigned" value={isLoading ? "—" : metrics!.unassigned} icon={AlertTriangle} tone={metrics && metrics.unassigned > 0 ? "warn" : "default"} />
-          <Kpi label="Waiting" value={isLoading ? "—" : metrics!.waiting} icon={Clock} />
-          <Kpi label="Open tickets" value={isLoading ? "—" : metrics!.ticketsOpen} icon={Ticket} />
-          <Kpi label="Urgent" value={isLoading ? "—" : metrics!.ticketsUrgent} icon={AlertTriangle} tone={metrics && metrics.ticketsUrgent > 0 ? "danger" : "default"} />
-          <Kpi label="Customers" value={isLoading ? "—" : metrics!.customers} icon={Users} />
+          <Kpi label="Open" value={metrics ? metrics.open : "—"} icon={Inbox} />
+          <Kpi label="Unassigned" value={metrics ? metrics.unassigned : "—"} icon={AlertTriangle} tone={metrics && metrics.unassigned > 0 ? "warn" : "default"} />
+          <Kpi label="Waiting" value={metrics ? metrics.waiting : "—"} icon={Clock} />
+          <Kpi label="Open tickets" value={metrics ? metrics.ticketsOpen : "—"} icon={Ticket} />
+          <Kpi label="Urgent" value={metrics ? metrics.ticketsUrgent : "—"} icon={AlertTriangle} tone={metrics && metrics.ticketsUrgent > 0 ? "danger" : "default"} />
+          <Kpi label="Customers" value={metrics ? metrics.customers : "—"} icon={Users} />
         </div>
+
 
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 rounded-xl border border-border bg-surface">

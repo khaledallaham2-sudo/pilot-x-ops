@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +12,25 @@ export const Route = createFileRoute("/app/settings")({
 
 const NAV = ["General", "Workspace", "Channels", "Inbox", "AI", "Knowledge", "Team", "Roles & permissions", "Notifications", "Business hours", "SLA policies", "Customer portal", "Chat widget", "Integrations", "API keys", "Webhooks", "Billing", "Security", "Audit log", "Data & privacy"];
 
+
 function Settings() {
   const [active, setActive] = useState("General");
+  // When a child route (e.g. /app/settings/api-keys, /app/settings/billing) is
+  // active, render the child via <Outlet /> instead of the in-place tab body.
+  // Without this the parent Settings component silently swallowed child routes
+  // because there was no <Outlet />, and clicking "API keys" etc. from the
+  // sidebar looked broken.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hasChild = pathname !== "/app/settings" && pathname.startsWith("/app/settings/");
+  // Child routes (api-keys, billing, channels, widget) already wrap themselves
+  // in <AppShell>, so when one matches we just render <Outlet /> and skip the
+  // parent Settings chrome entirely — otherwise we'd get a nested AppShell
+  // and the child page would appear to "do nothing" from the sidebar.
+  if (hasChild) return <Outlet />;
   return (
     <AppShell title="Settings">
+
+
       <div className="grid grid-cols-[240px_1fr] h-full">
         <aside className="border-r border-border p-3 overflow-y-auto">
           {NAV.map((n) => (
