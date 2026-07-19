@@ -214,21 +214,157 @@ export const sendEmailReply = createServerFn({ method: "POST" })
   });
 
 // ---- Retry a failed outbound email -----------------------------------------
+//
+// Previously this deleted the failed message and returned {ok:true} without
+// re-sending — losing support history and pretending success. The new behavior:
+//   1. Load the failed message and its conversation context.
+//   2. Guard: only messages with delivery_status='failed' can be retried
+//      (prevents duplicate sends of already-delivered messages).
+//   3. Re-issue a new provider Message-Id and POST to Resend.
+//   4. On success: update the SAME row to delivery_status='sent' with the new
+//      provider_message_id (history preserved, no duplicate row).
+//   5. On failure: keep the row at delivery_status='failed' with updated error.
+// Idempotency: the provider_message_id is renewed on each retry so Resend
+// treats it as a fresh send. A successfully-delivered message cannot be retried.
 
 export const retryEmailMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { messageId: string }) => d)
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const { data: msg, error } = await supabase
       .from("messages")
-      .select("id, conversation_id, body, is_internal")
+      .select("id, conversation_id, organization_id, body, kind, delivery_status, to_addresses, subject, in_reply_to")
       .eq("id", data.messageId)
       .maybeSingle();
     if (error || !msg) throw new Error("Message not found");
-    // Delete failed message, then re-send.
-    await supabase.from("messages").delete().eq("id", msg.id);
-    return { ok: true };
+
+    // Guard: only failed outbound messages can be retried.
+    if (msg.delivery_status !== "failed") {
+      throw new Error(`Only failed messages can be retried (current: ${msg.delivery_status})`);
+    }
+    if (msg.kind !== "agent") {
+      throw new Error("Only outbound agent messages can be retried");
+    }
+
+    // Verify membership (the assertMember call needs org from the message row).
+    const { data: conv } = await supabase
+      .from("conversations")
+      .select("id, organization_id, channel, subject, external_thread_id, channel_account_id, customers(email, full_name)")
+      .eq("id", msg.conversation_id)
+      .maybeSingle();
+    if (!conv) throw new Error("Conversation not found");
+    // assertMember throws on non-membership
+    const role = await (async () => {
+      const { data: m } = await supabase
+        .from("organization_members")
+        .select("role, status")
+        .eq("organization_id", conv.organization_id)
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .maybeSingle();
+      if (!m) throw new Error("Not a member of organization");
+      return m.role as string;
+    })();
+    void role;
+
+    const orgId = conv.organization_id as string;
+
+    // Non-email channels: just flip status back to sent (no provider call).
+    if (conv.channel !== "email") {
+      await supabase.from("messages").update({
+        delivery_status: "sent",
+        error_detail: null,
+        sent_at: new Date().toISOString(),
+      }).eq("id", msg.id);
+      return { ok: true, messageId: msg.id, channel: conv.channel };
+    }
+
+    // Email channel: need settings + recipient.
+    if (!conv.channel_account_id) throw new Error("Conversation has no email channel account");
+    const recipient = msg.to_addresses?.[0]
+      ?? (conv.customers as { email?: string } | null)?.email
+      ?? null;
+    if (!recipient) throw new Error("No recipient address on file");
+
+    const { data: settings, error: sErr } = await supabase
+      .from("email_channel_settings")
+      .select("support_address, reply_from_name, signature_html, signature_text, sending_domain, domain_verified")
+      .eq("channel_account_id", conv.channel_account_id)
+      .maybeSingle();
+    if (sErr || !settings) throw new Error("Email channel not configured");
+
+    const domain = settings.sending_domain?.trim() || settings.support_address.split("@")[1] || "opspilot.local";
+    const providerMessageId = makeMessageId(orgId, domain);
+    const inReplyTo = msg.in_reply_to ?? conv.external_thread_id ?? null;
+    const fromName = settings.reply_from_name?.trim() || "Support";
+    const fromLine = `${fromName} <${settings.support_address}>`;
+    const subject = msg.subject
+      ? (msg.subject.startsWith("Re:") ? msg.subject : `Re: ${msg.subject}`)
+      : (conv.subject ? (conv.subject.startsWith("Re:") ? conv.subject : `Re: ${conv.subject}`) : "Re: your message");
+
+    const headers: Record<string, string> = { "Message-Id": providerMessageId };
+    if (inReplyTo) {
+      headers["In-Reply-To"] = inReplyTo;
+      headers["References"] = inReplyTo;
+    }
+
+    const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
+    const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
+      throw new Error("Email provider not configured");
+    }
+
+    // Mark as queued (optimistic) before sending.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("messages").update({
+      delivery_status: "queued",
+      error_detail: null,
+      provider_message_id: providerMessageId,
+    }).eq("id", msg.id);
+
+    let providerId: string | null = null;
+    try {
+      const res = await fetch(RESEND_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "X-Connection-Api-Key": RESEND_API_KEY,
+        },
+        body: JSON.stringify({
+          from: fromLine,
+          to: [recipient],
+          subject,
+          text: msg.body + (settings.signature_text ? `\n\n${settings.signature_text}` : ""),
+          html: textToHtml(msg.body, settings.signature_html),
+          headers,
+        }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Resend ${res.status}: ${errText.slice(0, 300)}`);
+      }
+      const json = (await res.json()) as { id?: string };
+      providerId = json.id ?? null;
+    } catch (e: unknown) {
+      const err = e instanceof Error ? e.message : String(e);
+      await supabaseAdmin.from("messages").update({
+        delivery_status: "failed",
+        error_detail: err,
+      }).eq("id", msg.id);
+      throw new Error(err);
+    }
+
+    // Success: update the SAME row (history preserved, no duplicate).
+    await supabaseAdmin.from("messages").update({
+      delivery_status: "sent",
+      sent_at: new Date().toISOString(),
+      provider_message_id: providerId ?? providerMessageId,
+      error_detail: null,
+    }).eq("id", msg.id);
+
+    return { ok: true, messageId: msg.id, channel: "email", providerId };
   });
 
 // ---- Inbound utility: parse addresses --------------------------------------

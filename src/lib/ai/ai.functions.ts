@@ -461,7 +461,7 @@ async function escalate(
     conversation_id: conv.id,
     organization_id: conv.organization_id,
     actor_user_id: userId,
-    kind: "ai_escalated",
+    event_type: "ai_escalated",
     metadata: { reason, detail: detail?.slice(0, 200) ?? null },
   });
   await supabase
@@ -514,8 +514,7 @@ export const setConversationMode = createServerFn({ method: "POST" })
   .inputValidator((d: { conversationId: string; mode: "human_only" | "copilot" | "ai_first" | "fully_automated" }) => d)
   .handler(async ({ data, context }) => {
     const { data: conv } = await context.supabase
-      .from("conversations").select("id, organization_id, ai_mode")
-      .eq("id", data.conversationId).maybeSingle();
+      .from("conversations").select("id, organization_id, ai_mode").eq("id", data.conversationId).maybeSingle();
     if (!conv) throw new Error("Not found");
     await assertMember(context, conv.organization_id);
     await context.supabase.from("conversations")
@@ -524,6 +523,15 @@ export const setConversationMode = createServerFn({ method: "POST" })
     await context.supabase.from("conversation_events").insert({
       conversation_id: conv.id, organization_id: conv.organization_id,
       actor_user_id: context.userId, event_type: "ai_mode_changed",
+      metadata: { from: conv.ai_mode, to: data.mode },
+    });
+    // P12: audit security-sensitive AI mode transitions.
+    await context.supabase.from("audit_logs").insert({
+      organization_id: conv.organization_id,
+      actor_user_id: context.userId,
+      action: "conversation.ai_mode_changed",
+      entity_type: "conversation",
+      entity_id: conv.id,
       metadata: { from: conv.ai_mode, to: data.mode },
     });
     return { ok: true };
@@ -544,6 +552,14 @@ export const takeOverConversation = createServerFn({ method: "POST" })
       conversation_id: conv.id, organization_id: conv.organization_id,
       actor_user_id: context.userId, event_type: "human_takeover",
     });
+    // P12: audit human takeover.
+    await context.supabase.from("audit_logs").insert({
+      organization_id: conv.organization_id,
+      actor_user_id: context.userId,
+      action: "conversation.human_takeover",
+      entity_type: "conversation",
+      entity_id: conv.id,
+    });
     return { ok: true };
   });
 
@@ -560,6 +576,14 @@ export const returnToAi = createServerFn({ method: "POST" })
     await context.supabase.from("conversation_events").insert({
       conversation_id: conv.id, organization_id: conv.organization_id,
       actor_user_id: context.userId, event_type: "returned_to_ai",
+    });
+    // P12: audit return-to-AI.
+    await context.supabase.from("audit_logs").insert({
+      organization_id: conv.organization_id,
+      actor_user_id: context.userId,
+      action: "conversation.returned_to_ai",
+      entity_type: "conversation",
+      entity_id: conv.id,
     });
     return { ok: true };
   });

@@ -44,18 +44,52 @@ export async function respondToVisitorMessage(opts: {
   conversationId: string;
   organizationId: string;
   customerMessage: string;
+  sourceMessageId: string; // required: idempotency key (messages.id of the visitor message)
 }): Promise<{ skipped?: string; escalated?: string; sent?: boolean }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const supabase = supabaseAdmin as any;
 
+  // ---- Idempotency: acquire a lock keyed to the source message ----
+  // The UNIQUE PK on ai_response_locks.source_message_id guarantees only one
+  // AI reply is ever generated per visitor message, even under concurrent
+  // requests or retries. If the insert fails with a unique violation, another
+  // request is already handling (or has handled) this message.
+  const { error: lockErr } = await supabase.from("ai_response_locks").insert({
+    source_message_id: opts.sourceMessageId,
+    organization_id: opts.organizationId,
+    conversation_id: opts.conversationId,
+    status: "in_flight",
+  });
+  if (lockErr) {
+    // 23505 = unique_violation → another request owns this message. Skip.
+    if (String(lockErr.code ?? lockErr.message ?? "").includes("23505") || /duplicate/i.test(String(lockErr.message ?? ""))) {
+      return { skipped: "duplicate_lock" };
+    }
+    // Other lock failures → record and bail (don't generate AI unguarded).
+    console.error("[widget-ai] lock insert failed", lockErr);
+    return { skipped: "lock_error" };
+  }
+
   const { data: conv } = await supabase
     .from("conversations")
-    .select("id, organization_id, ai_agent_id, ai_mode, ai_paused, ai_auto_message_count, assigned_user_id, status")
+    .select("id, organization_id, ai_agent_id, ai_mode, ai_paused, ai_auto_message_count, assigned_user_id, status, channel_account_id")
     .eq("id", opts.conversationId)
     .maybeSingle();
-  if (!conv) return { skipped: "no_conversation" };
+  if (!conv) return { skipped: "no_conversation", };
   if (conv.ai_paused) return { skipped: "paused" };
-  if (!["ai_first", "fully_automated", "copilot"].includes(conv.ai_mode ?? "")) return { skipped: "mode" };
+  if (![ "ai_first", "fully_automated", "copilot"].includes(conv.ai_mode ?? "")) return { skipped: "mode" };
+  // ---- P6 guards: closed conversation must not trigger AI ----
+  if (conv.status === "closed" || conv.status === "resolved") return { skipped: "closed_conversation" };
+
+  // ---- P6 guard: channel must still be connected + enabled ----
+  if (conv.channel_account_id) {
+    const { data: ca } = await supabase
+      .from("channel_accounts")
+      .select("status")
+      .eq("id", conv.channel_account_id)
+      .maybeSingle();
+    if (!ca || ca.status !== "connected") return { skipped: "channel_disabled" };
+  }
 
   // Load agent (channel-configured or default active)
   let agent: any = null;
@@ -70,8 +104,8 @@ export async function respondToVisitorMessage(opts: {
       .order("created_at").limit(1).maybeSingle();
     agent = data;
   }
+  // ---- P6 guard: agent must be active ----
   if (!agent || agent.status !== "active") return { skipped: "no_agent" };
-  // For copilot mode we don't auto-send — just skip and let a human draft.
   if (conv.ai_mode === "copilot") return { skipped: "copilot_mode" };
   if (!agent.auto_send_enabled) return { skipped: "auto_send_off" };
 
@@ -130,6 +164,7 @@ export async function respondToVisitorMessage(opts: {
     });
   } catch (e: any) {
     await escalate(supabase, conv, agent, "ai_failure", e?.message);
+    await markLock(supabase, opts.sourceMessageId, "failed", null);
     return { escalated: "ai_failure" };
   }
 
@@ -179,6 +214,7 @@ export async function respondToVisitorMessage(opts: {
 
   if (escalate_reason) {
     await escalate(supabase, conv, agent, escalate_reason, parsed.reply?.slice(0, 200));
+    await markLock(supabase, opts.sourceMessageId, "completed", interaction?.id ?? null);
     return { escalated: escalate_reason };
   }
 
@@ -200,7 +236,20 @@ export async function respondToVisitorMessage(opts: {
     detected_language: parsed.language ?? null,
   }).eq("id", conv.id);
 
+  await markLock(supabase, opts.sourceMessageId, "completed", interaction?.id ?? null);
+
   return { sent: true };
+}
+
+// Mark the idempotency lock as completed/failed.
+async function markLock(supabase: any, sourceMessageId: string, status: "completed" | "failed", interactionId: string | null) {
+  try {
+    await supabase.from("ai_response_locks").update({
+      status,
+      ai_interaction_id: interactionId,
+      completed_at: new Date().toISOString(),
+    }).eq("source_message_id", sourceMessageId);
+  } catch { /* best-effort */ }
 }
 
 async function escalate(supabase: any, conv: any, agent: any, reason: string, detail?: string | null) {

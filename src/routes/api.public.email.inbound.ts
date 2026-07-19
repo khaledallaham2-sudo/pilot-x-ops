@@ -1,13 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import sanitizeHtml from "sanitize-html";
+import { timingSafeEqual } from "node:crypto";
 
 // Provider-agnostic inbound email webhook.
-// Auth: shared-secret via `?secret=` query param OR `x-webhook-secret` header.
+// Auth: shared-secret via `x-webhook-secret` header ONLY.
+// (Query-string secrets were removed — they leak into proxy/CDN/analytics logs.)
+// Timing-safe comparison prevents secret discovery via response-time analysis.
 // Payload (JSON): { messageId, inReplyTo?, references?, from, to, cc?, subject?, text?, html?, providerEventId? }
 // Provider webhooks (e.g. Resend Inbound) can be wired to POST here after a
 // domain is verified. For now this endpoint is the shared entry point for all
 // inbound email; a per-provider adapter can normalize its payload before POSTing.
+//
+// REMAINING LIMITATION: this is a shared-secret fallback, not a cryptographic
+// signature. If/when Resend publishes a signed-webhook contract, replace this
+// with signature verification. Replay protection is provided by the
+// inbound_email_events PK on provider_event_id (idempotency).
 
 const InboundSchema = z.object({
   providerEventId: z.string().min(1).max(300).optional(),
@@ -77,10 +85,17 @@ export const Route = createFileRoute("/api/public/email/inbound")({
         if (!secretExpected) {
           return new Response("Inbound not configured", { status: 503 });
         }
-        const url = new URL(request.url);
-        const secretGiven =
-          request.headers.get("x-webhook-secret") ?? url.searchParams.get("secret") ?? "";
-        if (secretGiven !== secretExpected) {
+        // Header-only auth. Query-string secrets removed (they leak in logs).
+        const secretGiven = request.headers.get("x-webhook-secret") ?? "";
+        // Timing-safe comparison. Mismatched length returns false up front
+        // (timingSafeEqual requires equal length); otherwise constant-time.
+        const a = Buffer.from(secretGiven);
+        const b = Buffer.from(secretExpected);
+        const ok =
+          a.length === b.length &&
+          a.length > 0 &&
+          timingSafeEqual(a, b);
+        if (!ok) {
           return new Response("Unauthorized", { status: 401 });
         }
 

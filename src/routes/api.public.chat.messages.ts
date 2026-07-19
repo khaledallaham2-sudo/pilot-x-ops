@@ -9,14 +9,11 @@ const PostSchema = z.object({
   body: z.string().min(1).max(4000),
 });
 
-// Simple in-memory rate limiter (per visitor token) — 10 msgs / 30s.
-const RATE: Map<string, number[]> = new Map();
-function rateLimit(key: string, max = 10, windowMs = 30_000): boolean {
-  const now = Date.now();
-  const arr = (RATE.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (arr.length >= max) { RATE.set(key, arr); return false; }
-  arr.push(now); RATE.set(key, arr); return true;
-}
+// Rolling-window caps. Enforced atomically via visitor_rate_limit_consume RPC.
+const MSG_WINDOW_SEC = 30;
+const MSG_MAX = 10; // 10 visitor messages per 30s
+const AI_WINDOW_SEC = 3600; // 1h
+const AI_MAX = 60; // 60 AI-triggering messages per visitor per hour
 
 export const Route = createFileRoute("/api/public/chat/messages")({
   server: {
@@ -27,7 +24,7 @@ export const Route = createFileRoute("/api/public/chat/messages")({
         const url = new URL(request.url);
         const token = url.searchParams.get("token");
         const since = url.searchParams.get("since");
-        const payload = verifyWidgetToken(token);
+        const payload = await verifyWidgetToken(token);
         if (!payload) return jsonCors({ error: "Invalid token" }, { status: 401 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -47,6 +44,13 @@ export const Route = createFileRoute("/api/public/chat/messages")({
         const { data: conv } = await supabaseAdmin
           .from("conversations").select("status, ai_mode, ai_paused").eq("id", payload.c).maybeSingle();
 
+        // Touch session last_used_at (best-effort)
+        try {
+          await supabaseAdmin.from("visitor_sessions")
+            .update({ last_used_at: new Date().toISOString() })
+            .eq("id", payload.sessionId);
+        } catch { /* noop */ }
+
         return jsonCors({
           messages: (data ?? []).map((m) => ({
             id: m.id,
@@ -65,11 +69,32 @@ export const Route = createFileRoute("/api/public/chat/messages")({
         const parsed = PostSchema.safeParse(body);
         if (!parsed.success) return jsonCors({ error: "Invalid payload" }, { status: 400 });
 
-        const payload = verifyWidgetToken(parsed.data.token);
+        const payload = await verifyWidgetToken(parsed.data.token);
         if (!payload) return jsonCors({ error: "Invalid token" }, { status: 401 });
-        if (!rateLimit(payload.v)) return jsonCors({ error: "Rate limited" }, { status: 429 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // ---- DB-backed rolling-window rate limit (atomic) ----
+        let rateCount: number | null = null;
+        try {
+          const { data, error: rlErr } = await supabaseAdmin.rpc("visitor_rate_limit_consume", {
+            _org: payload.o,
+            _visitor_session: payload.sessionId,
+            _kind: "visitor_message",
+            _window_seconds: MSG_WINDOW_SEC,
+          });
+          if (rlErr) {
+            // If the RPC fails (e.g. session row missing), fail safe — deny.
+            return jsonCors({ error: "Rate limit unavailable" }, { status: 503 });
+          }
+          rateCount = data as number;
+        } catch {
+          return jsonCors({ error: "Rate limit unavailable" }, { status: 503 });
+        }
+        if (rateCount === null || rateCount > MSG_MAX) {
+          return jsonCors({ error: "Rate limited" }, { status: 429 });
+        }
+
         const { data: visitor } = await supabaseAdmin
           .from("chat_visitors").select("name, email").eq("id", payload.v).maybeSingle();
 
@@ -98,13 +123,30 @@ export const Route = createFileRoute("/api/public/chat/messages")({
           .update({ last_seen_at: new Date().toISOString() })
           .eq("id", payload.v);
 
-        // Best-effort AI response (does nothing if channel is human-only or agent paused)
+        // ---- AI trigger guard: per-hour cap + idempotency lock ----
+        try {
+          // Per-hour AI-trigger cap (atomic, per visitor session)
+          const { data: aiCount } = await supabaseAdmin.rpc("visitor_rate_limit_consume", {
+            _org: payload.o,
+            _visitor_session: payload.sessionId,
+            _kind: "ai_trigger",
+            _window_seconds: AI_WINDOW_SEC,
+          });
+          if ((aiCount as number) > AI_MAX) {
+            // Soft-skip AI: the message is still delivered, but no AI reply.
+            return jsonCors({ ok: true, id: msg.id, at: msg.created_at, aiSkipped: "ai_rate_cap" });
+          }
+        } catch { /* best-effort */ }
+
+        // Best-effort AI response (does nothing if channel is human-only, agent paused,
+        // conversation closed, or AI already responded to this message).
         try {
           const { respondToVisitorMessage } = await import("@/lib/chat/widget-ai.server");
           await respondToVisitorMessage({
             conversationId: payload.c,
             organizationId: payload.o,
             customerMessage: parsed.data.body,
+            sourceMessageId: msg.id, // idempotency key
           });
         } catch (e) {
           console.error("[widget] AI response failed", e);
