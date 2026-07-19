@@ -33,11 +33,20 @@ function Team() {
     queryKey: ["members", orgId],
     enabled: !!orgId,
     queryFn: async () => {
-      const { data } = await supabase.from("organization_members")
-        .select("id, user_id, role, status, invited_email, created_at, profiles(id, full_name, email, avatar_url)")
+      const { data: mems } = await supabase.from("organization_members")
+        .select("id, user_id, role, status, invited_email, created_at")
         .eq("organization_id", orgId!)
         .order("created_at");
-      return data ?? [];
+      const ids = (mems ?? []).map((m) => m.user_id);
+      const { data: profs } = ids.length
+        ? await supabase.from("profiles").select("id, full_name, email").in("id", ids)
+        : { data: [] as { id: string; full_name: string | null; email: string | null }[] };
+      const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+      return (mems ?? []).map((m) => ({
+        ...m,
+        full_name: byId.get(m.user_id)?.full_name ?? null,
+        email: byId.get(m.user_id)?.email ?? null,
+      }));
     },
   });
 
