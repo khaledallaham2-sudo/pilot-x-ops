@@ -2724,6 +2724,246 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          attempt_count: number
+          created_at: string
+          dedupe_key: string | null
+          delivered_at: string | null
+          endpoint_id: string
+          event_id: string | null
+          event_type: string
+          id: string
+          is_test: boolean
+          last_attempt_at: string | null
+          last_duration_ms: number | null
+          last_error: string | null
+          last_http_status: number | null
+          last_response_excerpt: string | null
+          max_attempts: number
+          next_attempt_at: string
+          organization_id: string
+          payload: Json
+          status: Database["public"]["Enums"]["webhook_delivery_status"]
+          updated_at: string
+        }
+        Insert: {
+          attempt_count?: number
+          created_at?: string
+          dedupe_key?: string | null
+          delivered_at?: string | null
+          endpoint_id: string
+          event_id?: string | null
+          event_type: string
+          id?: string
+          is_test?: boolean
+          last_attempt_at?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_http_status?: number | null
+          last_response_excerpt?: string | null
+          max_attempts?: number
+          next_attempt_at?: string
+          organization_id: string
+          payload: Json
+          status?: Database["public"]["Enums"]["webhook_delivery_status"]
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          created_at?: string
+          dedupe_key?: string | null
+          delivered_at?: string | null
+          endpoint_id?: string
+          event_id?: string | null
+          event_type?: string
+          id?: string
+          is_test?: boolean
+          last_attempt_at?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_http_status?: number | null
+          last_response_excerpt?: string | null
+          max_attempts?: number
+          next_attempt_at?: string
+          organization_id?: string
+          payload?: Json
+          status?: Database["public"]["Enums"]["webhook_delivery_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_outbox"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_endpoint_secrets: {
+        Row: {
+          created_at: string
+          endpoint_id: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          last4: string
+          organization_id: string
+          rotated_at: string | null
+          secret_hash: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint_id: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last4: string
+          organization_id: string
+          rotated_at?: string | null
+          secret_hash: string
+        }
+        Update: {
+          created_at?: string
+          endpoint_id?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last4?: string
+          organization_id?: string
+          rotated_at?: string | null
+          secret_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_endpoint_secrets_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_endpoint_secrets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_endpoints: {
+        Row: {
+          consecutive_failures: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          health_state: Database["public"]["Enums"]["webhook_health_state"]
+          id: string
+          last_error: string | null
+          last_failure_at: string | null
+          last_success_at: string | null
+          name: string
+          organization_id: string
+          status: Database["public"]["Enums"]["webhook_endpoint_status"]
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          health_state?: Database["public"]["Enums"]["webhook_health_state"]
+          id?: string
+          last_error?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          name: string
+          organization_id: string
+          status?: Database["public"]["Enums"]["webhook_endpoint_status"]
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          health_state?: Database["public"]["Enums"]["webhook_health_state"]
+          id?: string
+          last_error?: string | null
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          name?: string
+          organization_id?: string
+          status?: Database["public"]["Enums"]["webhook_endpoint_status"]
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_endpoints_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint_id: string
+          event_type: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint_id: string
+          event_type: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          endpoint_id?: string
+          event_type?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_subscriptions_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       widget_signing_secrets: {
         Row: {
           channel_account_id: string
@@ -2903,6 +3143,41 @@ export type Database = {
         }
         Returns: number
       }
+      webhook_deliveries_claim: {
+        Args: { _limit?: number }
+        Returns: {
+          attempt_count: number
+          created_at: string
+          dedupe_key: string | null
+          delivered_at: string | null
+          endpoint_id: string
+          event_id: string | null
+          event_type: string
+          id: string
+          is_test: boolean
+          last_attempt_at: string | null
+          last_duration_ms: number | null
+          last_error: string | null
+          last_http_status: number | null
+          last_response_excerpt: string | null
+          max_attempts: number
+          next_attempt_at: string
+          organization_id: string
+          payload: Json
+          status: Database["public"]["Enums"]["webhook_delivery_status"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "webhook_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      webhook_endpoint_record_result: {
+        Args: { _endpoint: string; _error?: string; _success: boolean }
+        Returns: undefined
+      }
     }
     Enums: {
       ai_agent_status: "draft" | "active" | "paused" | "testing"
@@ -3002,6 +3277,14 @@ export type Database = {
         | "waiting_internal"
         | "resolved"
         | "closed"
+      webhook_delivery_status:
+        | "pending"
+        | "in_progress"
+        | "succeeded"
+        | "failed"
+        | "dead"
+      webhook_endpoint_status: "active" | "paused" | "disabled"
+      webhook_health_state: "healthy" | "degraded" | "failing" | "disabled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3230,6 +3513,15 @@ export const Constants = {
         "resolved",
         "closed",
       ],
+      webhook_delivery_status: [
+        "pending",
+        "in_progress",
+        "succeeded",
+        "failed",
+        "dead",
+      ],
+      webhook_endpoint_status: ["active", "paused", "disabled"],
+      webhook_health_state: ["healthy", "degraded", "failing", "disabled"],
     },
   },
 } as const
