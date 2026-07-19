@@ -18,7 +18,7 @@ export const Route = createFileRoute("/app/playground")({
   component: Playground,
 });
 
-type Turn = { role: "user" | "assistant"; content: string; confidence?: number; sources?: string[] };
+type Turn = { role: "user" | "assistant"; content: string; confidence?: number; sources?: unknown[] };
 
 function Playground() {
   const { orgId } = useCurrentOrg();
@@ -48,7 +48,7 @@ function Playground() {
     setTurns((t) => [...t, { role: "user", content: message }]);
     setInput(""); setBusy(true);
     try {
-      const res = await runPlayground({ data: { orgId, agentId, history, message } }) as { reply: string; confidence?: number; sources?: string[] };
+      const res = await runPlayground({ data: { orgId, agentId, history, message } }) as unknown as { reply: string; confidence?: number; sources?: unknown[] };
       setTurns((t) => [...t, { role: "assistant", content: res.reply, confidence: res.confidence, sources: res.sources }]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
