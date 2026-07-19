@@ -55,26 +55,32 @@ function makeStubDb() {
         },
         update(patch: Partial<Row>) {
           const filters: Array<[string, unknown]> = [];
-          const chain = {
+          const chain: any = {
             eq(col: string, val: unknown) {
               filters.push([col, val]);
-              const idx = rows.findIndex(r => filters.every(([c, v]) => (r as any)[c] === v));
-              if (idx >= 0) rows[idx] = { ...rows[idx], ...patch } as Row;
-              return Promise.resolve({ error: null });
+              // Apply on every eq so the final one is a thenable-like resolution.
+              for (let i = 0; i < rows.length; i++) {
+                if (filters.every(([c, v]) => (rows[i] as any)[c] === v)) {
+                  rows[i] = { ...rows[i], ...patch } as Row;
+                }
+              }
+              return chain;
             },
+            then(res: any) { return Promise.resolve({ error: null }).then(res); },
           };
           return chain;
         },
         delete() {
           const filters: Array<[string, unknown]> = [];
-          const chain = {
+          const chain: any = {
             eq(col: string, val: unknown) {
               filters.push([col, val]);
               for (let i = rows.length - 1; i >= 0; i--) {
                 if (filters.every(([c, v]) => (rows[i] as any)[c] === v)) rows.splice(i, 1);
               }
-              return Promise.resolve({ error: null });
+              return chain;
             },
+            then(res: any) { return Promise.resolve({ error: null }).then(res); },
           };
           return chain;
         },
