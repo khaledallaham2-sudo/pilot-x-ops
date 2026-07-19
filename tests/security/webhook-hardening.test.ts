@@ -235,7 +235,7 @@ test("KEK encryption: fresh IV per call (never reuses nonce)", () => {
 // Route-source-level guarantees for the worker tick endpoint
 // --------------------------------------------------------------------------
 const TICK_SRC = readFileSync(
-  join(import.meta.dir, "..", "..", "src", "routes", "api.public.hooks.webhooks-tick.ts"),
+  join(new URL(".", import.meta.url).pathname, "..", "..", "src", "routes", "api.public.hooks.webhooks-tick.ts"),
   "utf-8",
 );
 test("tick route: does not accept the worker secret in query string", () => {
@@ -266,7 +266,7 @@ test("tick route: no longer accepts anon apikey as sole auth", () => {
 // --------------------------------------------------------------------------
 // Migration-source guarantees (SQL contracts we rely on)
 // --------------------------------------------------------------------------
-const MIGRATIONS_DIR = join(import.meta.dir, "..", "..", "supabase", "migrations");
+const MIGRATIONS_DIR = join(new URL(".", import.meta.url).pathname, "..", "..", "supabase", "migrations");
 const ALL_MIGRATIONS = readdirSync(MIGRATIONS_DIR)
   .filter((f) => f.endsWith(".sql"))
   .map((f) => readFileSync(join(MIGRATIONS_DIR, f), "utf-8"))
@@ -324,7 +324,7 @@ test("SQL: key_version column added to webhook_endpoint_secrets", () => {
 // webhooks.server.ts: outbound behavior invariants
 // --------------------------------------------------------------------------
 const SERVER_SRC = readFileSync(
-  join(import.meta.dir, "..", "..", "src", "lib", "webhooks", "webhooks.server.ts"),
+  join(new URL(".", import.meta.url).pathname, "..", "..", "src", "lib", "webhooks", "webhooks.server.ts"),
   "utf-8",
 );
 test("dispatch: uses redirect: 'manual' — never follows redirects", () => {
@@ -364,7 +364,7 @@ test("dispatch: retry semantics documented + implemented", () => {
 // webhooks.functions.ts: authorization + org isolation invariants
 // --------------------------------------------------------------------------
 const FN_SRC = readFileSync(
-  join(import.meta.dir, "..", "..", "src", "lib", "webhooks", "webhooks.functions.ts"),
+  join(new URL(".", import.meta.url).pathname, "..", "..", "src", "lib", "webhooks", "webhooks.functions.ts"),
   "utf-8",
 );
 test("functions: all writes go through requireSupabaseAuth + requireManager", () => {
@@ -409,7 +409,7 @@ test("functions: rotateWebhookSecret verifies org+endpoint pair before minting",
 // dispatcher.server.ts: fairness + secret hygiene
 // --------------------------------------------------------------------------
 const DISP_SRC = readFileSync(
-  join(import.meta.dir, "..", "..", "src", "lib", "webhooks", "dispatcher.server.ts"),
+  join(new URL(".", import.meta.url).pathname, "..", "..", "src", "lib", "webhooks", "dispatcher.server.ts"),
   "utf-8",
 );
 test("dispatcher: per-endpoint fairness cap present", () => {
