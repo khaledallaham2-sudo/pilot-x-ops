@@ -38,7 +38,7 @@ type ApiKeyRow = {
   revoked_at: string | null;
 };
 
-function ApiKeysPage() {
+export function ApiKeysPage() {
   const { orgId } = useCurrentOrg();
   const qc = useQueryClient();
   const listFn = useServerFn(listApiKeys);
