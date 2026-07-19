@@ -93,6 +93,7 @@ import { Route as ApiPublicPortalKnowledgeSearchRouteImport } from './routes/api
 import { Route as ApiPublicPortalKnowledgeSlugRouteImport } from './routes/api.public.portal.knowledge.$slug'
 import { Route as ApiPublicPortalConversationsIdRouteImport } from './routes/api.public.portal.conversations.$id'
 import { Route as ApiPublicPortalAiAskRouteImport } from './routes/api.public.portal.ai.ask'
+import { Route as ApiPublicBillingStripeWebhookRouteImport } from './routes/api/public/billing.stripe.webhook'
 import { Route as ApiV1ConversationsIdTagsTagIdRouteImport } from './routes/api.v1.conversations.$id.tags.$tagId'
 import { Route as ApiV1AiAgentsIdInvokeRouteImport } from './routes/api.v1.ai.agents.$id.invoke'
 
@@ -531,6 +532,12 @@ const ApiPublicPortalAiAskRoute = ApiPublicPortalAiAskRouteImport.update({
   path: '/api/public/portal/ai/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBillingStripeWebhookRoute =
+  ApiPublicBillingStripeWebhookRouteImport.update({
+    id: '/api/public/billing/stripe/webhook',
+    path: '/api/public/billing/stripe/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiV1ConversationsIdTagsTagIdRoute =
   ApiV1ConversationsIdTagsTagIdRouteImport.update({
     id: '/$tagId',
@@ -618,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/billing/stripe/webhook': typeof ApiPublicBillingStripeWebhookRoute
   '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
   '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
@@ -704,6 +712,7 @@ export interface FileRoutesByTo {
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/billing/stripe/webhook': typeof ApiPublicBillingStripeWebhookRoute
   '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
   '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
@@ -793,6 +802,7 @@ export interface FileRoutesById {
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/billing/stripe/webhook': typeof ApiPublicBillingStripeWebhookRoute
   '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
   '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
@@ -883,6 +893,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
+    | '/api/public/billing/stripe/webhook'
     | '/api/public/portal/ai/ask'
     | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
@@ -969,6 +980,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
+    | '/api/public/billing/stripe/webhook'
     | '/api/public/portal/ai/ask'
     | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
@@ -1057,6 +1069,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
+    | '/api/public/billing/stripe/webhook'
     | '/api/public/portal/ai/ask'
     | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
@@ -1102,6 +1115,7 @@ export interface RootRouteChildren {
   ApiPublicPortalResolveRoute: typeof ApiPublicPortalResolveRoute
   ApiPublicPortalSupportRequestRoute: typeof ApiPublicPortalSupportRequestRoute
   ApiPublicPortalTicketsRoute: typeof ApiPublicPortalTicketsRouteWithChildren
+  ApiPublicBillingStripeWebhookRoute: typeof ApiPublicBillingStripeWebhookRoute
   ApiPublicPortalAiAskRoute: typeof ApiPublicPortalAiAskRoute
   ApiPublicPortalMagicLinkRequestRoute: typeof ApiPublicPortalMagicLinkRequestRoute
   ApiPublicPortalMagicLinkVerifyRoute: typeof ApiPublicPortalMagicLinkVerifyRoute
@@ -1698,6 +1712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortalAiAskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/billing/stripe/webhook': {
+      id: '/api/public/billing/stripe/webhook'
+      path: '/api/public/billing/stripe/webhook'
+      fullPath: '/api/public/billing/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicBillingStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/conversations/$id/tags/$tagId': {
       id: '/api/v1/conversations/$id/tags/$tagId'
       path: '/$tagId'
@@ -2026,6 +2047,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPortalResolveRoute: ApiPublicPortalResolveRoute,
   ApiPublicPortalSupportRequestRoute: ApiPublicPortalSupportRequestRoute,
   ApiPublicPortalTicketsRoute: ApiPublicPortalTicketsRouteWithChildren,
+  ApiPublicBillingStripeWebhookRoute: ApiPublicBillingStripeWebhookRoute,
   ApiPublicPortalAiAskRoute: ApiPublicPortalAiAskRoute,
   ApiPublicPortalMagicLinkRequestRoute: ApiPublicPortalMagicLinkRequestRoute,
   ApiPublicPortalMagicLinkVerifyRoute: ApiPublicPortalMagicLinkVerifyRoute,
@@ -2034,3 +2056,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
