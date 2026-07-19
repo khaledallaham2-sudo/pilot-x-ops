@@ -15,7 +15,17 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppTicketsRouteImport } from './routes/app.tickets'
+import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as AppTasksRouteImport } from './routes/app.tasks'
+import { Route as AppKnowledgeRouteImport } from './routes/app.knowledge'
 import { Route as AppInboxRouteImport } from './routes/app.inbox'
+import { Route as AppCustomersRouteImport } from './routes/app.customers'
+import { Route as AppCompaniesRouteImport } from './routes/app.companies'
+import { Route as AppAutomationsRouteImport } from './routes/app.automations'
+import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
+import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
+import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -47,9 +57,59 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTicketsRoute = AppTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInboxRoute = AppInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersRoute = AppCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCompaniesRoute = AppCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomationsRoute = AppAutomationsRouteImport.update({
+  id: '/automations',
+  path: '/automations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiOperationsRoute = AppAiOperationsRouteImport.update({
+  id: '/ai-operations',
+  path: '/ai-operations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
+  id: '/ai-agents',
+  path: '/ai-agents',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -59,7 +119,17 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/signup': typeof SignupRoute
+  '/app/ai-agents': typeof AppAiAgentsRoute
+  '/app/ai-operations': typeof AppAiOperationsRoute
+  '/app/analytics': typeof AppAnalyticsRoute
+  '/app/automations': typeof AppAutomationsRoute
+  '/app/companies': typeof AppCompaniesRoute
+  '/app/customers': typeof AppCustomersRoute
   '/app/inbox': typeof AppInboxRoute
+  '/app/knowledge': typeof AppKnowledgeRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -67,7 +137,17 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/signup': typeof SignupRoute
+  '/app/ai-agents': typeof AppAiAgentsRoute
+  '/app/ai-operations': typeof AppAiOperationsRoute
+  '/app/analytics': typeof AppAnalyticsRoute
+  '/app/automations': typeof AppAutomationsRoute
+  '/app/companies': typeof AppCompaniesRoute
+  '/app/customers': typeof AppCustomersRoute
   '/app/inbox': typeof AppInboxRoute
+  '/app/knowledge': typeof AppKnowledgeRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/tickets': typeof AppTicketsRoute
   '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -77,7 +157,17 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/signup': typeof SignupRoute
+  '/app/ai-agents': typeof AppAiAgentsRoute
+  '/app/ai-operations': typeof AppAiOperationsRoute
+  '/app/analytics': typeof AppAnalyticsRoute
+  '/app/automations': typeof AppAutomationsRoute
+  '/app/companies': typeof AppCompaniesRoute
+  '/app/customers': typeof AppCustomersRoute
   '/app/inbox': typeof AppInboxRoute
+  '/app/knowledge': typeof AppKnowledgeRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -88,10 +178,36 @@ export interface FileRouteTypes {
     | '/login'
     | '/onboarding'
     | '/signup'
+    | '/app/ai-agents'
+    | '/app/ai-operations'
+    | '/app/analytics'
+    | '/app/automations'
+    | '/app/companies'
+    | '/app/customers'
     | '/app/inbox'
+    | '/app/knowledge'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/tickets'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/onboarding' | '/signup' | '/app/inbox' | '/app'
+  to:
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/signup'
+    | '/app/ai-agents'
+    | '/app/ai-operations'
+    | '/app/analytics'
+    | '/app/automations'
+    | '/app/companies'
+    | '/app/customers'
+    | '/app/inbox'
+    | '/app/knowledge'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/tickets'
+    | '/app'
   id:
     | '__root__'
     | '/'
@@ -99,7 +215,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/onboarding'
     | '/signup'
+    | '/app/ai-agents'
+    | '/app/ai-operations'
+    | '/app/analytics'
+    | '/app/automations'
+    | '/app/companies'
+    | '/app/customers'
     | '/app/inbox'
+    | '/app/knowledge'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/tickets'
     | '/app/'
   fileRoutesById: FileRoutesById
 }
@@ -155,6 +281,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/tickets': {
+      id: '/app/tickets'
+      path: '/tickets'
+      fullPath: '/app/tickets'
+      preLoaderRoute: typeof AppTicketsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/team': {
+      id: '/app/team'
+      path: '/team'
+      fullPath: '/app/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/tasks': {
+      id: '/app/tasks'
+      path: '/tasks'
+      fullPath: '/app/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/knowledge': {
+      id: '/app/knowledge'
+      path: '/knowledge'
+      fullPath: '/app/knowledge'
+      preLoaderRoute: typeof AppKnowledgeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/inbox': {
       id: '/app/inbox'
       path: '/inbox'
@@ -162,16 +316,78 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInboxRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/customers': {
+      id: '/app/customers'
+      path: '/customers'
+      fullPath: '/app/customers'
+      preLoaderRoute: typeof AppCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/companies': {
+      id: '/app/companies'
+      path: '/companies'
+      fullPath: '/app/companies'
+      preLoaderRoute: typeof AppCompaniesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/automations': {
+      id: '/app/automations'
+      path: '/automations'
+      fullPath: '/app/automations'
+      preLoaderRoute: typeof AppAutomationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/analytics': {
+      id: '/app/analytics'
+      path: '/analytics'
+      fullPath: '/app/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ai-operations': {
+      id: '/app/ai-operations'
+      path: '/ai-operations'
+      fullPath: '/app/ai-operations'
+      preLoaderRoute: typeof AppAiOperationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ai-agents': {
+      id: '/app/ai-agents'
+      path: '/ai-agents'
+      fullPath: '/app/ai-agents'
+      preLoaderRoute: typeof AppAiAgentsRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAiAgentsRoute: typeof AppAiAgentsRoute
+  AppAiOperationsRoute: typeof AppAiOperationsRoute
+  AppAnalyticsRoute: typeof AppAnalyticsRoute
+  AppAutomationsRoute: typeof AppAutomationsRoute
+  AppCompaniesRoute: typeof AppCompaniesRoute
+  AppCustomersRoute: typeof AppCustomersRoute
   AppInboxRoute: typeof AppInboxRoute
+  AppKnowledgeRoute: typeof AppKnowledgeRoute
+  AppTasksRoute: typeof AppTasksRoute
+  AppTeamRoute: typeof AppTeamRoute
+  AppTicketsRoute: typeof AppTicketsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAiAgentsRoute: AppAiAgentsRoute,
+  AppAiOperationsRoute: AppAiOperationsRoute,
+  AppAnalyticsRoute: AppAnalyticsRoute,
+  AppAutomationsRoute: AppAutomationsRoute,
+  AppCompaniesRoute: AppCompaniesRoute,
+  AppCustomersRoute: AppCustomersRoute,
   AppInboxRoute: AppInboxRoute,
+  AppKnowledgeRoute: AppKnowledgeRoute,
+  AppTasksRoute: AppTasksRoute,
+  AppTeamRoute: AppTeamRoute,
+  AppTicketsRoute: AppTicketsRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
