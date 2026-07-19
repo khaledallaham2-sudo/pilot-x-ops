@@ -491,7 +491,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
   );
 }
 
-function MessageRow({ m }: { m: { id: string; kind: string; body: string; is_internal: boolean; created_at: string; author_name: string | null } }) {
+function MessageRow({ m }: { m: { id: string; kind: string; body: string; is_internal: boolean; created_at: string; author_name: string | null; delivery_status?: string | null; error_detail?: string | null } }) {
   if (m.is_internal || m.kind === "note") {
     return (
       <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
@@ -501,13 +501,18 @@ function MessageRow({ m }: { m: { id: string; kind: string; body: string; is_int
     );
   }
   const isCustomer = m.kind === "customer";
+  const failed = m.delivery_status === "failed";
+  const pending = m.delivery_status === "queued" || m.delivery_status === "pending";
   return (
     <div className={`flex ${isCustomer ? "" : "justify-end"}`}>
-      <div className={`max-w-[75%] rounded-lg p-3 ${isCustomer ? "bg-surface border border-border" : "bg-primary text-primary-foreground"}`}>
-        <div className={`text-[10px] uppercase tracking-wider mb-1 ${isCustomer ? "text-muted-foreground" : "text-primary-foreground/70"}`}>
+      <div className={`max-w-[75%] rounded-lg p-3 ${isCustomer ? "bg-surface border border-border" : failed ? "bg-destructive/10 border border-destructive/30 text-foreground" : "bg-primary text-primary-foreground"}`}>
+        <div className={`text-[10px] uppercase tracking-wider mb-1 ${isCustomer ? "text-muted-foreground" : failed ? "text-destructive" : "text-primary-foreground/70"}`}>
           {m.kind === "ai" ? "AI" : isCustomer ? "Customer" : m.author_name ?? "You"} · {relativeTime(m.created_at)}
+          {pending && " · sending…"}
+          {failed && " · failed"}
         </div>
         <div className="text-sm whitespace-pre-wrap">{m.body}</div>
+        {failed && m.error_detail && <div className="mt-1.5 text-[11px] text-destructive/80">{m.error_detail}</div>}
       </div>
     </div>
   );
