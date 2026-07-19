@@ -52,7 +52,7 @@ const DEFAULTS: Omit<Settings, "organization_id"> = {
 };
 
 function Portal() {
-  const { currentOrgId } = useCurrentOrg();
+  const { orgId: currentOrgId } = useCurrentOrg();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [orgSlug, setOrgSlug] = useState<string | null>(null);
   const [orgName, setOrgName] = useState<string | null>(null);
