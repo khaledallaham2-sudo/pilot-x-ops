@@ -2685,6 +2685,7 @@ export type Database = {
           plan_id: string
           provider: string
           provider_customer_id: string | null
+          provider_environment: string
           provider_price_id: string | null
           provider_subscription_id: string | null
           status: string
@@ -2705,6 +2706,7 @@ export type Database = {
           plan_id: string
           provider?: string
           provider_customer_id?: string | null
+          provider_environment?: string
           provider_price_id?: string | null
           provider_subscription_id?: string | null
           status?: string
@@ -2725,6 +2727,7 @@ export type Database = {
           plan_id?: string
           provider?: string
           provider_customer_id?: string | null
+          provider_environment?: string
           provider_price_id?: string | null
           provider_subscription_id?: string | null
           status?: string
