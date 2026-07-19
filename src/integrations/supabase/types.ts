@@ -2826,6 +2826,7 @@ export type Database = {
           organization_id: string
           rotated_at: string | null
           secret_hash: string
+          wrapped_secret: string | null
         }
         Insert: {
           created_at?: string
@@ -2837,6 +2838,7 @@ export type Database = {
           organization_id: string
           rotated_at?: string | null
           secret_hash: string
+          wrapped_secret?: string | null
         }
         Update: {
           created_at?: string
@@ -2848,6 +2850,7 @@ export type Database = {
           organization_id?: string
           rotated_at?: string | null
           secret_hash?: string
+          wrapped_secret?: string | null
         }
         Relationships: [
           {
