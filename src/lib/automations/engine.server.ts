@@ -40,39 +40,45 @@ async function hydrateContext(ev: QueueEvent): Promise<ExecutionContext> {
   if (convId) {
     const { data: conv } = await admin
       .from("conversations")
-      .select("id, subject, channel, priority, status, ai_mode, customer_id, company_id, organization_id")
+      .select("id, subject, channel, priority, status, ai_mode, customer_id, organization_id")
       .eq("id", convId).maybeSingle();
-    if (conv && conv.organization_id === ev.organization_id) {
-      ctx.conversation = conv;
-      if (conv.customer_id) {
+    const c = conv as any;
+    if (c && c.organization_id === ev.organization_id) {
+      ctx.conversation = c;
+      if (c.customer_id) {
         const { data: cust } = await admin
           .from("customers")
-          .select("id, name, email, company_id, organization_id")
-          .eq("id", conv.customer_id).maybeSingle();
-        if (cust && cust.organization_id === ev.organization_id) {
+          .select("id, full_name, email, company_id, organization_id")
+          .eq("id", c.customer_id).maybeSingle();
+        const cu = cust as any;
+        if (cu && cu.organization_id === ev.organization_id) {
           const { data: tagRows } = await admin
             .from("entity_tags")
             .select("tag_id, tags!inner(name)")
             .eq("organization_id", ev.organization_id)
-            .eq("entity_type", "customer")
-            .eq("entity_id", cust.id);
+            .eq("entity_type", "customer" as any)
+            .eq("entity_id", cu.id);
           const tags = (tagRows ?? []).map((r: any) => r.tags?.name).filter(Boolean);
-          ctx.customer = { ...cust, tags };
+          ctx.customer = { id: cu.id, name: cu.full_name, email: cu.email, company_id: cu.company_id, tags };
         }
       }
     }
   }
   if (ev.entity_type === "customer" && ev.entity_id) {
     const { data: cust } = await admin
-      .from("customers").select("id, name, email, company_id, organization_id")
+      .from("customers").select("id, full_name, email, company_id, organization_id")
       .eq("id", ev.entity_id).maybeSingle();
-    if (cust && cust.organization_id === ev.organization_id) ctx.customer = { ...(ctx.customer ?? {}), ...cust };
+    const cu = cust as any;
+    if (cu && cu.organization_id === ev.organization_id) {
+      ctx.customer = { ...(ctx.customer ?? {}), id: cu.id, name: cu.full_name, email: cu.email, company_id: cu.company_id };
+    }
   }
   if (ev.entity_type === "ticket" && ev.entity_id) {
     const { data: t } = await admin
       .from("tickets").select("id, title, priority, status, organization_id")
       .eq("id", ev.entity_id).maybeSingle();
-    if (t && t.organization_id === ev.organization_id) ctx.ticket = t;
+    const tk = t as any;
+    if (tk && tk.organization_id === ev.organization_id) ctx.ticket = tk;
   }
   if (ev.entity_type === "message" && ev.entity_id) {
     ctx.message = { id: ev.entity_id, preview: p.preview ?? "" };
