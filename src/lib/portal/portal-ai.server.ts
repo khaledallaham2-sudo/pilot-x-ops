@@ -42,7 +42,7 @@ export async function portalAssistantAsk(ctx: Ctx): Promise<{
   if (!question) return { reply: "Please type a question.", confidence: 0, answered: false, sources: [] };
 
   // Load a suitable agent (org-scoped). If none, use a minimal default persona.
-  let agent: Record<string, unknown> | null = null;
+  type AgentLite = { id: string; name: string; role: string | null; tone: string | null; custom_instructions: string | null; primary_language: string | null; model: string | null; confidence_threshold: number | null };
   const { data: agentRow } = await supabaseAdmin
     .from("ai_agents")
     .select("id, name, role, tone, custom_instructions, primary_language, model, confidence_threshold")
@@ -51,10 +51,10 @@ export async function portalAssistantAsk(ctx: Ctx): Promise<{
     .order("created_at")
     .limit(1)
     .maybeSingle();
-  agent = agentRow as never;
+  const agent = (agentRow ?? null) as AgentLite | null;
 
-  const model = (agent?.model as string | undefined) ?? "google/gemini-2.5-flash";
-  const threshold = (agent?.confidence_threshold as number | undefined) ?? 0.7;
+  const model = agent?.model ?? "google/gemini-2.5-flash";
+  const threshold = agent?.confidence_threshold ?? 0.7;
 
   const { chat, embed, estimateCost } = await import("@/lib/ai/gateway.server");
 
