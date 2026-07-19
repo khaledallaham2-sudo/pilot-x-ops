@@ -40,21 +40,33 @@ import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.wi
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
 import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
+import { Route as PortalSlugAskRouteImport } from './routes/portal.$slug.ask'
+import { Route as PortalSlugConversationsRouteImport } from './routes/portal.$slug.conversations'
 import { Route as PortalSlugKbRouteImport } from './routes/portal.$slug.kb'
 import { Route as PortalSlugLoginRouteImport } from './routes/portal.$slug.login'
+import { Route as PortalSlugNewRouteImport } from './routes/portal.$slug.new'
+import { Route as PortalSlugTicketsRouteImport } from './routes/portal.$slug.tickets'
 import { Route as PortalSlugVerifyRouteImport } from './routes/portal.$slug.verify'
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
 import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
+import { Route as ApiPublicPortalConversationsRouteImport } from './routes/api.public.portal.conversations'
 import { Route as ApiPublicPortalKnowledgeRouteImport } from './routes/api.public.portal.knowledge'
 import { Route as ApiPublicPortalLogoutRouteImport } from './routes/api.public.portal.logout'
 import { Route as ApiPublicPortalMeRouteImport } from './routes/api.public.portal.me'
 import { Route as ApiPublicPortalResolveRouteImport } from './routes/api.public.portal.resolve'
+import { Route as ApiPublicPortalSupportRequestRouteImport } from './routes/api.public.portal.support-request'
+import { Route as ApiPublicPortalTicketsRouteImport } from './routes/api.public.portal.tickets'
+import { Route as PortalSlugConversationsIdRouteImport } from './routes/portal.$slug.conversations.$id'
 import { Route as PortalSlugKbArticleSlugRouteImport } from './routes/portal.$slug.kb.$articleSlug'
+import { Route as PortalSlugTicketsIdRouteImport } from './routes/portal.$slug.tickets.$id'
+import { Route as ApiPublicPortalAiAskRouteImport } from './routes/api.public.portal.ai.ask'
+import { Route as ApiPublicPortalConversationsIdRouteImport } from './routes/api.public.portal.conversations.$id'
 import { Route as ApiPublicPortalKnowledgeSlugRouteImport } from './routes/api.public.portal.knowledge.$slug'
 import { Route as ApiPublicPortalKnowledgeSearchRouteImport } from './routes/api.public.portal.knowledge.search'
 import { Route as ApiPublicPortalMagicLinkRequestRouteImport } from './routes/api.public.portal.magic-link.request'
 import { Route as ApiPublicPortalMagicLinkVerifyRouteImport } from './routes/api.public.portal.magic-link.verify'
+import { Route as ApiPublicPortalTicketsIdRouteImport } from './routes/api.public.portal.tickets.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -211,6 +223,16 @@ const PortalSlugAccountRoute = PortalSlugAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => PortalSlugRoute,
 } as any)
+const PortalSlugAskRoute = PortalSlugAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugConversationsRoute = PortalSlugConversationsRouteImport.update({
+  id: '/conversations',
+  path: '/conversations',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
 const PortalSlugKbRoute = PortalSlugKbRouteImport.update({
   id: '/kb',
   path: '/kb',
@@ -219,6 +241,16 @@ const PortalSlugKbRoute = PortalSlugKbRouteImport.update({
 const PortalSlugLoginRoute = PortalSlugLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugNewRoute = PortalSlugNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugTicketsRoute = PortalSlugTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
   getParentRoute: () => PortalSlugRoute,
 } as any)
 const PortalSlugVerifyRoute = PortalSlugVerifyRouteImport.update({
@@ -241,6 +273,12 @@ const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
   path: '/api/public/email/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPortalConversationsRoute =
+  ApiPublicPortalConversationsRouteImport.update({
+    id: '/api/public/portal/conversations',
+    path: '/api/public/portal/conversations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPortalKnowledgeRoute =
   ApiPublicPortalKnowledgeRouteImport.update({
     id: '/api/public/portal/knowledge',
@@ -262,11 +300,44 @@ const ApiPublicPortalResolveRoute = ApiPublicPortalResolveRouteImport.update({
   path: '/api/public/portal/resolve',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPortalSupportRequestRoute =
+  ApiPublicPortalSupportRequestRouteImport.update({
+    id: '/api/public/portal/support-request',
+    path: '/api/public/portal/support-request',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPortalTicketsRoute = ApiPublicPortalTicketsRouteImport.update({
+  id: '/api/public/portal/tickets',
+  path: '/api/public/portal/tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalSlugConversationsIdRoute =
+  PortalSlugConversationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => PortalSlugConversationsRoute,
+  } as any)
 const PortalSlugKbArticleSlugRoute = PortalSlugKbArticleSlugRouteImport.update({
   id: '/$articleSlug',
   path: '/$articleSlug',
   getParentRoute: () => PortalSlugKbRoute,
 } as any)
+const PortalSlugTicketsIdRoute = PortalSlugTicketsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PortalSlugTicketsRoute,
+} as any)
+const ApiPublicPortalAiAskRoute = ApiPublicPortalAiAskRouteImport.update({
+  id: '/api/public/portal/ai/ask',
+  path: '/api/public/portal/ai/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPortalConversationsIdRoute =
+  ApiPublicPortalConversationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicPortalConversationsRoute,
+  } as any)
 const ApiPublicPortalKnowledgeSlugRoute =
   ApiPublicPortalKnowledgeSlugRouteImport.update({
     id: '/$slug',
@@ -290,6 +361,12 @@ const ApiPublicPortalMagicLinkVerifyRoute =
     id: '/api/public/portal/magic-link/verify',
     path: '/api/public/portal/magic-link/verify',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPortalTicketsIdRoute =
+  ApiPublicPortalTicketsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicPortalTicketsRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -324,21 +401,33 @@ export interface FileRoutesByFullPath {
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
+  '/portal/$slug/ask': typeof PortalSlugAskRoute
+  '/portal/$slug/conversations': typeof PortalSlugConversationsRouteWithChildren
   '/portal/$slug/kb': typeof PortalSlugKbRouteWithChildren
   '/portal/$slug/login': typeof PortalSlugLoginRoute
+  '/portal/$slug/new': typeof PortalSlugNewRoute
+  '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
   '/api/public/portal/me': typeof ApiPublicPortalMeRoute
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
+  '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
+  '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
+  '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
+  '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
   '/api/public/portal/knowledge/search': typeof ApiPublicPortalKnowledgeSearchRoute
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
+  '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -371,21 +460,33 @@ export interface FileRoutesByTo {
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
+  '/portal/$slug/ask': typeof PortalSlugAskRoute
+  '/portal/$slug/conversations': typeof PortalSlugConversationsRouteWithChildren
   '/portal/$slug/kb': typeof PortalSlugKbRouteWithChildren
   '/portal/$slug/login': typeof PortalSlugLoginRoute
+  '/portal/$slug/new': typeof PortalSlugNewRoute
+  '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
   '/api/public/portal/me': typeof ApiPublicPortalMeRoute
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
+  '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
+  '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
+  '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
+  '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
   '/api/public/portal/knowledge/search': typeof ApiPublicPortalKnowledgeSearchRoute
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
+  '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -420,21 +521,33 @@ export interface FileRoutesById {
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
+  '/portal/$slug/ask': typeof PortalSlugAskRoute
+  '/portal/$slug/conversations': typeof PortalSlugConversationsRouteWithChildren
   '/portal/$slug/kb': typeof PortalSlugKbRouteWithChildren
   '/portal/$slug/login': typeof PortalSlugLoginRoute
+  '/portal/$slug/new': typeof PortalSlugNewRoute
+  '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
   '/api/public/portal/me': typeof ApiPublicPortalMeRoute
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
+  '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
+  '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
+  '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
+  '/api/public/portal/ai/ask': typeof ApiPublicPortalAiAskRoute
+  '/api/public/portal/conversations/$id': typeof ApiPublicPortalConversationsIdRoute
   '/api/public/portal/knowledge/$slug': typeof ApiPublicPortalKnowledgeSlugRoute
   '/api/public/portal/knowledge/search': typeof ApiPublicPortalKnowledgeSearchRoute
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
+  '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -470,21 +583,33 @@ export interface FileRouteTypes {
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
+    | '/portal/$slug/ask'
+    | '/portal/$slug/conversations'
     | '/portal/$slug/kb'
     | '/portal/$slug/login'
+    | '/portal/$slug/new'
+    | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
     | '/api/public/portal/me'
     | '/api/public/portal/resolve'
+    | '/api/public/portal/support-request'
+    | '/api/public/portal/tickets'
+    | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
+    | '/portal/$slug/tickets/$id'
+    | '/api/public/portal/ai/ask'
+    | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
     | '/api/public/portal/knowledge/search'
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
+    | '/api/public/portal/tickets/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -517,21 +642,33 @@ export interface FileRouteTypes {
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
+    | '/portal/$slug/ask'
+    | '/portal/$slug/conversations'
     | '/portal/$slug/kb'
     | '/portal/$slug/login'
+    | '/portal/$slug/new'
+    | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
     | '/api/public/portal/me'
     | '/api/public/portal/resolve'
+    | '/api/public/portal/support-request'
+    | '/api/public/portal/tickets'
+    | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
+    | '/portal/$slug/tickets/$id'
+    | '/api/public/portal/ai/ask'
+    | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
     | '/api/public/portal/knowledge/search'
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
+    | '/api/public/portal/tickets/$id'
   id:
     | '__root__'
     | '/'
@@ -565,21 +702,33 @@ export interface FileRouteTypes {
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
+    | '/portal/$slug/ask'
+    | '/portal/$slug/conversations'
     | '/portal/$slug/kb'
     | '/portal/$slug/login'
+    | '/portal/$slug/new'
+    | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
     | '/api/public/portal/me'
     | '/api/public/portal/resolve'
+    | '/api/public/portal/support-request'
+    | '/api/public/portal/tickets'
+    | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
+    | '/portal/$slug/tickets/$id'
+    | '/api/public/portal/ai/ask'
+    | '/api/public/portal/conversations/$id'
     | '/api/public/portal/knowledge/$slug'
     | '/api/public/portal/knowledge/search'
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
+    | '/api/public/portal/tickets/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -598,10 +747,14 @@ export interface RootRouteChildren {
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatSessionRoute: typeof ApiPublicChatSessionRoute
   ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
+  ApiPublicPortalConversationsRoute: typeof ApiPublicPortalConversationsRouteWithChildren
   ApiPublicPortalKnowledgeRoute: typeof ApiPublicPortalKnowledgeRouteWithChildren
   ApiPublicPortalLogoutRoute: typeof ApiPublicPortalLogoutRoute
   ApiPublicPortalMeRoute: typeof ApiPublicPortalMeRoute
   ApiPublicPortalResolveRoute: typeof ApiPublicPortalResolveRoute
+  ApiPublicPortalSupportRequestRoute: typeof ApiPublicPortalSupportRequestRoute
+  ApiPublicPortalTicketsRoute: typeof ApiPublicPortalTicketsRouteWithChildren
+  ApiPublicPortalAiAskRoute: typeof ApiPublicPortalAiAskRoute
   ApiPublicPortalMagicLinkRequestRoute: typeof ApiPublicPortalMagicLinkRequestRoute
   ApiPublicPortalMagicLinkVerifyRoute: typeof ApiPublicPortalMagicLinkVerifyRoute
 }
@@ -825,6 +978,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalSlugAccountRouteImport
       parentRoute: typeof PortalSlugRoute
     }
+    '/portal/$slug/ask': {
+      id: '/portal/$slug/ask'
+      path: '/ask'
+      fullPath: '/portal/$slug/ask'
+      preLoaderRoute: typeof PortalSlugAskRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/conversations': {
+      id: '/portal/$slug/conversations'
+      path: '/conversations'
+      fullPath: '/portal/$slug/conversations'
+      preLoaderRoute: typeof PortalSlugConversationsRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
     '/portal/$slug/kb': {
       id: '/portal/$slug/kb'
       path: '/kb'
@@ -837,6 +1004,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/portal/$slug/login'
       preLoaderRoute: typeof PortalSlugLoginRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/new': {
+      id: '/portal/$slug/new'
+      path: '/new'
+      fullPath: '/portal/$slug/new'
+      preLoaderRoute: typeof PortalSlugNewRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/tickets': {
+      id: '/portal/$slug/tickets'
+      path: '/tickets'
+      fullPath: '/portal/$slug/tickets'
+      preLoaderRoute: typeof PortalSlugTicketsRouteImport
       parentRoute: typeof PortalSlugRoute
     }
     '/portal/$slug/verify': {
@@ -867,6 +1048,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/portal/conversations': {
+      id: '/api/public/portal/conversations'
+      path: '/api/public/portal/conversations'
+      fullPath: '/api/public/portal/conversations'
+      preLoaderRoute: typeof ApiPublicPortalConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/portal/knowledge': {
       id: '/api/public/portal/knowledge'
       path: '/api/public/portal/knowledge'
@@ -895,12 +1083,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortalResolveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/portal/support-request': {
+      id: '/api/public/portal/support-request'
+      path: '/api/public/portal/support-request'
+      fullPath: '/api/public/portal/support-request'
+      preLoaderRoute: typeof ApiPublicPortalSupportRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal/tickets': {
+      id: '/api/public/portal/tickets'
+      path: '/api/public/portal/tickets'
+      fullPath: '/api/public/portal/tickets'
+      preLoaderRoute: typeof ApiPublicPortalTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/$slug/conversations/$id': {
+      id: '/portal/$slug/conversations/$id'
+      path: '/$id'
+      fullPath: '/portal/$slug/conversations/$id'
+      preLoaderRoute: typeof PortalSlugConversationsIdRouteImport
+      parentRoute: typeof PortalSlugConversationsRoute
+    }
     '/portal/$slug/kb/$articleSlug': {
       id: '/portal/$slug/kb/$articleSlug'
       path: '/$articleSlug'
       fullPath: '/portal/$slug/kb/$articleSlug'
       preLoaderRoute: typeof PortalSlugKbArticleSlugRouteImport
       parentRoute: typeof PortalSlugKbRoute
+    }
+    '/portal/$slug/tickets/$id': {
+      id: '/portal/$slug/tickets/$id'
+      path: '/$id'
+      fullPath: '/portal/$slug/tickets/$id'
+      preLoaderRoute: typeof PortalSlugTicketsIdRouteImport
+      parentRoute: typeof PortalSlugTicketsRoute
+    }
+    '/api/public/portal/ai/ask': {
+      id: '/api/public/portal/ai/ask'
+      path: '/api/public/portal/ai/ask'
+      fullPath: '/api/public/portal/ai/ask'
+      preLoaderRoute: typeof ApiPublicPortalAiAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal/conversations/$id': {
+      id: '/api/public/portal/conversations/$id'
+      path: '/$id'
+      fullPath: '/api/public/portal/conversations/$id'
+      preLoaderRoute: typeof ApiPublicPortalConversationsIdRouteImport
+      parentRoute: typeof ApiPublicPortalConversationsRoute
     }
     '/api/public/portal/knowledge/$slug': {
       id: '/api/public/portal/knowledge/$slug'
@@ -929,6 +1159,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/portal/magic-link/verify'
       preLoaderRoute: typeof ApiPublicPortalMagicLinkVerifyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal/tickets/$id': {
+      id: '/api/public/portal/tickets/$id'
+      path: '/$id'
+      fullPath: '/api/public/portal/tickets/$id'
+      preLoaderRoute: typeof ApiPublicPortalTicketsIdRouteImport
+      parentRoute: typeof ApiPublicPortalTicketsRoute
     }
   }
 }
@@ -987,6 +1224,20 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PortalSlugConversationsRouteChildren {
+  PortalSlugConversationsIdRoute: typeof PortalSlugConversationsIdRoute
+}
+
+const PortalSlugConversationsRouteChildren: PortalSlugConversationsRouteChildren =
+  {
+    PortalSlugConversationsIdRoute: PortalSlugConversationsIdRoute,
+  }
+
+const PortalSlugConversationsRouteWithChildren =
+  PortalSlugConversationsRoute._addFileChildren(
+    PortalSlugConversationsRouteChildren,
+  )
+
 interface PortalSlugKbRouteChildren {
   PortalSlugKbArticleSlugRoute: typeof PortalSlugKbArticleSlugRoute
 }
@@ -999,23 +1250,56 @@ const PortalSlugKbRouteWithChildren = PortalSlugKbRoute._addFileChildren(
   PortalSlugKbRouteChildren,
 )
 
+interface PortalSlugTicketsRouteChildren {
+  PortalSlugTicketsIdRoute: typeof PortalSlugTicketsIdRoute
+}
+
+const PortalSlugTicketsRouteChildren: PortalSlugTicketsRouteChildren = {
+  PortalSlugTicketsIdRoute: PortalSlugTicketsIdRoute,
+}
+
+const PortalSlugTicketsRouteWithChildren =
+  PortalSlugTicketsRoute._addFileChildren(PortalSlugTicketsRouteChildren)
+
 interface PortalSlugRouteChildren {
   PortalSlugAccountRoute: typeof PortalSlugAccountRoute
+  PortalSlugAskRoute: typeof PortalSlugAskRoute
+  PortalSlugConversationsRoute: typeof PortalSlugConversationsRouteWithChildren
   PortalSlugKbRoute: typeof PortalSlugKbRouteWithChildren
   PortalSlugLoginRoute: typeof PortalSlugLoginRoute
+  PortalSlugNewRoute: typeof PortalSlugNewRoute
+  PortalSlugTicketsRoute: typeof PortalSlugTicketsRouteWithChildren
   PortalSlugVerifyRoute: typeof PortalSlugVerifyRoute
 }
 
 const PortalSlugRouteChildren: PortalSlugRouteChildren = {
   PortalSlugAccountRoute: PortalSlugAccountRoute,
+  PortalSlugAskRoute: PortalSlugAskRoute,
+  PortalSlugConversationsRoute: PortalSlugConversationsRouteWithChildren,
   PortalSlugKbRoute: PortalSlugKbRouteWithChildren,
   PortalSlugLoginRoute: PortalSlugLoginRoute,
+  PortalSlugNewRoute: PortalSlugNewRoute,
+  PortalSlugTicketsRoute: PortalSlugTicketsRouteWithChildren,
   PortalSlugVerifyRoute: PortalSlugVerifyRoute,
 }
 
 const PortalSlugRouteWithChildren = PortalSlugRoute._addFileChildren(
   PortalSlugRouteChildren,
 )
+
+interface ApiPublicPortalConversationsRouteChildren {
+  ApiPublicPortalConversationsIdRoute: typeof ApiPublicPortalConversationsIdRoute
+}
+
+const ApiPublicPortalConversationsRouteChildren: ApiPublicPortalConversationsRouteChildren =
+  {
+    ApiPublicPortalConversationsIdRoute: ApiPublicPortalConversationsIdRoute,
+  }
+
+const ApiPublicPortalConversationsRouteWithChildren =
+  ApiPublicPortalConversationsRoute._addFileChildren(
+    ApiPublicPortalConversationsRouteChildren,
+  )
 
 interface ApiPublicPortalKnowledgeRouteChildren {
   ApiPublicPortalKnowledgeSlugRoute: typeof ApiPublicPortalKnowledgeSlugRoute
@@ -1031,6 +1315,20 @@ const ApiPublicPortalKnowledgeRouteChildren: ApiPublicPortalKnowledgeRouteChildr
 const ApiPublicPortalKnowledgeRouteWithChildren =
   ApiPublicPortalKnowledgeRoute._addFileChildren(
     ApiPublicPortalKnowledgeRouteChildren,
+  )
+
+interface ApiPublicPortalTicketsRouteChildren {
+  ApiPublicPortalTicketsIdRoute: typeof ApiPublicPortalTicketsIdRoute
+}
+
+const ApiPublicPortalTicketsRouteChildren: ApiPublicPortalTicketsRouteChildren =
+  {
+    ApiPublicPortalTicketsIdRoute: ApiPublicPortalTicketsIdRoute,
+  }
+
+const ApiPublicPortalTicketsRouteWithChildren =
+  ApiPublicPortalTicketsRoute._addFileChildren(
+    ApiPublicPortalTicketsRouteChildren,
   )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -1049,10 +1347,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatSessionRoute: ApiPublicChatSessionRoute,
   ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
+  ApiPublicPortalConversationsRoute:
+    ApiPublicPortalConversationsRouteWithChildren,
   ApiPublicPortalKnowledgeRoute: ApiPublicPortalKnowledgeRouteWithChildren,
   ApiPublicPortalLogoutRoute: ApiPublicPortalLogoutRoute,
   ApiPublicPortalMeRoute: ApiPublicPortalMeRoute,
   ApiPublicPortalResolveRoute: ApiPublicPortalResolveRoute,
+  ApiPublicPortalSupportRequestRoute: ApiPublicPortalSupportRequestRoute,
+  ApiPublicPortalTicketsRoute: ApiPublicPortalTicketsRouteWithChildren,
+  ApiPublicPortalAiAskRoute: ApiPublicPortalAiAskRoute,
   ApiPublicPortalMagicLinkRequestRoute: ApiPublicPortalMagicLinkRequestRoute,
   ApiPublicPortalMagicLinkVerifyRoute: ApiPublicPortalMagicLinkVerifyRoute,
 }
