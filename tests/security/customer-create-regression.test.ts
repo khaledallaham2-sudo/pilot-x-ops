@@ -3,9 +3,6 @@
 // `customers` table column is `full_name`. Every INSERT raised
 // `record "new" has no field "name"`, rolled back the transaction,
 // and the Dialog stayed open with no row created.
-//
-// This test asserts the fix lives in a migration — the trigger body
-// references `full_name` and does NOT reference the bare `NEW.name`.
 
 import { describe, expect, test } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -15,12 +12,15 @@ const migrationDir = resolve(__dirname, "../../supabase/migrations");
 
 function latestTriggerBody(): string {
   const files = readdirSync(migrationDir).filter((f) => f.endsWith(".sql")).sort();
-  const combined = files.map((f) => readFileSync(resolve(migrationDir, f), "utf8")).join("\n---\n");
-  const matches = [...combined.matchAll(
-    /CREATE OR REPLACE FUNCTION\s+public\.tg_emit_customer_events[\s\S]*?\$function\$;?/gi,
-  )];
-  expect(matches.length).toBeGreaterThan(0);
-  return matches.at(-1)![0];
+  // Walk migrations newest-first and return the first file that redefines the trigger fn.
+  for (const f of [...files].reverse()) {
+    const sql = readFileSync(resolve(migrationDir, f), "utf8");
+    const m = sql.match(
+      /CREATE OR REPLACE FUNCTION\s+public\.tg_emit_customer_events[\s\S]*?(?:\$function\$|\$\$)\s*;/i,
+    );
+    if (m) return m[0];
+  }
+  throw new Error("trigger definition not found in any migration");
 }
 
 describe("customers · event trigger references real columns", () => {
@@ -31,7 +31,6 @@ describe("customers · event trigger references real columns", () => {
   });
 
   test("does not reference the non-existent NEW.name field", () => {
-    // Reject `NEW.name` as a bare property access (allow `NEW.full_name`, etc.).
     expect(body).not.toMatch(/NEW\.name\b/);
   });
 });
