@@ -182,6 +182,23 @@ export function withApi<TBody = unknown>(
         }
       }
 
+      // 7. USAGE METERING (Stage F). Counted per FRESH handler execution —
+      // idempotent replays never reach this line because they returned above
+      // at claim.state === "replay". Deterministic key: idem-header when
+      // present so a retry inside the same idem window is a no-op; otherwise
+      // a random suffix so we count each fresh call exactly once.
+      const usageKey = idemHeader
+        ? `api:${idemHeader}`
+        : `api:${crypto.randomUUID()}`;
+      if (res.status >= 200 && res.status < 300) {
+        void recordUsage({
+          orgId: auth.organizationId, metric: "api_requests", quantity: 1,
+          sourceType: "api_request", sourceId: null,
+          idempotencyKey: usageKey,
+          metadata: { endpoint: opts.endpoint, method: opts.method },
+        }).catch((e) => console.error("[billing.usage] api_requests metering failed", (e as Error).message));
+      }
+
       return res;
     } catch (err) {
       return apiFromThrown(err);
