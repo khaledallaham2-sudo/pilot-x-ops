@@ -105,7 +105,7 @@ function Team() {
             <tbody>
               {isLoading && <tr><td colSpan={3} className="p-8 text-center"><Loader2 className="h-4 w-4 animate-spin inline text-muted-foreground" /></td></tr>}
               {(members ?? []).map((m) => {
-                const p = m.profiles as null | { full_name: string | null; email: string | null };
+                const p = { full_name: m.full_name, email: m.email };
                 return (
                   <tr key={m.id} className="border-t border-border">
                     <td className="px-4 py-3">
