@@ -38,6 +38,7 @@ import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
 import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
 import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
+import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
 import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
@@ -214,6 +215,11 @@ const ApiPublicWidgetDotjsRoute = ApiPublicWidgetDotjsRouteImport.update({
   id: '/api/public/widget.js',
   path: '/api/public/widget.js',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
   id: '/channels',
@@ -412,6 +418,7 @@ export interface FileRoutesByFullPath {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -473,6 +480,7 @@ export interface FileRoutesByTo {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -536,6 +544,7 @@ export interface FileRoutesById {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -600,6 +609,7 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app/'
     | '/api/public/widget.js'
+    | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app'
     | '/api/public/widget.js'
+    | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -723,6 +734,7 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app/'
     | '/api/public/widget.js'
+    | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -990,6 +1002,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWidgetDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/settings/api-keys': {
+      id: '/app/settings/api-keys'
+      path: '/api-keys'
+      fullPath: '/app/settings/api-keys'
+      preLoaderRoute: typeof AppSettingsApiKeysRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/settings/channels': {
       id: '/app/settings/channels'
       path: '/channels'
@@ -1211,11 +1230,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppSettingsRouteChildren {
+  AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
   AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
   AppSettingsWidgetRoute: typeof AppSettingsWidgetRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsApiKeysRoute: AppSettingsApiKeysRoute,
   AppSettingsChannelsRoute: AppSettingsChannelsRoute,
   AppSettingsWidgetRoute: AppSettingsWidgetRoute,
 }
