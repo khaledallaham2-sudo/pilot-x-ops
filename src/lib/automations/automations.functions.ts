@@ -105,5 +105,5 @@ export const dryRunAutomation = createServerFn({ method: "POST" })
       chain_depth: 0,
     };
     const result = await executeAutomation(fakeEvent as any, auto, { dryRun: true }, budget);
-    return { status: result.status, steps: result.steps, skipped_reason: result.skipped_reason };
+    return JSON.parse(JSON.stringify({ status: result.status, steps: result.steps, skipped_reason: result.skipped_reason })) as any;
   });
