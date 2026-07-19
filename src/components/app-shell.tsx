@@ -34,6 +34,7 @@ const NAV = [
   { to: "/app/team", icon: UsersRound, label: "Team" },
   { to: "/app/portal", icon: Globe, label: "Customer Portal" },
   { to: "/app/integrations", icon: Puzzle, label: "Integrations" },
+  { to: "/app/webhooks", icon: Webhook, label: "Webhooks" },
   { to: "/app/settings", icon: Settings, label: "Settings" },
 ] as const;
 
