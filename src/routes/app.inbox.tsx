@@ -228,16 +228,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     if (!body.trim() || !conv || !user) return;
     setSending(true);
     try {
-      const { error } = await supabase.from("messages").insert({
-        conversation_id: conversationId,
-        organization_id: conv.organization_id,
-        kind: mode === "reply" ? "agent" : "note",
-        author_user_id: user.id,
-        author_name: null,
-        body: body.trim(),
-        is_internal: mode === "note",
-      });
-      if (error) throw error;
+      await runSendEmail({ data: { conversationId, body: body.trim(), isInternal: mode === "note" } });
 
       if (mode === "reply" && draftInteractionId && orgId) {
         const edited = body.trim() !== originalDraft.trim();
