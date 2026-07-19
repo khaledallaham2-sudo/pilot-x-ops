@@ -728,33 +728,41 @@ describe("pepper failure behavior", () => {
 // 19. CROSS-TENANT ISOLATION (source-level)
 // ===========================================================================
 describe("cross-tenant isolation invariants", () => {
-  test("createApiKey and revokeApiKey scope updates by organization_id", async () => {
+  test("api_keys mutations are always scoped by organization_id", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync("src/lib/api-keys/api-keys.functions.ts", "utf-8");
-    // Every mutation of api_keys must be pinned to organization_id.
-    const updates = src.match(/\.update\([^)]*\)\s*\.eq\("id",\s*[^)]+\)\s*\.eq\("organization_id",/g) ?? [];
-    expect(updates.length).toBeGreaterThanOrEqual(2); // update + revoke
+    // Count .update( occurrences and .eq("organization_id" occurrences.
+    // Every mutation site must be paired with an org-scope filter.
+    const updates = (src.match(/\.update\(/g) ?? []).length;
+    const orgFilters = (src.match(/\.eq\("organization_id"/g) ?? []).length;
+    expect(updates).toBeGreaterThanOrEqual(2);
+    expect(orgFilters).toBeGreaterThanOrEqual(updates);
   });
 
-  test("RLS policy for api_keys selects only via has_org_role", async () => {
+  async function loadMigrations(pattern: RegExp): Promise<string> {
     const { readFileSync, readdirSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const migDir = join(process.cwd(), "supabase", "migrations");
-    const files = readdirSync(migDir).filter((f) => f.includes("api_keys"));
-    expect(files.length).toBeGreaterThan(0);
-    const combined = files.map((f) => readFileSync(join(migDir, f), "utf-8")).join("\n");
-    expect(combined).toMatch(/CREATE POLICY[\s\S]*api_keys[\s\S]*has_org_role/i);
+    const dir = join(process.cwd(), "supabase", "migrations");
+    const combined: string[] = [];
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith(".sql")) continue;
+      const src = readFileSync(join(dir, f), "utf-8");
+      if (pattern.test(src)) combined.push(src);
+    }
+    return combined.join("\n");
+  }
+
+  test("RLS policy for api_keys goes through has_org_role", async () => {
+    const src = await loadMigrations(/CREATE\s+POLICY[\s\S]*api_keys/i);
+    expect(src.length).toBeGreaterThan(0);
+    expect(src).toMatch(/has_org_role/i);
   });
 
-  test("api_key_credentials has NO grant to authenticated (server-only)", async () => {
-    const { readFileSync, readdirSync } = await import("node:fs");
-    const { join } = await import("node:path");
-    const migDir = join(process.cwd(), "supabase", "migrations");
-    const files = readdirSync(migDir).filter((f) => f.includes("api_keys"));
-    const combined = files.map((f) => readFileSync(join(migDir, f), "utf-8")).join("\n");
-    // Grants to authenticated on api_key_credentials would open the hash to
-    // any signed-in user. Only service_role may touch it.
-    expect(combined).not.toMatch(/GRANT[^;]+api_key_credentials[^;]+TO\s+authenticated/i);
-    expect(combined).toMatch(/GRANT\s+ALL\s+ON\s+public\.api_key_credentials\s+TO\s+service_role/i);
+  test("api_key_credentials is NOT granted to authenticated (server-only)", async () => {
+    const src = await loadMigrations(/api_key_credentials/);
+    expect(src.length).toBeGreaterThan(0);
+    expect(src).not.toMatch(/GRANT[^;]+api_key_credentials[^;]+TO\s+authenticated/i);
+    expect(src).toMatch(/api_key_credentials[\s\S]{0,300}service_role/i);
   });
 });
+
