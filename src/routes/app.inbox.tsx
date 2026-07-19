@@ -134,7 +134,19 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftInteractionId, setDraftInteractionId] = useState<string | null>(null);
+  const [draftMeta, setDraftMeta] = useState<{ confidence?: number; sources?: number } | null>(null);
+  const [originalDraft, setOriginalDraft] = useState<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const runGenerate = useServerFn(generateReply);
+  const runTransform = useServerFn(transformText);
+  const runSetMode = useServerFn(setConversationMode);
+  const runTakeOver = useServerFn(takeOverConversation);
+  const runReturnToAi = useServerFn(returnToAi);
+  const runRecordOutcome = useServerFn(recordDraftOutcome);
+
 
   const { data: conv } = useQuery({
     queryKey: ["conv", conversationId],
