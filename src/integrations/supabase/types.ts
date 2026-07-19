@@ -3441,6 +3441,7 @@ export type Database = {
         | "classification"
         | "playground"
         | "embedding"
+        | "api_invoke"
       api_key_status: "active" | "revoked"
       automation_status: "draft" | "active" | "paused"
       channel_account_status:
@@ -3675,6 +3676,7 @@ export const Constants = {
         "classification",
         "playground",
         "embedding",
+        "api_invoke",
       ],
       api_key_status: ["active", "revoked"],
       automation_status: ["draft", "active", "paused"],
