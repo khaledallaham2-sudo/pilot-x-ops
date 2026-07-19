@@ -38,7 +38,7 @@ const EVENT_CATALOG = [
   "portal.support_request_created", "portal.customer_replied",
 ] as const;
 
-function WebhooksPage() {
+export function WebhooksPage() {
   const { orgId } = useCurrentOrg();
   const qc = useQueryClient();
   const [creating, setCreating] = useState(false);

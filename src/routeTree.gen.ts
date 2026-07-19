@@ -25,6 +25,7 @@ import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAutomationsRouteImport } from './routes/app.automations'
 import { Route as AppCompaniesRouteImport } from './routes/app.companies'
 import { Route as AppCustomersRouteImport } from './routes/app.customers'
+import { Route as AppDeveloperRouteImport } from './routes/app.developer'
 import { Route as AppInboxRouteImport } from './routes/app.inbox'
 import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
 import { Route as AppKnowledgeRouteImport } from './routes/app.knowledge'
@@ -44,6 +45,13 @@ import { Route as ApiV1CustomersRouteImport } from './routes/api.v1.customers'
 import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api.v1.openapi[.]json'
 import { Route as ApiV1TasksRouteImport } from './routes/api.v1.tasks'
 import { Route as ApiV1TicketsRouteImport } from './routes/api.v1.tickets'
+import { Route as AppDeveloperIndexRouteImport } from './routes/app.developer.index'
+import { Route as AppDeveloperApiKeysRouteImport } from './routes/app.developer.api-keys'
+import { Route as AppDeveloperDeliveriesRouteImport } from './routes/app.developer.deliveries'
+import { Route as AppDeveloperDocsRouteImport } from './routes/app.developer.docs'
+import { Route as AppDeveloperN8nRouteImport } from './routes/app.developer.n8n'
+import { Route as AppDeveloperPlaygroundRouteImport } from './routes/app.developer.playground'
+import { Route as AppDeveloperWebhooksRouteImport } from './routes/app.developer.webhooks'
 import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
@@ -167,6 +175,11 @@ const AppCustomersRoute = AppCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDeveloperRoute = AppDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInboxRoute = AppInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -261,6 +274,41 @@ const ApiV1TicketsRoute = ApiV1TicketsRouteImport.update({
   id: '/api/v1/tickets',
   path: '/api/v1/tickets',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppDeveloperIndexRoute = AppDeveloperIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperApiKeysRoute = AppDeveloperApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperDeliveriesRoute = AppDeveloperDeliveriesRouteImport.update({
+  id: '/deliveries',
+  path: '/deliveries',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperDocsRoute = AppDeveloperDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperN8nRoute = AppDeveloperN8nRouteImport.update({
+  id: '/n8n',
+  path: '/n8n',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperPlaygroundRoute = AppDeveloperPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperWebhooksRoute = AppDeveloperWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => AppDeveloperRoute,
 } as any)
 const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
   id: '/api-keys',
@@ -504,6 +552,7 @@ export interface FileRoutesByFullPath {
   '/app/automations': typeof AppAutomationsRoute
   '/app/companies': typeof AppCompaniesRoute
   '/app/customers': typeof AppCustomersRoute
+  '/app/developer': typeof AppDeveloperRouteWithChildren
   '/app/inbox': typeof AppInboxRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/knowledge': typeof AppKnowledgeRoute
@@ -524,6 +573,12 @@ export interface FileRoutesByFullPath {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
   '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
+  '/app/developer/api-keys': typeof AppDeveloperApiKeysRoute
+  '/app/developer/deliveries': typeof AppDeveloperDeliveriesRoute
+  '/app/developer/docs': typeof AppDeveloperDocsRoute
+  '/app/developer/n8n': typeof AppDeveloperN8nRoute
+  '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
+  '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -535,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/portal/$slug/new': typeof PortalSlugNewRoute
   '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
+  '/app/developer/': typeof AppDeveloperIndexRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -602,6 +658,12 @@ export interface FileRoutesByTo {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
   '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
+  '/app/developer/api-keys': typeof AppDeveloperApiKeysRoute
+  '/app/developer/deliveries': typeof AppDeveloperDeliveriesRoute
+  '/app/developer/docs': typeof AppDeveloperDocsRoute
+  '/app/developer/n8n': typeof AppDeveloperN8nRoute
+  '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
+  '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -613,6 +675,7 @@ export interface FileRoutesByTo {
   '/portal/$slug/new': typeof PortalSlugNewRoute
   '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
+  '/app/developer': typeof AppDeveloperIndexRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -662,6 +725,7 @@ export interface FileRoutesById {
   '/app/automations': typeof AppAutomationsRoute
   '/app/companies': typeof AppCompaniesRoute
   '/app/customers': typeof AppCustomersRoute
+  '/app/developer': typeof AppDeveloperRouteWithChildren
   '/app/inbox': typeof AppInboxRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/knowledge': typeof AppKnowledgeRoute
@@ -682,6 +746,12 @@ export interface FileRoutesById {
   '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
   '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
+  '/app/developer/api-keys': typeof AppDeveloperApiKeysRoute
+  '/app/developer/deliveries': typeof AppDeveloperDeliveriesRoute
+  '/app/developer/docs': typeof AppDeveloperDocsRoute
+  '/app/developer/n8n': typeof AppDeveloperN8nRoute
+  '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
+  '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -693,6 +763,7 @@ export interface FileRoutesById {
   '/portal/$slug/new': typeof PortalSlugNewRoute
   '/portal/$slug/tickets': typeof PortalSlugTicketsRouteWithChildren
   '/portal/$slug/verify': typeof PortalSlugVerifyRoute
+  '/app/developer/': typeof AppDeveloperIndexRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -743,6 +814,7 @@ export interface FileRouteTypes {
     | '/app/automations'
     | '/app/companies'
     | '/app/customers'
+    | '/app/developer'
     | '/app/inbox'
     | '/app/integrations'
     | '/app/knowledge'
@@ -763,6 +835,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/v1/tasks'
     | '/api/v1/tickets'
+    | '/app/developer/api-keys'
+    | '/app/developer/deliveries'
+    | '/app/developer/docs'
+    | '/app/developer/n8n'
+    | '/app/developer/playground'
+    | '/app/developer/webhooks'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -774,6 +852,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/new'
     | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
+    | '/app/developer/'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -841,6 +920,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/v1/tasks'
     | '/api/v1/tickets'
+    | '/app/developer/api-keys'
+    | '/app/developer/deliveries'
+    | '/app/developer/docs'
+    | '/app/developer/n8n'
+    | '/app/developer/playground'
+    | '/app/developer/webhooks'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -852,6 +937,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/new'
     | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
+    | '/app/developer'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -900,6 +986,7 @@ export interface FileRouteTypes {
     | '/app/automations'
     | '/app/companies'
     | '/app/customers'
+    | '/app/developer'
     | '/app/inbox'
     | '/app/integrations'
     | '/app/knowledge'
@@ -920,6 +1007,12 @@ export interface FileRouteTypes {
     | '/api/v1/openapi.json'
     | '/api/v1/tasks'
     | '/api/v1/tickets'
+    | '/app/developer/api-keys'
+    | '/app/developer/deliveries'
+    | '/app/developer/docs'
+    | '/app/developer/n8n'
+    | '/app/developer/playground'
+    | '/app/developer/webhooks'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -931,6 +1024,7 @@ export interface FileRouteTypes {
     | '/portal/$slug/new'
     | '/portal/$slug/tickets'
     | '/portal/$slug/verify'
+    | '/app/developer/'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -1114,6 +1208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCustomersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/developer': {
+      id: '/app/developer'
+      path: '/developer'
+      fullPath: '/app/developer'
+      preLoaderRoute: typeof AppDeveloperRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/inbox': {
       id: '/app/inbox'
       path: '/inbox'
@@ -1246,6 +1347,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/v1/tickets'
       preLoaderRoute: typeof ApiV1TicketsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/developer/': {
+      id: '/app/developer/'
+      path: '/'
+      fullPath: '/app/developer/'
+      preLoaderRoute: typeof AppDeveloperIndexRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/api-keys': {
+      id: '/app/developer/api-keys'
+      path: '/api-keys'
+      fullPath: '/app/developer/api-keys'
+      preLoaderRoute: typeof AppDeveloperApiKeysRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/deliveries': {
+      id: '/app/developer/deliveries'
+      path: '/deliveries'
+      fullPath: '/app/developer/deliveries'
+      preLoaderRoute: typeof AppDeveloperDeliveriesRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/docs': {
+      id: '/app/developer/docs'
+      path: '/docs'
+      fullPath: '/app/developer/docs'
+      preLoaderRoute: typeof AppDeveloperDocsRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/n8n': {
+      id: '/app/developer/n8n'
+      path: '/n8n'
+      fullPath: '/app/developer/n8n'
+      preLoaderRoute: typeof AppDeveloperN8nRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/playground': {
+      id: '/app/developer/playground'
+      path: '/playground'
+      fullPath: '/app/developer/playground'
+      preLoaderRoute: typeof AppDeveloperPlaygroundRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/webhooks': {
+      id: '/app/developer/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/developer/webhooks'
+      preLoaderRoute: typeof AppDeveloperWebhooksRouteImport
+      parentRoute: typeof AppDeveloperRoute
     }
     '/app/settings/api-keys': {
       id: '/app/settings/api-keys'
@@ -1544,6 +1694,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppDeveloperRouteChildren {
+  AppDeveloperApiKeysRoute: typeof AppDeveloperApiKeysRoute
+  AppDeveloperDeliveriesRoute: typeof AppDeveloperDeliveriesRoute
+  AppDeveloperDocsRoute: typeof AppDeveloperDocsRoute
+  AppDeveloperN8nRoute: typeof AppDeveloperN8nRoute
+  AppDeveloperPlaygroundRoute: typeof AppDeveloperPlaygroundRoute
+  AppDeveloperWebhooksRoute: typeof AppDeveloperWebhooksRoute
+  AppDeveloperIndexRoute: typeof AppDeveloperIndexRoute
+}
+
+const AppDeveloperRouteChildren: AppDeveloperRouteChildren = {
+  AppDeveloperApiKeysRoute: AppDeveloperApiKeysRoute,
+  AppDeveloperDeliveriesRoute: AppDeveloperDeliveriesRoute,
+  AppDeveloperDocsRoute: AppDeveloperDocsRoute,
+  AppDeveloperN8nRoute: AppDeveloperN8nRoute,
+  AppDeveloperPlaygroundRoute: AppDeveloperPlaygroundRoute,
+  AppDeveloperWebhooksRoute: AppDeveloperWebhooksRoute,
+  AppDeveloperIndexRoute: AppDeveloperIndexRoute,
+}
+
+const AppDeveloperRouteWithChildren = AppDeveloperRoute._addFileChildren(
+  AppDeveloperRouteChildren,
+)
+
 interface AppSettingsRouteChildren {
   AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
   AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
@@ -1567,6 +1741,7 @@ interface AppRouteChildren {
   AppAutomationsRoute: typeof AppAutomationsRoute
   AppCompaniesRoute: typeof AppCompaniesRoute
   AppCustomersRoute: typeof AppCustomersRoute
+  AppDeveloperRoute: typeof AppDeveloperRouteWithChildren
   AppInboxRoute: typeof AppInboxRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
@@ -1587,6 +1762,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAutomationsRoute: AppAutomationsRoute,
   AppCompaniesRoute: AppCompaniesRoute,
   AppCustomersRoute: AppCustomersRoute,
+  AppDeveloperRoute: AppDeveloperRouteWithChildren,
   AppInboxRoute: AppInboxRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,
@@ -1836,3 +2012,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
