@@ -34,6 +34,7 @@ import { Route as AppAutomationsRouteImport } from './routes/app.automations'
 import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
 import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
+import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -161,6 +162,11 @@ const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
   path: '/ai-agents',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
   id: '/api/public/email/inbound',
   path: '/api/public/email/inbound',
@@ -188,11 +194,12 @@ export interface FileRoutesByFullPath {
   '/app/knowledge': typeof AppKnowledgeRoute
   '/app/playground': typeof AppPlaygroundRoute
   '/app/portal': typeof AppPortalRoute
-  '/app/settings': typeof AppSettingsRoute
+  '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
+  '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesByTo {
@@ -215,11 +222,12 @@ export interface FileRoutesByTo {
   '/app/knowledge': typeof AppKnowledgeRoute
   '/app/playground': typeof AppPlaygroundRoute
   '/app/portal': typeof AppPortalRoute
-  '/app/settings': typeof AppSettingsRoute
+  '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app': typeof AppIndexRoute
+  '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesById {
@@ -244,11 +252,12 @@ export interface FileRoutesById {
   '/app/knowledge': typeof AppKnowledgeRoute
   '/app/playground': typeof AppPlaygroundRoute
   '/app/portal': typeof AppPortalRoute
-  '/app/settings': typeof AppSettingsRoute
+  '/app/settings': typeof AppSettingsRouteWithChildren
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
+  '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRouteTypes {
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app/'
+    | '/app/settings/channels'
     | '/api/public/email/inbound'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app'
+    | '/app/settings/channels'
     | '/api/public/email/inbound'
   id:
     | '__root__'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app/'
+    | '/app/settings/channels'
     | '/api/public/email/inbound'
   fileRoutesById: FileRoutesById
 }
@@ -527,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAiAgentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/settings/channels': {
+      id: '/app/settings/channels'
+      path: '/channels'
+      fullPath: '/app/settings/channels'
+      preLoaderRoute: typeof AppSettingsChannelsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/api/public/email/inbound': {
       id: '/api/public/email/inbound'
       path: '/api/public/email/inbound'
@@ -536,6 +555,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AppSettingsRouteChildren {
+  AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsChannelsRoute: AppSettingsChannelsRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAiAgentsRoute: typeof AppAiAgentsRoute
@@ -549,7 +580,7 @@ interface AppRouteChildren {
   AppKnowledgeRoute: typeof AppKnowledgeRoute
   AppPlaygroundRoute: typeof AppPlaygroundRoute
   AppPortalRoute: typeof AppPortalRoute
-  AppSettingsRoute: typeof AppSettingsRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppTasksRoute: typeof AppTasksRoute
   AppTeamRoute: typeof AppTeamRoute
   AppTicketsRoute: typeof AppTicketsRoute
@@ -568,7 +599,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppKnowledgeRoute: AppKnowledgeRoute,
   AppPlaygroundRoute: AppPlaygroundRoute,
   AppPortalRoute: AppPortalRoute,
-  AppSettingsRoute: AppSettingsRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
   AppTasksRoute: AppTasksRoute,
   AppTeamRoute: AppTeamRoute,
   AppTicketsRoute: AppTicketsRoute,
