@@ -56,7 +56,12 @@ function Team() {
     const { error } = await supabase.from("organization_members").insert({
       organization_id: orgId, user_id: user!.id, role: inviteRole, status: "invited", invited_email: inviteEmail.trim(), invited_by: user!.id,
     });
-    if (error) return toast.error(error.message);
+    if (error) {
+      if (/plan_limit_reached: team_seats/.test(error.message)) {
+        return toast.error("Seat limit reached for your plan. Upgrade to invite more teammates.");
+      }
+      return toast.error(error.message);
+    }
     setOpen(false); setInviteEmail("");
     qc.invalidateQueries({ queryKey: ["members"] });
     toast.success("Invite recorded. Ask the invitee to sign up with this email.");
