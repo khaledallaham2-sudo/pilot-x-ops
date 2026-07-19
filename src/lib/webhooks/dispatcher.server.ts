@@ -174,9 +174,6 @@ export async function processDeliveryBatch(limit = 25): Promise<{
       .update({ status: "pending", claim_expires_at: null })
       .in("id", released);
   }
-    // burn attempts on a hot endpoint, which is preferable to starving other
-    // endpoints. Release just moves them to the front of the next tick.
-  }
 
   let succeeded = 0;
   let failed = 0;
