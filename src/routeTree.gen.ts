@@ -49,6 +49,7 @@ import { Route as PortalSlugAskRouteImport } from './routes/portal.$slug.ask'
 import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
+import { Route as AppSettingsBillingRouteImport } from './routes/app.settings.billing'
 import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
 import { Route as AppDeveloperWebhooksRouteImport } from './routes/app.developer.webhooks'
 import { Route as AppDeveloperPlaygroundRouteImport } from './routes/app.developer.playground'
@@ -295,6 +296,11 @@ const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
 const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
   id: '/channels',
   path: '/channels',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsBillingRoute = AppSettingsBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
@@ -594,6 +600,7 @@ export interface FileRoutesByFullPath {
   '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
   '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -681,6 +688,7 @@ export interface FileRoutesByTo {
   '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
   '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -771,6 +779,7 @@ export interface FileRoutesById {
   '/app/developer/playground': typeof AppDeveloperPlaygroundRoute
   '/app/developer/webhooks': typeof AppDeveloperWebhooksRoute
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
@@ -862,6 +871,7 @@ export interface FileRouteTypes {
     | '/app/developer/playground'
     | '/app/developer/webhooks'
     | '/app/settings/api-keys'
+    | '/app/settings/billing'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -949,6 +959,7 @@ export interface FileRouteTypes {
     | '/app/developer/playground'
     | '/app/developer/webhooks'
     | '/app/settings/api-keys'
+    | '/app/settings/billing'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -1038,6 +1049,7 @@ export interface FileRouteTypes {
     | '/app/developer/playground'
     | '/app/developer/webhooks'
     | '/app/settings/api-keys'
+    | '/app/settings/billing'
     | '/app/settings/channels'
     | '/app/settings/widget'
     | '/portal/$slug/account'
@@ -1404,6 +1416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsChannelsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/app/settings/billing': {
+      id: '/app/settings/billing'
+      path: '/billing'
+      fullPath: '/app/settings/billing'
+      preLoaderRoute: typeof AppSettingsBillingRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/settings/api-keys': {
       id: '/app/settings/api-keys'
       path: '/api-keys'
@@ -1762,12 +1781,14 @@ const AppDeveloperRouteWithChildren = AppDeveloperRoute._addFileChildren(
 
 interface AppSettingsRouteChildren {
   AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
+  AppSettingsBillingRoute: typeof AppSettingsBillingRoute
   AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
   AppSettingsWidgetRoute: typeof AppSettingsWidgetRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsApiKeysRoute: AppSettingsApiKeysRoute,
+  AppSettingsBillingRoute: AppSettingsBillingRoute,
   AppSettingsChannelsRoute: AppSettingsChannelsRoute,
   AppSettingsWidgetRoute: AppSettingsWidgetRoute,
 }

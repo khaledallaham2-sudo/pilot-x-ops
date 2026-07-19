@@ -69,9 +69,9 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
             provider: provider.code,
             provider_event_id: verified.providerEventId,
             event_type: verified.eventType,
-            occurred_at: verified.occurredAt,
+            event_created_at: verified.occurredAt,
             payload: verified.payload as any,
-            processed_at: null,
+            status: "received",
           } as any)
           .select("id")
           .maybeSingle();
@@ -90,10 +90,14 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
             await handleEvent(provider.code, verified, provider.normalizeSubscription.bind(provider));
             await supabaseAdmin
               .from("billing_provider_events")
-              .update({ processed_at: new Date().toISOString() } as any)
+              .update({ processed_at: new Date().toISOString(), status: "processed" } as any)
               .eq("id", (inserted as any).id);
           } catch (err) {
             console.error("stripe webhook: handler failed", err);
+            await supabaseAdmin
+              .from("billing_provider_events")
+              .update({ status: "failed", error: err instanceof Error ? err.message : String(err) } as any)
+              .eq("id", (inserted as any).id);
             // Return 500 so Stripe retries.
             return new Response("handler failed", { status: 500 });
           }
@@ -101,9 +105,10 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
           // Stored for audit but not acted on.
           await supabaseAdmin
             .from("billing_provider_events")
-            .update({ processed_at: new Date().toISOString() } as any)
+            .update({ processed_at: new Date().toISOString(), status: "ignored" } as any)
             .eq("id", (inserted as any).id);
         }
+
 
         return new Response("ok", { status: 200 });
       },
@@ -193,11 +198,48 @@ async function upsertSubscription(
     return;
   }
 
+  // Resolve plan_id from provider_price_id (server-authoritative). If the
+  // price isn't in our catalog we still record the subscription against the
+  // organization's current plan to avoid dropping state.
+  let planId: string | null = null;
+  if (norm.providerPriceId) {
+    const { data: priceRow } = await supabaseAdmin
+      .from("billing_plan_prices")
+      .select("plan_id")
+      .eq("provider", providerCode)
+      .eq("provider_price_id", norm.providerPriceId)
+      .maybeSingle();
+    planId = priceRow?.plan_id ?? null;
+  }
+  if (!planId) {
+    const { data: existingSub } = await supabaseAdmin
+      .from("organization_subscriptions")
+      .select("plan_id")
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+    planId = existingSub?.plan_id ?? null;
+  }
+  if (!planId) {
+    // Fallback: internal plan so the row satisfies NOT NULL; a follow-up
+    // event will correct it once the price is registered in the catalog.
+    const { data: internal } = await supabaseAdmin
+      .from("billing_plans")
+      .select("id")
+      .eq("code", "internal")
+      .maybeSingle();
+    planId = internal?.id ?? null;
+  }
+  if (!planId) {
+    console.error("stripe webhook: no plan_id could be resolved for org", organizationId);
+    return;
+  }
+
   await supabaseAdmin
     .from("organization_subscriptions")
     .upsert(
       {
         organization_id: organizationId,
+        plan_id: planId,
         provider: providerCode,
         provider_subscription_id: norm.providerSubscriptionId,
         provider_customer_id: norm.providerCustomerId,
@@ -216,4 +258,5 @@ async function upsertSubscription(
       } as any,
       { onConflict: "organization_id" },
     );
+
 }
