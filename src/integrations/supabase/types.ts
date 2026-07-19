@@ -624,6 +624,60 @@ export type Database = {
           },
         ]
       }
+      api_idempotency_keys: {
+        Row: {
+          api_key_id: string
+          created_at: string
+          endpoint: string
+          expires_at: string
+          id: string
+          idempotency_key: string
+          organization_id: string
+          request_fingerprint: string
+          response_body: Json
+          response_status: number
+        }
+        Insert: {
+          api_key_id: string
+          created_at?: string
+          endpoint: string
+          expires_at?: string
+          id?: string
+          idempotency_key: string
+          organization_id: string
+          request_fingerprint: string
+          response_body: Json
+          response_status: number
+        }
+        Update: {
+          api_key_id?: string
+          created_at?: string
+          endpoint?: string
+          expires_at?: string
+          id?: string
+          idempotency_key?: string
+          organization_id?: string
+          request_fingerprint?: string
+          response_body?: Json
+          response_status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_idempotency_keys_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "api_idempotency_keys_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_key_auth_failures: {
         Row: {
           bucket_key: string
@@ -732,6 +786,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      api_rate_limits: {
+        Row: {
+          api_key_id: string
+          bucket_kind: string
+          count: number
+          organization_id: string
+          window_start: string
+        }
+        Insert: {
+          api_key_id: string
+          bucket_kind: string
+          count?: number
+          organization_id: string
+          window_start: string
+        }
+        Update: {
+          api_key_id?: string
+          bucket_kind?: string
+          count?: number
+          organization_id?: string
+          window_start?: string
+        }
+        Relationships: []
       }
       audit_logs: {
         Row: {
@@ -3160,6 +3238,16 @@ export type Database = {
       }
       api_key_auth_failures_prune: { Args: never; Returns: undefined }
       api_key_touch_last_used: { Args: { _id: string }; Returns: undefined }
+      api_rate_limit_consume: {
+        Args: {
+          _api_key: string
+          _kind: string
+          _org: string
+          _window_seconds?: number
+        }
+        Returns: number
+      }
+      api_rate_limits_prune: { Args: never; Returns: undefined }
       can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
         Args: {
@@ -3353,6 +3441,7 @@ export type Database = {
         | "classification"
         | "playground"
         | "embedding"
+        | "api_invoke"
       api_key_status: "active" | "revoked"
       automation_status: "draft" | "active" | "paused"
       channel_account_status:
@@ -3587,6 +3676,7 @@ export const Constants = {
         "classification",
         "playground",
         "embedding",
+        "api_invoke",
       ],
       api_key_status: ["active", "revoked"],
       automation_status: ["draft", "active", "paused"],

@@ -38,6 +38,12 @@ import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
 import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
 import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
+import { Route as ApiV1CompaniesRouteImport } from './routes/api.v1.companies'
+import { Route as ApiV1ConversationsRouteImport } from './routes/api.v1.conversations'
+import { Route as ApiV1CustomersRouteImport } from './routes/api.v1.customers'
+import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api.v1.openapi[.]json'
+import { Route as ApiV1TasksRouteImport } from './routes/api.v1.tasks'
+import { Route as ApiV1TicketsRouteImport } from './routes/api.v1.tickets'
 import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
@@ -60,6 +66,11 @@ import { Route as ApiPublicPortalMeRouteImport } from './routes/api.public.porta
 import { Route as ApiPublicPortalResolveRouteImport } from './routes/api.public.portal.resolve'
 import { Route as ApiPublicPortalSupportRequestRouteImport } from './routes/api.public.portal.support-request'
 import { Route as ApiPublicPortalTicketsRouteImport } from './routes/api.public.portal.tickets'
+import { Route as ApiV1CompaniesIdRouteImport } from './routes/api.v1.companies.$id'
+import { Route as ApiV1ConversationsIdRouteImport } from './routes/api.v1.conversations.$id'
+import { Route as ApiV1CustomersIdRouteImport } from './routes/api.v1.customers.$id'
+import { Route as ApiV1TasksIdRouteImport } from './routes/api.v1.tasks.$id'
+import { Route as ApiV1TicketsIdRouteImport } from './routes/api.v1.tickets.$id'
 import { Route as PortalSlugConversationsIdRouteImport } from './routes/portal.$slug.conversations.$id'
 import { Route as PortalSlugKbArticleSlugRouteImport } from './routes/portal.$slug.kb.$articleSlug'
 import { Route as PortalSlugTicketsIdRouteImport } from './routes/portal.$slug.tickets.$id'
@@ -70,6 +81,11 @@ import { Route as ApiPublicPortalKnowledgeSearchRouteImport } from './routes/api
 import { Route as ApiPublicPortalMagicLinkRequestRouteImport } from './routes/api.public.portal.magic-link.request'
 import { Route as ApiPublicPortalMagicLinkVerifyRouteImport } from './routes/api.public.portal.magic-link.verify'
 import { Route as ApiPublicPortalTicketsIdRouteImport } from './routes/api.public.portal.tickets.$id'
+import { Route as ApiV1ConversationsIdMessagesRouteImport } from './routes/api.v1.conversations.$id.messages'
+import { Route as ApiV1ConversationsIdNotesRouteImport } from './routes/api.v1.conversations.$id.notes'
+import { Route as ApiV1ConversationsIdTagsRouteImport } from './routes/api.v1.conversations.$id.tags'
+import { Route as ApiV1AiAgentsIdInvokeRouteImport } from './routes/api.v1.ai.agents.$id.invoke'
+import { Route as ApiV1ConversationsIdTagsTagIdRouteImport } from './routes/api.v1.conversations.$id.tags.$tagId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -216,6 +232,36 @@ const ApiPublicWidgetDotjsRoute = ApiPublicWidgetDotjsRouteImport.update({
   path: '/api/public/widget.js',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1CompaniesRoute = ApiV1CompaniesRouteImport.update({
+  id: '/api/v1/companies',
+  path: '/api/v1/companies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ConversationsRoute = ApiV1ConversationsRouteImport.update({
+  id: '/api/v1/conversations',
+  path: '/api/v1/conversations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1CustomersRoute = ApiV1CustomersRouteImport.update({
+  id: '/api/v1/customers',
+  path: '/api/v1/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
+  id: '/api/v1/openapi.json',
+  path: '/api/v1/openapi.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1TasksRoute = ApiV1TasksRouteImport.update({
+  id: '/api/v1/tasks',
+  path: '/api/v1/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1TicketsRoute = ApiV1TicketsRouteImport.update({
+  id: '/api/v1/tickets',
+  path: '/api/v1/tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
@@ -330,6 +376,31 @@ const ApiPublicPortalTicketsRoute = ApiPublicPortalTicketsRouteImport.update({
   path: '/api/public/portal/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1CompaniesIdRoute = ApiV1CompaniesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1CompaniesRoute,
+} as any)
+const ApiV1ConversationsIdRoute = ApiV1ConversationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1ConversationsRoute,
+} as any)
+const ApiV1CustomersIdRoute = ApiV1CustomersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1CustomersRoute,
+} as any)
+const ApiV1TasksIdRoute = ApiV1TasksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1TasksRoute,
+} as any)
+const ApiV1TicketsIdRoute = ApiV1TicketsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1TicketsRoute,
+} as any)
 const PortalSlugConversationsIdRoute =
   PortalSlugConversationsIdRouteImport.update({
     id: '/$id',
@@ -387,6 +458,35 @@ const ApiPublicPortalTicketsIdRoute =
     path: '/$id',
     getParentRoute: () => ApiPublicPortalTicketsRoute,
   } as any)
+const ApiV1ConversationsIdMessagesRoute =
+  ApiV1ConversationsIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => ApiV1ConversationsIdRoute,
+  } as any)
+const ApiV1ConversationsIdNotesRoute =
+  ApiV1ConversationsIdNotesRouteImport.update({
+    id: '/notes',
+    path: '/notes',
+    getParentRoute: () => ApiV1ConversationsIdRoute,
+  } as any)
+const ApiV1ConversationsIdTagsRoute =
+  ApiV1ConversationsIdTagsRouteImport.update({
+    id: '/tags',
+    path: '/tags',
+    getParentRoute: () => ApiV1ConversationsIdRoute,
+  } as any)
+const ApiV1AiAgentsIdInvokeRoute = ApiV1AiAgentsIdInvokeRouteImport.update({
+  id: '/api/v1/ai/agents/$id/invoke',
+  path: '/api/v1/ai/agents/$id/invoke',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ConversationsIdTagsTagIdRoute =
+  ApiV1ConversationsIdTagsTagIdRouteImport.update({
+    id: '/$tagId',
+    path: '/$tagId',
+    getParentRoute: () => ApiV1ConversationsIdTagsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -418,6 +518,12 @@ export interface FileRoutesByFullPath {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/api/v1/companies': typeof ApiV1CompaniesRouteWithChildren
+  '/api/v1/conversations': typeof ApiV1ConversationsRouteWithChildren
+  '/api/v1/customers': typeof ApiV1CustomersRouteWithChildren
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
+  '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -440,6 +546,11 @@ export interface FileRoutesByFullPath {
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
   '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
   '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/api/v1/companies/$id': typeof ApiV1CompaniesIdRoute
+  '/api/v1/conversations/$id': typeof ApiV1ConversationsIdRouteWithChildren
+  '/api/v1/customers/$id': typeof ApiV1CustomersIdRoute
+  '/api/v1/tasks/$id': typeof ApiV1TasksIdRoute
+  '/api/v1/tickets/$id': typeof ApiV1TicketsIdRoute
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
@@ -450,6 +561,11 @@ export interface FileRoutesByFullPath {
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
   '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
+  '/api/v1/conversations/$id/messages': typeof ApiV1ConversationsIdMessagesRoute
+  '/api/v1/conversations/$id/notes': typeof ApiV1ConversationsIdNotesRoute
+  '/api/v1/conversations/$id/tags': typeof ApiV1ConversationsIdTagsRouteWithChildren
+  '/api/v1/ai/agents/$id/invoke': typeof ApiV1AiAgentsIdInvokeRoute
+  '/api/v1/conversations/$id/tags/$tagId': typeof ApiV1ConversationsIdTagsTagIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -480,6 +596,12 @@ export interface FileRoutesByTo {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/api/v1/companies': typeof ApiV1CompaniesRouteWithChildren
+  '/api/v1/conversations': typeof ApiV1ConversationsRouteWithChildren
+  '/api/v1/customers': typeof ApiV1CustomersRouteWithChildren
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
+  '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -502,6 +624,11 @@ export interface FileRoutesByTo {
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
   '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
   '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/api/v1/companies/$id': typeof ApiV1CompaniesIdRoute
+  '/api/v1/conversations/$id': typeof ApiV1ConversationsIdRouteWithChildren
+  '/api/v1/customers/$id': typeof ApiV1CustomersIdRoute
+  '/api/v1/tasks/$id': typeof ApiV1TasksIdRoute
+  '/api/v1/tickets/$id': typeof ApiV1TicketsIdRoute
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
@@ -512,6 +639,11 @@ export interface FileRoutesByTo {
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
   '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
+  '/api/v1/conversations/$id/messages': typeof ApiV1ConversationsIdMessagesRoute
+  '/api/v1/conversations/$id/notes': typeof ApiV1ConversationsIdNotesRoute
+  '/api/v1/conversations/$id/tags': typeof ApiV1ConversationsIdTagsRouteWithChildren
+  '/api/v1/ai/agents/$id/invoke': typeof ApiV1AiAgentsIdInvokeRoute
+  '/api/v1/conversations/$id/tags/$tagId': typeof ApiV1ConversationsIdTagsTagIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -544,6 +676,12 @@ export interface FileRoutesById {
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
+  '/api/v1/companies': typeof ApiV1CompaniesRouteWithChildren
+  '/api/v1/conversations': typeof ApiV1ConversationsRouteWithChildren
+  '/api/v1/customers': typeof ApiV1CustomersRouteWithChildren
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
+  '/api/v1/tasks': typeof ApiV1TasksRouteWithChildren
+  '/api/v1/tickets': typeof ApiV1TicketsRouteWithChildren
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
@@ -566,6 +704,11 @@ export interface FileRoutesById {
   '/api/public/portal/resolve': typeof ApiPublicPortalResolveRoute
   '/api/public/portal/support-request': typeof ApiPublicPortalSupportRequestRoute
   '/api/public/portal/tickets': typeof ApiPublicPortalTicketsRouteWithChildren
+  '/api/v1/companies/$id': typeof ApiV1CompaniesIdRoute
+  '/api/v1/conversations/$id': typeof ApiV1ConversationsIdRouteWithChildren
+  '/api/v1/customers/$id': typeof ApiV1CustomersIdRoute
+  '/api/v1/tasks/$id': typeof ApiV1TasksIdRoute
+  '/api/v1/tickets/$id': typeof ApiV1TicketsIdRoute
   '/portal/$slug/conversations/$id': typeof PortalSlugConversationsIdRoute
   '/portal/$slug/kb/$articleSlug': typeof PortalSlugKbArticleSlugRoute
   '/portal/$slug/tickets/$id': typeof PortalSlugTicketsIdRoute
@@ -576,6 +719,11 @@ export interface FileRoutesById {
   '/api/public/portal/magic-link/request': typeof ApiPublicPortalMagicLinkRequestRoute
   '/api/public/portal/magic-link/verify': typeof ApiPublicPortalMagicLinkVerifyRoute
   '/api/public/portal/tickets/$id': typeof ApiPublicPortalTicketsIdRoute
+  '/api/v1/conversations/$id/messages': typeof ApiV1ConversationsIdMessagesRoute
+  '/api/v1/conversations/$id/notes': typeof ApiV1ConversationsIdNotesRoute
+  '/api/v1/conversations/$id/tags': typeof ApiV1ConversationsIdTagsRouteWithChildren
+  '/api/v1/ai/agents/$id/invoke': typeof ApiV1AiAgentsIdInvokeRoute
+  '/api/v1/conversations/$id/tags/$tagId': typeof ApiV1ConversationsIdTagsTagIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -609,6 +757,12 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app/'
     | '/api/public/widget.js'
+    | '/api/v1/companies'
+    | '/api/v1/conversations'
+    | '/api/v1/customers'
+    | '/api/v1/openapi.json'
+    | '/api/v1/tasks'
+    | '/api/v1/tickets'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -631,6 +785,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/resolve'
     | '/api/public/portal/support-request'
     | '/api/public/portal/tickets'
+    | '/api/v1/companies/$id'
+    | '/api/v1/conversations/$id'
+    | '/api/v1/customers/$id'
+    | '/api/v1/tasks/$id'
+    | '/api/v1/tickets/$id'
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
@@ -641,6 +800,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
     | '/api/public/portal/tickets/$id'
+    | '/api/v1/conversations/$id/messages'
+    | '/api/v1/conversations/$id/notes'
+    | '/api/v1/conversations/$id/tags'
+    | '/api/v1/ai/agents/$id/invoke'
+    | '/api/v1/conversations/$id/tags/$tagId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -671,6 +835,12 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app'
     | '/api/public/widget.js'
+    | '/api/v1/companies'
+    | '/api/v1/conversations'
+    | '/api/v1/customers'
+    | '/api/v1/openapi.json'
+    | '/api/v1/tasks'
+    | '/api/v1/tickets'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -693,6 +863,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/resolve'
     | '/api/public/portal/support-request'
     | '/api/public/portal/tickets'
+    | '/api/v1/companies/$id'
+    | '/api/v1/conversations/$id'
+    | '/api/v1/customers/$id'
+    | '/api/v1/tasks/$id'
+    | '/api/v1/tickets/$id'
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
@@ -703,6 +878,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
     | '/api/public/portal/tickets/$id'
+    | '/api/v1/conversations/$id/messages'
+    | '/api/v1/conversations/$id/notes'
+    | '/api/v1/conversations/$id/tags'
+    | '/api/v1/ai/agents/$id/invoke'
+    | '/api/v1/conversations/$id/tags/$tagId'
   id:
     | '__root__'
     | '/'
@@ -734,6 +914,12 @@ export interface FileRouteTypes {
     | '/widget/embed'
     | '/app/'
     | '/api/public/widget.js'
+    | '/api/v1/companies'
+    | '/api/v1/conversations'
+    | '/api/v1/customers'
+    | '/api/v1/openapi.json'
+    | '/api/v1/tasks'
+    | '/api/v1/tickets'
     | '/app/settings/api-keys'
     | '/app/settings/channels'
     | '/app/settings/widget'
@@ -756,6 +942,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/resolve'
     | '/api/public/portal/support-request'
     | '/api/public/portal/tickets'
+    | '/api/v1/companies/$id'
+    | '/api/v1/conversations/$id'
+    | '/api/v1/customers/$id'
+    | '/api/v1/tasks/$id'
+    | '/api/v1/tickets/$id'
     | '/portal/$slug/conversations/$id'
     | '/portal/$slug/kb/$articleSlug'
     | '/portal/$slug/tickets/$id'
@@ -766,6 +957,11 @@ export interface FileRouteTypes {
     | '/api/public/portal/magic-link/request'
     | '/api/public/portal/magic-link/verify'
     | '/api/public/portal/tickets/$id'
+    | '/api/v1/conversations/$id/messages'
+    | '/api/v1/conversations/$id/notes'
+    | '/api/v1/conversations/$id/tags'
+    | '/api/v1/ai/agents/$id/invoke'
+    | '/api/v1/conversations/$id/tags/$tagId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -781,6 +977,12 @@ export interface RootRouteChildren {
   PortalSlugRoute: typeof PortalSlugRouteWithChildren
   WidgetEmbedRoute: typeof WidgetEmbedRoute
   ApiPublicWidgetDotjsRoute: typeof ApiPublicWidgetDotjsRoute
+  ApiV1CompaniesRoute: typeof ApiV1CompaniesRouteWithChildren
+  ApiV1ConversationsRoute: typeof ApiV1ConversationsRouteWithChildren
+  ApiV1CustomersRoute: typeof ApiV1CustomersRouteWithChildren
+  ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
+  ApiV1TasksRoute: typeof ApiV1TasksRouteWithChildren
+  ApiV1TicketsRoute: typeof ApiV1TicketsRouteWithChildren
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatSessionRoute: typeof ApiPublicChatSessionRoute
   ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
@@ -795,6 +997,7 @@ export interface RootRouteChildren {
   ApiPublicPortalAiAskRoute: typeof ApiPublicPortalAiAskRoute
   ApiPublicPortalMagicLinkRequestRoute: typeof ApiPublicPortalMagicLinkRequestRoute
   ApiPublicPortalMagicLinkVerifyRoute: typeof ApiPublicPortalMagicLinkVerifyRoute
+  ApiV1AiAgentsIdInvokeRoute: typeof ApiV1AiAgentsIdInvokeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1002,6 +1205,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWidgetDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/companies': {
+      id: '/api/v1/companies'
+      path: '/api/v1/companies'
+      fullPath: '/api/v1/companies'
+      preLoaderRoute: typeof ApiV1CompaniesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/conversations': {
+      id: '/api/v1/conversations'
+      path: '/api/v1/conversations'
+      fullPath: '/api/v1/conversations'
+      preLoaderRoute: typeof ApiV1ConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/customers': {
+      id: '/api/v1/customers'
+      path: '/api/v1/customers'
+      fullPath: '/api/v1/customers'
+      preLoaderRoute: typeof ApiV1CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/openapi.json': {
+      id: '/api/v1/openapi.json'
+      path: '/api/v1/openapi.json'
+      fullPath: '/api/v1/openapi.json'
+      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/tasks': {
+      id: '/api/v1/tasks'
+      path: '/api/v1/tasks'
+      fullPath: '/api/v1/tasks'
+      preLoaderRoute: typeof ApiV1TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/tickets': {
+      id: '/api/v1/tickets'
+      path: '/api/v1/tickets'
+      fullPath: '/api/v1/tickets'
+      preLoaderRoute: typeof ApiV1TicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/settings/api-keys': {
       id: '/app/settings/api-keys'
       path: '/api-keys'
@@ -1156,6 +1401,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortalTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/companies/$id': {
+      id: '/api/v1/companies/$id'
+      path: '/$id'
+      fullPath: '/api/v1/companies/$id'
+      preLoaderRoute: typeof ApiV1CompaniesIdRouteImport
+      parentRoute: typeof ApiV1CompaniesRoute
+    }
+    '/api/v1/conversations/$id': {
+      id: '/api/v1/conversations/$id'
+      path: '/$id'
+      fullPath: '/api/v1/conversations/$id'
+      preLoaderRoute: typeof ApiV1ConversationsIdRouteImport
+      parentRoute: typeof ApiV1ConversationsRoute
+    }
+    '/api/v1/customers/$id': {
+      id: '/api/v1/customers/$id'
+      path: '/$id'
+      fullPath: '/api/v1/customers/$id'
+      preLoaderRoute: typeof ApiV1CustomersIdRouteImport
+      parentRoute: typeof ApiV1CustomersRoute
+    }
+    '/api/v1/tasks/$id': {
+      id: '/api/v1/tasks/$id'
+      path: '/$id'
+      fullPath: '/api/v1/tasks/$id'
+      preLoaderRoute: typeof ApiV1TasksIdRouteImport
+      parentRoute: typeof ApiV1TasksRoute
+    }
+    '/api/v1/tickets/$id': {
+      id: '/api/v1/tickets/$id'
+      path: '/$id'
+      fullPath: '/api/v1/tickets/$id'
+      preLoaderRoute: typeof ApiV1TicketsIdRouteImport
+      parentRoute: typeof ApiV1TicketsRoute
+    }
     '/portal/$slug/conversations/$id': {
       id: '/portal/$slug/conversations/$id'
       path: '/$id'
@@ -1225,6 +1505,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/portal/tickets/$id'
       preLoaderRoute: typeof ApiPublicPortalTicketsIdRouteImport
       parentRoute: typeof ApiPublicPortalTicketsRoute
+    }
+    '/api/v1/conversations/$id/messages': {
+      id: '/api/v1/conversations/$id/messages'
+      path: '/messages'
+      fullPath: '/api/v1/conversations/$id/messages'
+      preLoaderRoute: typeof ApiV1ConversationsIdMessagesRouteImport
+      parentRoute: typeof ApiV1ConversationsIdRoute
+    }
+    '/api/v1/conversations/$id/notes': {
+      id: '/api/v1/conversations/$id/notes'
+      path: '/notes'
+      fullPath: '/api/v1/conversations/$id/notes'
+      preLoaderRoute: typeof ApiV1ConversationsIdNotesRouteImport
+      parentRoute: typeof ApiV1ConversationsIdRoute
+    }
+    '/api/v1/conversations/$id/tags': {
+      id: '/api/v1/conversations/$id/tags'
+      path: '/tags'
+      fullPath: '/api/v1/conversations/$id/tags'
+      preLoaderRoute: typeof ApiV1ConversationsIdTagsRouteImport
+      parentRoute: typeof ApiV1ConversationsIdRoute
+    }
+    '/api/v1/ai/agents/$id/invoke': {
+      id: '/api/v1/ai/agents/$id/invoke'
+      path: '/api/v1/ai/agents/$id/invoke'
+      fullPath: '/api/v1/ai/agents/$id/invoke'
+      preLoaderRoute: typeof ApiV1AiAgentsIdInvokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/conversations/$id/tags/$tagId': {
+      id: '/api/v1/conversations/$id/tags/$tagId'
+      path: '/$tagId'
+      fullPath: '/api/v1/conversations/$id/tags/$tagId'
+      preLoaderRoute: typeof ApiV1ConversationsIdTagsTagIdRouteImport
+      parentRoute: typeof ApiV1ConversationsIdTagsRoute
     }
   }
 }
@@ -1350,6 +1665,94 @@ const PortalSlugRouteWithChildren = PortalSlugRoute._addFileChildren(
   PortalSlugRouteChildren,
 )
 
+interface ApiV1CompaniesRouteChildren {
+  ApiV1CompaniesIdRoute: typeof ApiV1CompaniesIdRoute
+}
+
+const ApiV1CompaniesRouteChildren: ApiV1CompaniesRouteChildren = {
+  ApiV1CompaniesIdRoute: ApiV1CompaniesIdRoute,
+}
+
+const ApiV1CompaniesRouteWithChildren = ApiV1CompaniesRoute._addFileChildren(
+  ApiV1CompaniesRouteChildren,
+)
+
+interface ApiV1ConversationsIdTagsRouteChildren {
+  ApiV1ConversationsIdTagsTagIdRoute: typeof ApiV1ConversationsIdTagsTagIdRoute
+}
+
+const ApiV1ConversationsIdTagsRouteChildren: ApiV1ConversationsIdTagsRouteChildren =
+  {
+    ApiV1ConversationsIdTagsTagIdRoute: ApiV1ConversationsIdTagsTagIdRoute,
+  }
+
+const ApiV1ConversationsIdTagsRouteWithChildren =
+  ApiV1ConversationsIdTagsRoute._addFileChildren(
+    ApiV1ConversationsIdTagsRouteChildren,
+  )
+
+interface ApiV1ConversationsIdRouteChildren {
+  ApiV1ConversationsIdMessagesRoute: typeof ApiV1ConversationsIdMessagesRoute
+  ApiV1ConversationsIdNotesRoute: typeof ApiV1ConversationsIdNotesRoute
+  ApiV1ConversationsIdTagsRoute: typeof ApiV1ConversationsIdTagsRouteWithChildren
+}
+
+const ApiV1ConversationsIdRouteChildren: ApiV1ConversationsIdRouteChildren = {
+  ApiV1ConversationsIdMessagesRoute: ApiV1ConversationsIdMessagesRoute,
+  ApiV1ConversationsIdNotesRoute: ApiV1ConversationsIdNotesRoute,
+  ApiV1ConversationsIdTagsRoute: ApiV1ConversationsIdTagsRouteWithChildren,
+}
+
+const ApiV1ConversationsIdRouteWithChildren =
+  ApiV1ConversationsIdRoute._addFileChildren(ApiV1ConversationsIdRouteChildren)
+
+interface ApiV1ConversationsRouteChildren {
+  ApiV1ConversationsIdRoute: typeof ApiV1ConversationsIdRouteWithChildren
+}
+
+const ApiV1ConversationsRouteChildren: ApiV1ConversationsRouteChildren = {
+  ApiV1ConversationsIdRoute: ApiV1ConversationsIdRouteWithChildren,
+}
+
+const ApiV1ConversationsRouteWithChildren =
+  ApiV1ConversationsRoute._addFileChildren(ApiV1ConversationsRouteChildren)
+
+interface ApiV1CustomersRouteChildren {
+  ApiV1CustomersIdRoute: typeof ApiV1CustomersIdRoute
+}
+
+const ApiV1CustomersRouteChildren: ApiV1CustomersRouteChildren = {
+  ApiV1CustomersIdRoute: ApiV1CustomersIdRoute,
+}
+
+const ApiV1CustomersRouteWithChildren = ApiV1CustomersRoute._addFileChildren(
+  ApiV1CustomersRouteChildren,
+)
+
+interface ApiV1TasksRouteChildren {
+  ApiV1TasksIdRoute: typeof ApiV1TasksIdRoute
+}
+
+const ApiV1TasksRouteChildren: ApiV1TasksRouteChildren = {
+  ApiV1TasksIdRoute: ApiV1TasksIdRoute,
+}
+
+const ApiV1TasksRouteWithChildren = ApiV1TasksRoute._addFileChildren(
+  ApiV1TasksRouteChildren,
+)
+
+interface ApiV1TicketsRouteChildren {
+  ApiV1TicketsIdRoute: typeof ApiV1TicketsIdRoute
+}
+
+const ApiV1TicketsRouteChildren: ApiV1TicketsRouteChildren = {
+  ApiV1TicketsIdRoute: ApiV1TicketsIdRoute,
+}
+
+const ApiV1TicketsRouteWithChildren = ApiV1TicketsRoute._addFileChildren(
+  ApiV1TicketsRouteChildren,
+)
+
 interface ApiPublicPortalConversationsRouteChildren {
   ApiPublicPortalConversationsIdRoute: typeof ApiPublicPortalConversationsIdRoute
 }
@@ -1407,6 +1810,12 @@ const rootRouteChildren: RootRouteChildren = {
   PortalSlugRoute: PortalSlugRouteWithChildren,
   WidgetEmbedRoute: WidgetEmbedRoute,
   ApiPublicWidgetDotjsRoute: ApiPublicWidgetDotjsRoute,
+  ApiV1CompaniesRoute: ApiV1CompaniesRouteWithChildren,
+  ApiV1ConversationsRoute: ApiV1ConversationsRouteWithChildren,
+  ApiV1CustomersRoute: ApiV1CustomersRouteWithChildren,
+  ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
+  ApiV1TasksRoute: ApiV1TasksRouteWithChildren,
+  ApiV1TicketsRoute: ApiV1TicketsRouteWithChildren,
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatSessionRoute: ApiPublicChatSessionRoute,
   ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
@@ -1422,6 +1831,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPortalAiAskRoute: ApiPublicPortalAiAskRoute,
   ApiPublicPortalMagicLinkRequestRoute: ApiPublicPortalMagicLinkRequestRoute,
   ApiPublicPortalMagicLinkVerifyRoute: ApiPublicPortalMagicLinkVerifyRoute,
+  ApiV1AiAgentsIdInvokeRoute: ApiV1AiAgentsIdInvokeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
