@@ -1,62 +1,88 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/app-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentOrg } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { AI_AGENTS } from "@/lib/mock-data";
-import { Plus, Sparkles, MoreHorizontal, Play } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Plus, Loader2, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/ai-agents")({
   head: () => ({ meta: [{ title: "AI Agents — OpsPilot" }] }),
   component: Agents,
 });
 
-const STATUS: Record<string, string> = {
-  Active: "bg-success/15 text-success",
-  Testing: "bg-warning/15 text-warning",
-  Draft: "bg-muted text-muted-foreground",
-  Paused: "bg-muted text-muted-foreground",
-};
-
 function Agents() {
+  const { orgId } = useCurrentOrg();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", role: "Customer Support AI", tone: "Friendly, concise", language: "English", instructions: "" });
+
+  const { data: agents, isLoading } = useQuery({
+    queryKey: ["ai-agents", orgId], enabled: !!orgId,
+    queryFn: async () => (await supabase.from("ai_agents").select("*").eq("organization_id", orgId!).order("created_at")).data ?? [],
+  });
+
+  async function create() {
+    if (!orgId || !form.name.trim()) return;
+    const { error } = await supabase.from("ai_agents").insert({ ...form, organization_id: orgId, status: "draft" });
+    if (error) return toast.error(error.message);
+    setOpen(false); setForm({ name: "", role: "Customer Support AI", tone: "Friendly, concise", language: "English", instructions: "" });
+    qc.invalidateQueries({ queryKey: ["ai-agents"] });
+  }
+  async function toggleStatus(id: string, status: string) {
+    await supabase.from("ai_agents").update({ status }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-agents"] });
+  }
+
   return (
-    <AppShell title="AI Agents" subtitle="4 agents · 74% avg resolution rate"
-      actions={<Button size="sm" className="gap-1"><Plus className="h-3.5 w-3.5" /> New agent</Button>}>
-      <div className="p-6 max-w-[1600px] space-y-4">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {AI_AGENTS.map((a) => (
-            <div key={a.id} className="rounded-xl border border-border bg-surface overflow-hidden hover:border-primary/40 transition-colors">
-              <div className="p-5 bg-gradient-to-br from-primary/10 to-transparent">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-chart-4 flex items-center justify-center text-primary-foreground font-semibold">{a.initials}</div>
-                    <div>
-                      <div className="font-semibold flex items-center gap-1.5">{a.name} <Sparkles className="h-3 w-3 text-primary" /></div>
-                      <div className="text-xs text-muted-foreground">{a.role}</div>
-                    </div>
-                  </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${STATUS[a.status]}`}>{a.status}</span>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div><div className="font-display text-lg font-semibold">{a.resolution}%</div><div className="text-[10px] text-muted-foreground uppercase">Resolution</div></div>
-                  <div><div className="font-display text-lg font-semibold">{a.handled.toLocaleString()}</div><div className="text-[10px] text-muted-foreground uppercase">Handled</div></div>
-                  <div><div className="font-display text-lg font-semibold">{a.csat || "—"}</div><div className="text-[10px] text-muted-foreground uppercase">CSAT</div></div>
+    <AppShell title="AI Agents" subtitle="Configure your AI assistants"
+      actions={
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button size="sm" className="gap-1"><Plus className="h-3.5 w-3.5" /> New agent</Button></DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>New AI agent</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>Role</Label><Input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Tone</Label><Input value={form.tone} onChange={(e) => setForm({ ...form, tone: e.target.value })} /></div>
+                <div><Label>Language</Label><Input value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} /></div>
+              </div>
+              <div><Label>Instructions</Label><Textarea value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} /></div>
+            </div>
+            <DialogFooter><Button onClick={create} disabled={!form.name.trim()}>Create</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
+      }>
+      <div className="p-6 max-w-[1200px] space-y-3">
+        <p className="text-xs text-muted-foreground">AI runtime is not connected in this build — agents are persisted for configuration but do not yet handle conversations.</p>
+        {isLoading && <div className="p-6 flex justify-center"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {(agents ?? []).map((a) => (
+            <div key={a.id} className="rounded-xl border border-border bg-surface p-4">
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-chart-4 to-primary flex items-center justify-center text-primary-foreground"><Sparkles className="h-5 w-5" /></div>
+                <div className="flex-1">
+                  <div className="text-sm font-medium">{a.name}</div>
+                  <div className="text-xs text-muted-foreground">{a.role}</div>
                 </div>
               </div>
-              <div className="p-4 border-t border-border flex items-center justify-between">
-                <div className="text-xs text-muted-foreground">
-                  {a.channels.length > 0 ? a.channels.join(" · ") : "No channels yet"}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="sm" className="h-7 gap-1"><Play className="h-3 w-3" /> Test</Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
-                </div>
+              <div className="text-xs text-muted-foreground mt-3">Tone: {a.tone} · {a.language}</div>
+              <div className="mt-3">
+                <Select value={a.status} onValueChange={(v) => toggleStatus(a.id, v)}>
+                  <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>{["draft","active","paused"].map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
             </div>
           ))}
-          <button className="rounded-xl border border-dashed border-border hover:border-primary/40 hover:bg-primary/5 p-8 flex flex-col items-center justify-center gap-2 text-muted-foreground transition-colors">
-            <div className="h-11 w-11 rounded-xl bg-accent flex items-center justify-center"><Plus className="h-5 w-5" /></div>
-            <div className="text-sm font-medium">Create AI agent</div>
-            <div className="text-xs">Specialized agent with its own knowledge and permissions</div>
-          </button>
         </div>
       </div>
     </AppShell>

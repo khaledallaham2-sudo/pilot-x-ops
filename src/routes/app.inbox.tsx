@@ -1,189 +1,447 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/app-shell";
+import { createFileRoute, useSearch, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AppShell, EmptyState } from "@/components/app-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth, useCurrentOrg } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { CONVERSATIONS, CONVERSATION_THREAD } from "@/lib/mock-data";
-import { Sparkles, Paperclip, Smile, Send, MoreHorizontal, Star, Clock, Tag, UserPlus, ChevronDown, Bot } from "lucide-react";
-import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { relativeTime, initialsOf } from "@/lib/format";
+import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircle2, ArchiveX, User, Tag as TagIcon, Loader2, X } from "lucide-react";
+import { toast } from "sonner";
+
+type FilterKey = "all" | "mine" | "unassigned" | "pending" | "resolved" | "closed";
 
 export const Route = createFileRoute("/app/inbox")({
   head: () => ({ meta: [{ title: "Inbox — OpsPilot" }] }),
-  component: Inbox,
+  validateSearch: (s: Record<string, unknown>) => ({ c: typeof s.c === "string" ? s.c : undefined, f: typeof s.f === "string" ? (s.f as FilterKey) : undefined }),
+  component: InboxPage,
 });
 
-const FOLDERS = [
-  { label: "All", count: 128 },
-  { label: "Unassigned", count: 14 },
-  { label: "Assigned to me", count: 4 },
-  { label: "AI handling", count: 46, ai: true },
-  { label: "Waiting", count: 22 },
-  { label: "Snoozed", count: 3 },
-  { label: "Closed", count: 1204 },
-  { label: "Priority", count: 8, priority: true },
-];
+function InboxPage() {
+  const { c: selectedFromUrl, f } = useSearch({ from: "/app/inbox" });
+  const nav = useNavigate();
+  const { orgId } = useCurrentOrg();
+  const { user } = useAuth();
+  const [filter, setFilter] = useState<FilterKey>(f ?? "all");
+  const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<string | undefined>(selectedFromUrl);
 
-function Inbox() {
-  const [selected, setSelected] = useState(CONVERSATIONS[0].id);
-  const active = CONVERSATIONS.find((c) => c.id === selected)!;
+  useEffect(() => { setSelected(selectedFromUrl); }, [selectedFromUrl]);
+
+  const { data: convs, isLoading } = useQuery({
+    queryKey: ["inbox", orgId, filter, q, user?.id],
+    enabled: !!orgId,
+    queryFn: async () => {
+      let query = supabase.from("conversations")
+        .select("id, subject, last_message_preview, last_message_at, status, priority, is_unread, ai_handled, assigned_user_id, customers(id, full_name, email)")
+        .eq("organization_id", orgId!)
+        .order("last_message_at", { ascending: false })
+        .limit(60);
+      if (filter === "mine") query = query.eq("assigned_user_id", user!.id).in("status", ["open", "pending"]);
+      else if (filter === "unassigned") query = query.is("assigned_user_id", null).is("assigned_team_id", null).in("status", ["open", "pending"]);
+      else if (filter === "pending") query = query.eq("status", "pending");
+      else if (filter === "resolved") query = query.eq("status", "resolved");
+      else if (filter === "closed") query = query.eq("status", "closed");
+      else query = query.in("status", ["open", "pending"]);
+      if (q) query = query.or(`subject.ilike.%${q}%,last_message_preview.ilike.%${q}%`);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  useEffect(() => {
+    if (!selected && convs && convs.length > 0) {
+      const first = convs[0].id;
+      setSelected(first);
+      nav({ to: "/app/inbox", search: { c: first, f: filter } as never, replace: true });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [convs]);
 
   return (
-    <AppShell>
-      <div className="grid grid-cols-[220px_360px_1fr_320px] h-full">
-        {/* Folders */}
-        <aside className="border-r border-border bg-sidebar/40 p-3 overflow-y-auto">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground px-2 mb-2">Views</div>
-          {FOLDERS.map((f) => (
-            <button key={f.label} className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[13px] hover:bg-accent/60 ${f.ai ? "text-primary" : ""}`}>
-              <span className="flex items-center gap-2">
-                {f.ai && <Sparkles className="h-3.5 w-3.5" />}
-                {f.priority && <Star className="h-3.5 w-3.5 text-warning" />}
-                {f.label}
-              </span>
-              <span className="text-[10px] text-muted-foreground">{f.count}</span>
-            </button>
-          ))}
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground px-2 mt-4 mb-2">Teams</div>
-          {["Customer Support", "Technical Support", "Billing"].map((t) => (
-            <button key={t} className="w-full text-left px-2 py-1.5 rounded-md text-[13px] hover:bg-accent/60 text-muted-foreground">{t}</button>
-          ))}
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground px-2 mt-4 mb-2">Channels</div>
-          {["Email", "Chat", "Portal"].map((t) => (
-            <button key={t} className="w-full text-left px-2 py-1.5 rounded-md text-[13px] hover:bg-accent/60 text-muted-foreground">{t}</button>
-          ))}
-        </aside>
-
-        {/* Conversation list */}
-        <div className="border-r border-border overflow-y-auto">
-          <div className="h-11 border-b border-border flex items-center px-3 gap-2">
-            <div className="text-sm font-medium">All conversations</div>
-            <div className="ml-auto flex items-center gap-1">
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">Newest <ChevronDown className="h-3 w-3" /></Button>
+    <AppShell title="Inbox" subtitle={`${convs?.length ?? 0} conversations`}>
+      <div className="flex h-full">
+        {/* List */}
+        <div className="w-[360px] shrink-0 border-r border-border flex flex-col">
+          <div className="p-3 border-b border-border space-y-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations…" className="h-8 pl-8 text-sm" />
+            </div>
+            <div className="flex gap-1 overflow-x-auto">
+              {(["all","mine","unassigned","pending","resolved","closed"] as FilterKey[]).map((k) => (
+                <button key={k} onClick={() => setFilter(k)}
+                  className={`px-2.5 py-1 rounded text-[11px] capitalize whitespace-nowrap ${filter === k ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent/40"}`}>
+                  {k}
+                </button>
+              ))}
             </div>
           </div>
-          {CONVERSATIONS.map((c) => (
-            <button key={c.id} onClick={() => setSelected(c.id)}
-              className={`w-full text-left p-3 border-b border-border hover:bg-accent/30 ${selected === c.id ? "bg-accent/60" : ""}`}>
-              <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-full bg-gradient-to-br from-chart-4 to-primary text-[10px] flex items-center justify-center text-primary-foreground font-semibold">{c.initials}</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <div className={`text-[13px] truncate ${c.unread ? "font-semibold" : ""}`}>{c.customer}</div>
-                    {c.priority === "urgent" && <span className="h-1.5 w-1.5 rounded-full bg-destructive" />}
-                    {c.priority === "high" && <span className="h-1.5 w-1.5 rounded-full bg-warning" />}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground">{c.channel} · {c.assigned}</div>
-                </div>
-                <div className="text-[10px] text-muted-foreground shrink-0">{c.timestamp}</div>
-              </div>
-              <div className={`mt-1.5 text-[12px] line-clamp-2 ${c.unread ? "text-foreground" : "text-muted-foreground"}`}>{c.preview}</div>
-              <div className="mt-1.5 flex items-center gap-1.5">
-                {c.ai === "handling" && <span className="text-[9px] flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/15 text-primary"><Bot className="h-2.5 w-2.5" /> AI</span>}
-                {c.ai === "escalated" && <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">Escalated</span>}
-                {c.sla === "at-risk" && <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">SLA at risk</span>}
-                {c.sla === "breached" && <span className="text-[9px] px-1.5 py-0.5 rounded bg-destructive/15 text-destructive">SLA breached</span>}
-              </div>
-            </button>
-          ))}
-        </div>
-
-        {/* Active conversation */}
-        <div className="flex flex-col overflow-hidden">
-          <div className="h-11 border-b border-border flex items-center px-4 gap-2">
-            <div className="text-sm font-medium">{active.customer}</div>
-            <div className="text-xs text-muted-foreground">· {active.channel}</div>
-            <div className="ml-auto flex items-center gap-1">
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1"><UserPlus className="h-3 w-3" /> Assign</Button>
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1"><Tag className="h-3 w-3" /> Tag</Button>
-              <Button variant="ghost" size="sm" className="h-7 text-xs gap-1"><Clock className="h-3 w-3" /> Snooze</Button>
-              <Button variant="ghost" size="sm" className="h-7 text-xs">Close</Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            {CONVERSATION_THREAD.map((m) => {
-              if (m.role === "system") {
-                return <div key={m.id} className="text-center text-[11px] text-muted-foreground py-2">— {m.body} —</div>;
-              }
-              if (m.role === "note") {
-                return (
-                  <div key={m.id} className="bg-warning/10 border border-warning/20 rounded-lg p-3 max-w-2xl">
-                    <div className="flex items-center gap-2 text-[11px] text-warning mb-1">Internal note · {m.author} · {m.time}</div>
-                    <div className="text-sm">{m.body}</div>
-                  </div>
-                );
-              }
-              const isCustomer = m.role === "customer";
+          <div className="flex-1 overflow-y-auto">
+            {isLoading ? (
+              <div className="p-8 flex justify-center"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>
+            ) : (convs ?? []).length === 0 ? (
+              <div className="p-8 text-center text-xs text-muted-foreground">No conversations match.</div>
+            ) : convs!.map((c) => {
+              const active = c.id === selected;
               return (
-                <div key={m.id} className={`flex gap-3 ${isCustomer ? "" : "flex-row-reverse"}`}>
-                  <div className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-[10px] font-semibold ${
-                    m.role === "ai" ? "bg-primary/20 text-primary" : "bg-gradient-to-br from-chart-4 to-primary text-primary-foreground"
-                  }`}>{m.initials}</div>
-                  <div className={`max-w-2xl ${isCustomer ? "" : "text-right"}`}>
-                    <div className="text-[11px] text-muted-foreground mb-1 flex items-center gap-1.5 justify-start" style={isCustomer ? {} : { justifyContent: "flex-end" }}>
-                      {m.role === "ai" && <Sparkles className="h-3 w-3 text-primary" />}
-                      <span>{m.author}</span>
-                      <span>· {m.time}</span>
-                      {m.role === "ai" && m.confidence && <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[10px]">conf {(m.confidence * 100).toFixed(0)}%</span>}
+                <button key={c.id} onClick={() => { setSelected(c.id); nav({ to: "/app/inbox", search: { c: c.id, f: filter } as never, replace: true }); }}
+                  className={`w-full text-left px-3 py-3 border-b border-border transition-colors ${active ? "bg-accent/50" : "hover:bg-accent/25"}`}>
+                  <div className="flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-chart-4 to-primary flex items-center justify-center text-[11px] font-semibold text-primary-foreground shrink-0">
+                      {initialsOf(c.customers?.full_name)}
                     </div>
-                    <div className={`inline-block text-left px-4 py-2.5 rounded-2xl text-sm ${
-                      m.role === "ai" ? "bg-primary/10 border border-primary/20" : isCustomer ? "bg-muted" : "bg-accent"
-                    }`}>{m.body}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[13px] truncate ${c.is_unread ? "font-semibold" : "font-medium"}`}>{c.customers?.full_name ?? "Unknown"}</span>
+                        <span className="text-[10px] text-muted-foreground ml-auto shrink-0">{relativeTime(c.last_message_at)}</span>
+                      </div>
+                      <div className="text-[12px] text-muted-foreground truncate">{c.subject ?? "(no subject)"}</div>
+                      <div className="text-[11px] text-muted-foreground/80 truncate mt-0.5">{c.last_message_preview}</div>
+                      <div className="flex items-center gap-1 mt-1">
+                        {c.priority !== "normal" && <span className={`text-[10px] px-1.5 py-0.5 rounded ${c.priority === "urgent" ? "bg-danger/15 text-danger" : c.priority === "high" ? "bg-warning/15 text-warning" : "bg-muted text-muted-foreground"}`}>{c.priority}</span>}
+                        {c.ai_handled && <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary">AI</span>}
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground capitalize">{c.status}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
-
-          {/* Composer */}
-          <div className="border-t border-border p-3">
-            <div className="border border-border rounded-xl bg-surface">
-              <div className="flex items-center gap-1 px-2 py-1.5 border-b border-border text-[11px]">
-                <button className="px-2 py-1 rounded bg-accent">Reply</button>
-                <button className="px-2 py-1 rounded text-muted-foreground hover:bg-accent/60">Internal note</button>
-                <div className="ml-auto flex items-center gap-1">
-                  <Button variant="ghost" size="sm" className="h-6 gap-1 text-[11px] text-primary"><Sparkles className="h-3 w-3" /> AI assist</Button>
-                </div>
-              </div>
-              <textarea placeholder="Write a reply…" className="w-full px-3 py-2.5 bg-transparent text-sm resize-none focus:outline-none min-h-[80px]" />
-              <div className="flex items-center gap-1 px-2 py-1.5 border-t border-border">
-                <Button variant="ghost" size="icon" className="h-7 w-7"><Paperclip className="h-3.5 w-3.5" /></Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7"><Smile className="h-3.5 w-3.5" /></Button>
-                <Button size="sm" className="ml-auto h-7 gap-1.5"><Send className="h-3 w-3" /> Send</Button>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Right context */}
-        <aside className="border-l border-border overflow-y-auto p-4 space-y-4">
-          <div className="text-center pb-4 border-b border-border">
-            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-chart-4 to-primary text-sm mx-auto flex items-center justify-center text-primary-foreground font-semibold">{active.initials}</div>
-            <div className="mt-3 text-sm font-semibold">{active.customer}</div>
-            <div className="text-xs text-muted-foreground">Atlas Payments · VIP</div>
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Contact</div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Email</span><span>elena@atlaspay.com</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Location</span><span>San Francisco, US</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Local time</span><span>10:34 AM</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Customer since</span><span>Mar 2024</span></div>
-          </div>
-          <div className="space-y-2">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Attributes</div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Plan</span><span>Enterprise</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">MRR</span><span>$4,200</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Region</span><span>NA</span></div>
-          </div>
-          <div className="space-y-2">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Tags</div>
-            <div className="flex flex-wrap gap-1">{["enterprise", "priority", "api"].map((t) => <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-accent">{t}</span>)}</div>
-          </div>
-          <div className="space-y-2">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Open tickets</div>
-            <div className="text-xs p-2 rounded border border-border">T-4821 · Webhook refund events…</div>
-          </div>
-        </aside>
+        {/* Detail */}
+        {selected ? <ConversationDetail key={selected} conversationId={selected} /> : (
+          <EmptyState icon={InboxIcon} title="Select a conversation" body="Choose a conversation from the list to view messages." />
+        )}
       </div>
     </AppShell>
   );
+}
+
+function ConversationDetail({ conversationId }: { conversationId: string }) {
+  const { orgId } = useCurrentOrg();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [mode, setMode] = useState<"reply" | "note">("reply");
+  const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { data: conv } = useQuery({
+    queryKey: ["conv", conversationId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("conversations")
+        .select("*, customers(id, full_name, email, phone, location, notes, company_id, companies(id, name, domain, industry))")
+        .eq("id", conversationId).maybeSingle();
+      if (error) throw error;
+      // mark read
+      if (data?.is_unread) {
+        await supabase.from("conversations").update({ is_unread: false }).eq("id", conversationId);
+        qc.invalidateQueries({ queryKey: ["inbox"] });
+      }
+      return data;
+    },
+  });
+
+  const { data: messages } = useQuery({
+    queryKey: ["messages", conversationId],
+    queryFn: async () => {
+      const { data } = await supabase.from("messages")
+        .select("id, kind, body, is_internal, created_at, author_name, author_user_id")
+        .eq("conversation_id", conversationId).order("created_at", { ascending: true });
+      return data ?? [];
+    },
+  });
+
+  const { data: relatedTickets } = useQuery({
+    queryKey: ["conv-tickets", conversationId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data } = await supabase.from("tickets").select("id, number, title, status, priority")
+        .eq("organization_id", orgId!).eq("conversation_id", conversationId);
+      return data ?? [];
+    },
+  });
+
+  const { data: convTags } = useQuery({
+    queryKey: ["conv-tags", conversationId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data } = await supabase.from("entity_tags")
+        .select("id, tag_id, tags(id, name, color)")
+        .eq("entity_type", "conversation").eq("entity_id", conversationId);
+      return data ?? [];
+    },
+  });
+
+  const { data: orgTags } = useQuery({
+    queryKey: ["org-tags", orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data } = await supabase.from("tags").select("id, name, color").eq("organization_id", orgId!).order("name");
+      return data ?? [];
+    },
+  });
+
+  const { data: orgMembers } = useQuery({
+    queryKey: ["org-members-with-profiles", orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data } = await supabase.from("organization_members")
+        .select("user_id, role, profiles!inner(id, full_name, email)")
+        .eq("organization_id", orgId!).eq("status", "active");
+      return data ?? [];
+    },
+  });
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+
+  async function send() {
+    if (!body.trim() || !conv || !user) return;
+    setSending(true);
+    try {
+      const { error } = await supabase.from("messages").insert({
+        conversation_id: conversationId,
+        organization_id: conv.organization_id,
+        kind: mode === "reply" ? "agent" : "note",
+        author_user_id: user.id,
+        author_name: null,
+        body: body.trim(),
+        is_internal: mode === "note",
+      });
+      if (error) throw error;
+      setBody("");
+      qc.invalidateQueries({ queryKey: ["messages", conversationId] });
+      qc.invalidateQueries({ queryKey: ["conv", conversationId] });
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to send");
+    } finally { setSending(false); }
+  }
+
+  async function updateConv(patch: Record<string, unknown>) {
+    const { error } = await supabase.from("conversations").update(patch).eq("id", conversationId);
+    if (error) { toast.error(error.message); return; }
+    qc.invalidateQueries({ queryKey: ["conv", conversationId] });
+    qc.invalidateQueries({ queryKey: ["inbox"] });
+  }
+
+  async function addTag(tagId: string) {
+    if (!orgId || !conv) return;
+    await supabase.from("entity_tags").insert({ organization_id: orgId, tag_id: tagId, entity_type: "conversation", entity_id: conversationId });
+    qc.invalidateQueries({ queryKey: ["conv-tags", conversationId] });
+  }
+  async function removeTag(id: string) {
+    await supabase.from("entity_tags").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: ["conv-tags", conversationId] });
+  }
+  async function createTagInline(name: string) {
+    if (!orgId || !name.trim()) return;
+    const { data, error } = await supabase.from("tags").insert({ organization_id: orgId, name: name.trim() }).select("id").maybeSingle();
+    if (error || !data) return toast.error(error?.message ?? "Failed to create tag");
+    await addTag(data.id);
+    qc.invalidateQueries({ queryKey: ["org-tags", orgId] });
+  }
+
+  const memberOptions = useMemo(() => (orgMembers ?? []).map((m) => ({ id: m.user_id, name: (m.profiles as { full_name: string | null; email: string | null }).full_name ?? (m.profiles as { email: string | null }).email ?? "?" })), [orgMembers]);
+
+  if (!conv) return <div className="flex-1 flex items-center justify-center"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>;
+  const customer = conv.customers as null | { id: string; full_name: string; email: string | null; phone: string | null; location: string | null; notes: string | null; company_id: string | null; companies: null | { id: string; name: string; domain: string | null; industry: string | null } };
+
+  return (
+    <>
+      {/* Middle: messages + composer */}
+      <div className="flex-1 min-w-0 flex flex-col border-r border-border">
+        <div className="h-14 shrink-0 border-b border-border px-4 flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <div className="text-[13px] font-medium truncate">{conv.subject ?? "(no subject)"}</div>
+            <div className="text-[11px] text-muted-foreground">{customer?.full_name} · {customer?.email}</div>
+          </div>
+          <Select value={conv.status} onValueChange={(v) => updateConv({ status: v })}>
+            <SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {["open","pending","snoozed","resolved","closed"].map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={conv.priority} onValueChange={(v) => updateConv({ priority: v })}>
+            <SelectTrigger className="h-7 w-24 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {["low","normal","high","urgent"].map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Button size="sm" variant="ghost" onClick={() => updateConv({ status: conv.status === "closed" ? "open" : "closed" })}>
+            {conv.status === "closed" ? <ArchiveX className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+          </Button>
+        </div>
+
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
+          {(messages ?? []).length === 0 && <div className="text-center text-xs text-muted-foreground py-8">No messages yet.</div>}
+          {(messages ?? []).map((m) => (
+            <MessageRow key={m.id} m={m} />
+          ))}
+        </div>
+
+        <div className="border-t border-border p-3">
+          <div className="flex items-center gap-1 mb-2">
+            <button onClick={() => setMode("reply")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "reply" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent/40"}`}><MessageSquare className="h-3 w-3" /> Reply</button>
+            <button onClick={() => setMode("note")} className={`px-3 py-1 rounded text-xs flex items-center gap-1 ${mode === "note" ? "bg-warning/20 text-warning" : "text-muted-foreground hover:bg-accent/40"}`}><StickyNote className="h-3 w-3" /> Internal note</button>
+          </div>
+          <Textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (!sending) void send(); }
+            }}
+            placeholder={mode === "reply" ? "Reply to customer… (⌘⏎ to send)" : "Add an internal note… (⌘⏎ to send)"}
+            className={`min-h-[92px] text-sm ${mode === "note" ? "bg-warning/5 border-warning/30" : ""}`}
+          />
+          <div className="flex items-center justify-between mt-2">
+            <div className="text-[11px] text-muted-foreground">{mode === "note" ? "Only your team can see this." : "Sends to the customer."}</div>
+            <Button size="sm" onClick={send} disabled={sending || !body.trim()} className="gap-1">
+              {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              {mode === "reply" ? "Send reply" : "Add note"}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Right rail */}
+      <aside className="w-[320px] shrink-0 overflow-y-auto p-4 space-y-4">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-chart-4 to-primary flex items-center justify-center text-[13px] font-semibold text-primary-foreground">{initialsOf(customer?.full_name)}</div>
+            <div className="min-w-0">
+              <div className="text-sm font-medium truncate">{customer?.full_name ?? "Unknown"}</div>
+              <div className="text-xs text-muted-foreground truncate">{customer?.email}</div>
+            </div>
+          </div>
+          <dl className="mt-4 text-xs space-y-1.5">
+            {customer?.phone && <div className="flex justify-between"><dt className="text-muted-foreground">Phone</dt><dd>{customer.phone}</dd></div>}
+            {customer?.location && <div className="flex justify-between"><dt className="text-muted-foreground">Location</dt><dd>{customer.location}</dd></div>}
+            {customer?.companies && <div className="flex justify-between"><dt className="text-muted-foreground">Company</dt><dd>{customer.companies.name}</dd></div>}
+          </dl>
+        </div>
+
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1"><User className="h-3 w-3" /> Assignment</div>
+          <Select value={conv.assigned_user_id ?? "unassigned"} onValueChange={(v) => updateConv({ assigned_user_id: v === "unassigned" ? null : v })}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Unassigned" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="unassigned" className="text-xs">Unassigned</SelectItem>
+              {memberOptions.map((m) => <SelectItem key={m.id} value={m.id} className="text-xs">{m.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1"><TagIcon className="h-3 w-3" /> Tags</div>
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {(convTags ?? []).map((t) => {
+              const tag = t.tags as { id: string; name: string; color: string | null } | null;
+              if (!tag) return null;
+              return (
+                <span key={t.id} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded" style={{ background: `${tag.color ?? "#6366F1"}22`, color: tag.color ?? "#6366F1" }}>
+                  {tag.name}
+                  <button onClick={() => removeTag(t.id)}><X className="h-2.5 w-2.5" /></button>
+                </span>
+              );
+            })}
+          </div>
+          <TagPicker orgTags={orgTags ?? []} onPick={addTag} onCreate={createTagInline} usedIds={new Set((convTags ?? []).map((t) => t.tag_id))} />
+        </div>
+
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Linked tickets</div>
+          {(relatedTickets ?? []).length === 0 ? (
+            <>
+              <div className="text-xs text-muted-foreground mb-2">No tickets linked.</div>
+              <CreateTicketButton conversationId={conversationId} customerId={customer?.id ?? null} companyId={customer?.company_id ?? null} />
+            </>
+          ) : (
+            <div className="space-y-1.5">
+              {relatedTickets!.map((t) => (
+                <div key={t.id} className="text-xs flex items-center gap-2">
+                  <span className="text-muted-foreground">#{t.number}</span>
+                  <span className="truncate">{t.title}</span>
+                  <span className="ml-auto capitalize text-muted-foreground">{t.status}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function MessageRow({ m }: { m: { id: string; kind: string; body: string; is_internal: boolean; created_at: string; author_name: string | null } }) {
+  if (m.is_internal || m.kind === "note") {
+    return (
+      <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
+        <div className="text-[10px] uppercase tracking-wider text-warning mb-1">Internal note · {relativeTime(m.created_at)}</div>
+        <div className="text-sm whitespace-pre-wrap">{m.body}</div>
+      </div>
+    );
+  }
+  const isCustomer = m.kind === "customer";
+  return (
+    <div className={`flex ${isCustomer ? "" : "justify-end"}`}>
+      <div className={`max-w-[75%] rounded-lg p-3 ${isCustomer ? "bg-surface border border-border" : "bg-primary text-primary-foreground"}`}>
+        <div className={`text-[10px] uppercase tracking-wider mb-1 ${isCustomer ? "text-muted-foreground" : "text-primary-foreground/70"}`}>
+          {m.kind === "ai" ? "AI" : isCustomer ? "Customer" : m.author_name ?? "You"} · {relativeTime(m.created_at)}
+        </div>
+        <div className="text-sm whitespace-pre-wrap">{m.body}</div>
+      </div>
+    </div>
+  );
+}
+
+function TagPicker({ orgTags, onPick, onCreate, usedIds }: { orgTags: { id: string; name: string; color: string | null }[]; onPick: (id: string) => void; onCreate: (name: string) => void; usedIds: Set<string> }) {
+  const [v, setV] = useState("");
+  const available = orgTags.filter((t) => !usedIds.has(t.id) && t.name.toLowerCase().includes(v.toLowerCase()));
+  return (
+    <div>
+      <Input value={v} onChange={(e) => setV(e.target.value)} placeholder="Add tag…" className="h-7 text-xs" onKeyDown={(e) => {
+        if (e.key === "Enter" && v.trim()) { e.preventDefault(); const exact = orgTags.find((t) => t.name.toLowerCase() === v.toLowerCase()); if (exact) onPick(exact.id); else onCreate(v); setV(""); }
+      }} />
+      {v && available.length > 0 && (
+        <div className="mt-1 space-y-0.5">
+          {available.slice(0, 5).map((t) => (
+            <button key={t.id} onClick={() => { onPick(t.id); setV(""); }} className="w-full text-left text-xs px-2 py-1 rounded hover:bg-accent/40">
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CreateTicketButton({ conversationId, customerId, companyId }: { conversationId: string; customerId: string | null; companyId: string | null }) {
+  const { orgId } = useCurrentOrg();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  async function create() {
+    if (!orgId || !user) return;
+    setBusy(true);
+    const { data: convData } = await supabase.from("conversations").select("subject, last_message_preview").eq("id", conversationId).maybeSingle();
+    const { error } = await supabase.from("tickets").insert({
+      organization_id: orgId, title: convData?.subject ?? "New ticket", description: convData?.last_message_preview,
+      customer_id: customerId, company_id: companyId, conversation_id: conversationId, created_by: user.id,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Ticket created");
+    qc.invalidateQueries({ queryKey: ["conv-tickets", conversationId] });
+  }
+  return <Button size="sm" variant="outline" onClick={create} disabled={busy}>{busy ? "Creating…" : "Create ticket"}</Button>;
 }

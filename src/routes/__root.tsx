@@ -3,6 +3,7 @@ import { Outlet, createRootRouteWithContext, HeadContent, Scripts } from "@tanst
 import { type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "@/lib/theme";
+import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -13,7 +14,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "OpsPilot — The AI operating system for modern customer operations" },
       { name: "description", content: "OpsPilot unifies conversations, customers, tickets, AI agents, knowledge, and automation in one intelligent operating system for modern support teams." },
       { property: "og:title", content: "OpsPilot — Run customer operations with AI and humans working as one team" },
-      { property: "og:description", content: "The AI operating system for modern customer operations. Unified inbox, AI agents, knowledge, automations, and analytics." },
+      { property: "og:description", content: "The AI operating system for modern customer operations." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -46,8 +47,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <Outlet />
-        <Toaster />
+        <AuthProvider>
+          <Outlet />
+          <Toaster />
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
