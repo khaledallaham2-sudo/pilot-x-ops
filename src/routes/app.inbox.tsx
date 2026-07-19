@@ -9,8 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { relativeTime, initialsOf } from "@/lib/format";
-import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircle2, ArchiveX, User, Tag as TagIcon, Loader2, X } from "lucide-react";
+import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircle2, ArchiveX, User, Tag as TagIcon, Loader2, X, Sparkles, Wand2, Hand } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { generateReply, transformText, setConversationMode, takeOverConversation, returnToAi, recordDraftOutcome } from "@/lib/ai/ai.functions";
+
 
 type FilterKey = "all" | "mine" | "unassigned" | "pending" | "resolved" | "closed";
 
