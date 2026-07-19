@@ -98,7 +98,7 @@ function WebhooksPage() {
         <div className="space-y-3">
           {q.isLoading && <div className="rounded-xl border border-border p-6 text-sm text-muted-foreground">Loading…</div>}
           {!q.isLoading && endpoints.length === 0 && (
-            <EmptyState icon={Webhook} title="No webhook endpoints" description="Create your first endpoint to start receiving signed events." action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-3.5 w-3.5 mr-1.5" />New endpoint</Button>} />
+            <EmptyState icon={Webhook} title="No webhook endpoints" body="Create your first endpoint to start receiving signed events." action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-3.5 w-3.5 mr-1.5" />New endpoint</Button>} />
           )}
           {endpoints.map((ep: any) => {
             const isSel = selected === ep.id;

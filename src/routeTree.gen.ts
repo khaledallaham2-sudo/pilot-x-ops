@@ -34,6 +34,7 @@ import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTasksRouteImport } from './routes/app.tasks'
 import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as AppTicketsRouteImport } from './routes/app.tickets'
+import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
 import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
 import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
@@ -192,6 +193,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
 const AppTicketsRoute = AppTicketsRouteImport.update({
   id: '/tickets',
   path: '/tickets',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWebhooksRoute = AppWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
   getParentRoute: () => AppRoute,
 } as any)
 const PortalSlugRoute = PortalSlugRouteImport.update({
@@ -401,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
@@ -461,6 +468,7 @@ export interface FileRoutesByTo {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app': typeof AppIndexRoute
@@ -523,6 +531,7 @@ export interface FileRoutesById {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
@@ -586,6 +595,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app/'
@@ -646,6 +656,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app'
@@ -707,6 +718,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app/'
@@ -948,6 +960,13 @@ declare module '@tanstack/react-router' {
       path: '/tickets'
       fullPath: '/app/tickets'
       preLoaderRoute: typeof AppTicketsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/webhooks': {
+      id: '/app/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/webhooks'
+      preLoaderRoute: typeof AppWebhooksRouteImport
       parentRoute: typeof AppRoute
     }
     '/portal/$slug': {
@@ -1221,6 +1240,7 @@ interface AppRouteChildren {
   AppTasksRoute: typeof AppTasksRoute
   AppTeamRoute: typeof AppTeamRoute
   AppTicketsRoute: typeof AppTicketsRoute
+  AppWebhooksRoute: typeof AppWebhooksRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -1240,6 +1260,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTasksRoute: AppTasksRoute,
   AppTeamRoute: AppTeamRoute,
   AppTicketsRoute: AppTicketsRoute,
+  AppWebhooksRoute: AppWebhooksRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
