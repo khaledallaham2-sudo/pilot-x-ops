@@ -171,7 +171,7 @@ export async function sendMagicLinkEmail(opts: {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: channel } = await supabaseAdmin
     .from("email_channel_settings")
-    .select("support_address, display_name")
+    .select("support_address, reply_from_name")
     .eq("organization_id", opts.orgId)
     .limit(1)
     .maybeSingle();
@@ -180,8 +180,8 @@ export async function sendMagicLinkEmail(opts: {
   if (!fromAddr) {
     return { sent: false, reason: "no_verified_sender" };
   }
-  const fromLine = channel?.display_name
-    ? `${channel.display_name} <${fromAddr}>`
+  const fromLine = channel?.reply_from_name
+    ? `${channel.reply_from_name} <${fromAddr}>`
     : `${opts.portalName} <${fromAddr}>`;
 
   const brand = opts.brandColor || "#6366F1";
