@@ -3,7 +3,12 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentOrg } from "@/lib/auth";
 
 export const Route = createFileRoute("/app/settings")({
   head: () => ({ meta: [{ title: "Settings — OpsPilot" }] }),
@@ -15,22 +20,11 @@ const NAV = ["General", "Workspace", "Channels", "Inbox", "AI", "Knowledge", "Te
 
 function Settings() {
   const [active, setActive] = useState("General");
-  // When a child route (e.g. /app/settings/api-keys, /app/settings/billing) is
-  // active, render the child via <Outlet /> instead of the in-place tab body.
-  // Without this the parent Settings component silently swallowed child routes
-  // because there was no <Outlet />, and clicking "API keys" etc. from the
-  // sidebar looked broken.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hasChild = pathname !== "/app/settings" && pathname.startsWith("/app/settings/");
-  // Child routes (api-keys, billing, channels, widget) already wrap themselves
-  // in <AppShell>, so when one matches we just render <Outlet /> and skip the
-  // parent Settings chrome entirely — otherwise we'd get a nested AppShell
-  // and the child page would appear to "do nothing" from the sidebar.
   if (hasChild) return <Outlet />;
   return (
     <AppShell title="Settings">
-
-
       <div className="grid grid-cols-[240px_1fr] h-full">
         <aside className="border-r border-border p-3 overflow-y-auto">
           {NAV.map((n) => (
@@ -44,7 +38,6 @@ function Settings() {
               <Link key={n} to="/app/webhooks" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
             ) : n === "Billing" ? (
               <Link key={n} to="/app/settings/billing" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
-
             ) : (
               <button key={n} onClick={() => setActive(n)} className={`w-full text-left px-2.5 py-1.5 rounded-md text-[13px] ${active === n ? "bg-accent" : "text-muted-foreground hover:bg-accent/60"}`}>{n}</button>
             )
@@ -53,36 +46,7 @@ function Settings() {
         <div className="p-6 max-w-3xl">
           <h2 className="font-display text-2xl font-semibold tracking-tight">{active}</h2>
           <p className="text-sm text-muted-foreground mt-1">Configure your {active.toLowerCase()} settings.</p>
-          {active === "General" && (
-            <div className="mt-6 space-y-4">
-              <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2"><Label>Workspace name</Label><Input defaultValue="Northstar Commerce" /></div>
-                  <div className="space-y-2"><Label>Industry</Label><Input defaultValue="Retail / DTC" /></div>
-                  <div className="space-y-2"><Label>Website</Label><Input defaultValue="northstar.co" /></div>
-                  <div className="space-y-2"><Label>Country</Label><Input defaultValue="United States" /></div>
-                  <div className="space-y-2"><Label>Timezone</Label><Input defaultValue="America/Los_Angeles" /></div>
-                  <div className="space-y-2"><Label>Language</Label><Input defaultValue="English" /></div>
-                </div>
-                <Button>Save changes</Button>
-              </div>
-            </div>
-          )}
-          {active === "Billing" && (
-            <div className="mt-6 space-y-4">
-              <div className="rounded-xl border border-border bg-gradient-to-br from-primary/10 to-surface p-5">
-                <div className="text-xs uppercase tracking-widest text-primary">Current plan</div>
-                <div className="mt-1 font-display text-2xl font-semibold">Business · $799/mo</div>
-                <div className="text-xs text-muted-foreground mt-1">Renews Feb 12, 2026</div>
-                <div className="mt-4 flex gap-2"><Button size="sm">Upgrade to Enterprise</Button><Button size="sm" variant="outline">Manage seats</Button></div>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-border bg-surface p-4"><div className="text-xs text-muted-foreground">Seats</div><div className="font-display text-2xl font-semibold">7 / 25</div></div>
-                <div className="rounded-xl border border-border bg-surface p-4"><div className="text-xs text-muted-foreground">AI conversations</div><div className="font-display text-2xl font-semibold">12,842 / 50k</div></div>
-                <div className="rounded-xl border border-border bg-surface p-4"><div className="text-xs text-muted-foreground">Automation runs</div><div className="font-display text-2xl font-semibold">2,983 / ∞</div></div>
-              </div>
-            </div>
-          )}
+          {active === "General" && <GeneralSettings />}
           {active === "SLA policies" && (
             <div className="mt-6 rounded-xl border border-border bg-surface overflow-hidden">
               <table className="w-full text-sm">
@@ -95,6 +59,12 @@ function Settings() {
               </table>
             </div>
           )}
+          {active === "Billing" && (
+            <div className="mt-8 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              <div className="font-medium text-foreground mb-1">Billing has moved</div>
+              <Link to="/app/settings/billing" className="text-primary hover:underline">Open Billing →</Link>
+            </div>
+          )}
           {active !== "General" && active !== "Billing" && active !== "SLA policies" && (
             <div className="mt-8 rounded-xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
               <div className="font-medium text-foreground mb-1">{active} settings</div>
@@ -104,5 +74,123 @@ function Settings() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+// ---------- General settings, bound to the real current organization ----------
+
+type OrgRow = {
+  id: string; name: string; website: string | null; industry: string | null;
+  size: string | null; country: string | null; timezone: string | null;
+  slug: string | null;
+};
+
+function GeneralSettings() {
+  const { orgId, membership } = useCurrentOrg();
+  const qc = useQueryClient();
+  const canEdit = membership?.role === "owner" || membership?.role === "admin";
+
+  const { data: org, isLoading } = useQuery({
+    queryKey: ["organization", orgId],
+    enabled: !!orgId,
+    queryFn: async (): Promise<OrgRow | null> => {
+      const { data, error } = await supabase
+        .from("organizations")
+        .select("id, name, website, industry, size, country, timezone, slug")
+        .eq("id", orgId!)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as OrgRow | null) ?? null;
+    },
+  });
+
+  const [form, setForm] = useState<Partial<OrgRow>>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (org) {
+      setForm({
+        name: org.name ?? "",
+        website: org.website ?? "",
+        industry: org.industry ?? "",
+        size: org.size ?? "",
+        country: org.country ?? "",
+        timezone: org.timezone ?? "",
+      });
+    }
+  }, [org?.id, org?.name, org?.website, org?.industry, org?.size, org?.country, org?.timezone]);
+
+  async function save() {
+    if (!orgId) return;
+    const name = (form.name ?? "").trim();
+    if (name.length === 0) return toast.error("Workspace name is required");
+    if (name.length > 200) return toast.error("Workspace name is too long");
+    setSaving(true);
+    const { error } = await supabase
+      .from("organizations")
+      .update({
+        name,
+        website: form.website?.trim() || null,
+        industry: form.industry?.trim() || null,
+        size: form.size?.trim() || null,
+        country: form.country?.trim() || null,
+        timezone: form.timezone?.trim() || null,
+      })
+      .eq("id", orgId);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Workspace updated");
+    await qc.invalidateQueries({ queryKey: ["organization", orgId] });
+    await qc.invalidateQueries({ queryKey: ["orgs"] });
+  }
+
+  if (!orgId || isLoading) {
+    return (
+      <div className="mt-6 rounded-xl border border-border bg-surface p-8 flex items-center justify-center">
+        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <Label>Workspace name</Label>
+            <Input value={form.name ?? ""} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} disabled={!canEdit} />
+          </div>
+          <div className="space-y-2">
+            <Label>Industry</Label>
+            <Input value={form.industry ?? ""} onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value }))} disabled={!canEdit} />
+          </div>
+          <div className="space-y-2">
+            <Label>Website</Label>
+            <Input value={form.website ?? ""} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} disabled={!canEdit} placeholder="example.com" />
+          </div>
+          <div className="space-y-2">
+            <Label>Country</Label>
+            <Input value={form.country ?? ""} onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))} disabled={!canEdit} />
+          </div>
+          <div className="space-y-2">
+            <Label>Timezone</Label>
+            <Input value={form.timezone ?? ""} onChange={(e) => setForm((f) => ({ ...f, timezone: e.target.value }))} disabled={!canEdit} placeholder="UTC" />
+          </div>
+          <div className="space-y-2">
+            <Label>Team size</Label>
+            <Input value={form.size ?? ""} onChange={(e) => setForm((f) => ({ ...f, size: e.target.value }))} disabled={!canEdit} />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button onClick={save} disabled={!canEdit || saving}>{saving ? "Saving…" : "Save changes"}</Button>
+          {!canEdit && <span className="text-xs text-muted-foreground">Owners and admins can edit workspace details.</span>}
+        </div>
+      </div>
+      <div className="rounded-xl border border-border bg-surface p-5">
+        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Workspace identifier</div>
+        <div className="text-sm font-mono">{org?.slug ?? "—"}</div>
+        <div className="text-xs text-muted-foreground mt-1">Used in your customer portal URL and API references.</div>
+      </div>
+    </div>
   );
 }

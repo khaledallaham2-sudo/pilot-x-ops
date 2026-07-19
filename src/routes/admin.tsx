@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 const ORGS = [
-  { name: "Northstar Commerce", plan: "Business", seats: 7, mrr: "$799", convos: 12842, status: "Active" },
+  { name: "Acme Retail", plan: "Business", seats: 7, mrr: "$799", convos: 12842, status: "Active" },
   { name: "Aurora Labs", plan: "Trial", seats: 3, mrr: "$0", convos: 218, status: "Trial" },
   { name: "Meridian Craft", plan: "Professional", seats: 5, mrr: "$299", convos: 1284, status: "Active" },
   { name: "Casa Verde", plan: "Business", seats: 12, mrr: "$799", convos: 8291, status: "Active" },

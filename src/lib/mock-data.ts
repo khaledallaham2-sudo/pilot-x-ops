@@ -1,25 +1,25 @@
-// Realistic mock data for OpsPilot demo — Northstar Commerce (fictional DTC brand)
+// Realistic mock data for OpsPilot demo — Acme Retail (fictional DTC brand)
 export const ORG = {
-  name: "Northstar Commerce",
+  name: "Acme Retail",
   plan: "Business",
-  domain: "northstar.co",
+  domain: "example.com",
 };
 
 export const CURRENT_USER = {
   name: "Khaled Rahman",
-  email: "khaled@northstar.co",
+  email: "khaled@example.com",
   role: "Owner",
   initials: "KR",
 };
 
 export const TEAM = [
-  { id: "u1", name: "Khaled Rahman", email: "khaled@northstar.co", role: "Owner", team: "Leadership", status: "online", lastActive: "now", assigned: 4, initials: "KR" },
-  { id: "u2", name: "Sarah Whitmore", email: "sarah@northstar.co", role: "Admin", team: "Customer Support", status: "online", lastActive: "2m ago", assigned: 12, initials: "SW" },
-  { id: "u3", name: "Michael Osei", email: "michael@northstar.co", role: "Manager", team: "Technical Support", status: "away", lastActive: "18m ago", assigned: 7, initials: "MO" },
-  { id: "u4", name: "Priya Ramanathan", email: "priya@northstar.co", role: "Agent", team: "Customer Support", status: "online", lastActive: "1m ago", assigned: 9, initials: "PR" },
-  { id: "u5", name: "Daniel Fischer", email: "daniel@northstar.co", role: "Agent", team: "Billing", status: "offline", lastActive: "3h ago", assigned: 3, initials: "DF" },
-  { id: "u6", name: "Yui Nakamura", email: "yui@northstar.co", role: "Agent", team: "Customer Support", status: "online", lastActive: "5m ago", assigned: 6, initials: "YN" },
-  { id: "u7", name: "Marcus Bell", email: "marcus@northstar.co", role: "Viewer", team: "Leadership", status: "offline", lastActive: "yesterday", assigned: 0, initials: "MB" },
+  { id: "u1", name: "Khaled Rahman", email: "khaled@example.com", role: "Owner", team: "Leadership", status: "online", lastActive: "now", assigned: 4, initials: "KR" },
+  { id: "u2", name: "Sarah Whitmore", email: "sarah@example.com", role: "Admin", team: "Customer Support", status: "online", lastActive: "2m ago", assigned: 12, initials: "SW" },
+  { id: "u3", name: "Michael Osei", email: "michael@example.com", role: "Manager", team: "Technical Support", status: "away", lastActive: "18m ago", assigned: 7, initials: "MO" },
+  { id: "u4", name: "Priya Ramanathan", email: "priya@example.com", role: "Agent", team: "Customer Support", status: "online", lastActive: "1m ago", assigned: 9, initials: "PR" },
+  { id: "u5", name: "Daniel Fischer", email: "daniel@example.com", role: "Agent", team: "Billing", status: "offline", lastActive: "3h ago", assigned: 3, initials: "DF" },
+  { id: "u6", name: "Yui Nakamura", email: "yui@example.com", role: "Agent", team: "Customer Support", status: "online", lastActive: "5m ago", assigned: 6, initials: "YN" },
+  { id: "u7", name: "Marcus Bell", email: "marcus@example.com", role: "Viewer", team: "Leadership", status: "offline", lastActive: "yesterday", assigned: 0, initials: "MB" },
 ];
 
 export const CUSTOMERS = [
@@ -84,7 +84,7 @@ export const KNOWLEDGE = [
   { id: "k2", title: "Webhook events reference", collection: "Developer", type: "Article", updated: "5d ago", status: "Published", uses: 128, agents: ["Alex", "Nova"] },
   { id: "k3", title: "Shipping zones & carriers", collection: "Shipping", type: "Article", updated: "1w ago", status: "Published", uses: 512, agents: ["Alex", "Maya"] },
   { id: "k4", title: "Enterprise plan features", collection: "Products", type: "Article", updated: "3d ago", status: "Published", uses: 89, agents: ["Alex"] },
-  { id: "k5", title: "northstar.co/help — crawled site", collection: "Website", type: "Web Crawl", updated: "6h ago", status: "Synced", uses: 1204, agents: ["Alex", "Maya", "Nova"] },
+  { id: "k5", title: "example.com/help — crawled site", collection: "Website", type: "Web Crawl", updated: "6h ago", status: "Synced", uses: 1204, agents: ["Alex", "Maya", "Nova"] },
   { id: "k6", title: "Return authorization SOP", collection: "Operations", type: "PDF", updated: "2w ago", status: "Published", uses: 76, agents: ["Maya"] },
   { id: "k7", title: "Common billing FAQs", collection: "Billing", type: "FAQ", updated: "1d ago", status: "Draft", uses: 0, agents: [] },
 ];
@@ -118,7 +118,7 @@ export const NOTIFICATIONS = [
   { id: "n2", text: "T-4815 SLA breached — Idris Al-Mansour", time: "22m ago", unread: true, type: "sla" },
   { id: "n3", text: "Priya assigned you to T-4820", time: "1h ago", unread: true, type: "assignment" },
   { id: "n4", text: "New 5-star CSAT from Amara Okafor", time: "2h ago", unread: false, type: "csat" },
-  { id: "n5", text: "Knowledge sync completed — northstar.co/help", time: "6h ago", unread: false, type: "system" },
+  { id: "n5", text: "Knowledge sync completed — example.com/help", time: "6h ago", unread: false, type: "system" },
 ];
 
 // Chart data

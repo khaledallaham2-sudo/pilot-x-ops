@@ -125,7 +125,7 @@ function Onboarding() {
               <div>
                 <h1 className="font-display text-3xl font-semibold tracking-tight">Create your workspace</h1>
                 <div className="grid grid-cols-2 gap-3 mt-6">
-                  <div className="col-span-2 space-y-2"><Label>Company name</Label><Input value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Northstar Commerce" required /></div>
+                  <div className="col-span-2 space-y-2"><Label>Company name</Label><Input value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Acme Inc." required /></div>
                   <div className="col-span-2 space-y-2"><Label>Website</Label><Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="company.com" /></div>
                   <div className="space-y-2"><Label>Industry</Label><Input value={industry} onChange={(e) => setIndustry(e.target.value)} /></div>
                   <div className="space-y-2"><Label>Company size</Label><Input value={size} onChange={(e) => setSize(e.target.value)} /></div>

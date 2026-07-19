@@ -68,7 +68,7 @@ function Login() {
         <div className="relative h-full flex items-center justify-center p-12">
           <blockquote className="max-w-md">
             <p className="font-display text-2xl font-medium leading-snug">"OpsPilot cut our first response time by 62% in the first month."</p>
-            <footer className="mt-6 text-sm text-muted-foreground">— Sarah Whitmore, VP Support at Northstar Commerce</footer>
+            <footer className="mt-6 text-sm text-muted-foreground">— VP of Customer Support, mid-market SaaS</footer>
           </blockquote>
         </div>
       </div>
