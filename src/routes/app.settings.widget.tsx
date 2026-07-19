@@ -80,7 +80,7 @@ function WidgetSettingsPage() {
           <EmptyState
             icon={MessageCircle}
             title="No live chat channels yet"
-            description="Create a Live chat channel account first to configure a widget."
+            body="Create a Live chat channel account first to configure a widget."
             action={<Button asChild><Link to="/app/settings/channels">Go to Channels</Link></Button>}
           />
         ) : (
@@ -107,7 +107,7 @@ function WidgetSettingsPage() {
               <EmptyState
                 icon={MessageCircle}
                 title="No widget configuration"
-                description="Widget settings weren't created for this channel yet."
+                body="Widget settings weren't created for this channel yet."
               />
             )}
           </>
@@ -150,7 +150,7 @@ function WidgetEditor({ widget, onSaved }: { widget: any; onSaved: () => void })
         require_name: requireName,
         require_email: requireEmail,
       } as never)
-      .eq("id", widget.id);
+      .eq("channel_account_id", widget.channel_account_id);
     setSaving(false);
     if (error) toast.error(error.message);
     else { toast.success("Widget updated"); onSaved(); }

@@ -35,6 +35,7 @@ import { Route as AppAutomationsRouteImport } from './routes/app.automations'
 import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
 import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
+import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
@@ -171,6 +172,11 @@ const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
   path: '/ai-agents',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
+  id: '/widget',
+  path: '/widget',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
   id: '/channels',
   path: '/channels',
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/api/public/widget.js': typeof ApiPublicWidgetDotjsRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/app/settings/widget'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/app/settings/widget'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -392,6 +403,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/api/public/widget.js'
     | '/app/settings/channels'
+    | '/app/settings/widget'
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
@@ -598,6 +610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAiAgentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/settings/widget': {
+      id: '/app/settings/widget'
+      path: '/widget'
+      fullPath: '/app/settings/widget'
+      preLoaderRoute: typeof AppSettingsWidgetRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/app/settings/channels': {
       id: '/app/settings/channels'
       path: '/channels'
@@ -638,10 +657,12 @@ declare module '@tanstack/react-router' {
 
 interface AppSettingsRouteChildren {
   AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
+  AppSettingsWidgetRoute: typeof AppSettingsWidgetRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsChannelsRoute: AppSettingsChannelsRoute,
+  AppSettingsWidgetRoute: AppSettingsWidgetRoute,
 }
 
 const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
