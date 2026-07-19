@@ -1983,6 +1983,86 @@ export type Database = {
           },
         ]
       }
+      portal_events: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          event_type: string
+          id: string
+          metadata: Json
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_events_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portal_rate_limits: {
+        Row: {
+          bucket_key: string
+          bucket_kind: string
+          count: number
+          created_at: string
+          id: string
+          organization_id: string | null
+          window_start: string
+        }
+        Insert: {
+          bucket_key: string
+          bucket_kind: string
+          count?: number
+          created_at?: string
+          id?: string
+          organization_id?: string | null
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          bucket_kind?: string
+          count?: number
+          created_at?: string
+          id?: string
+          organization_id?: string | null
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_rate_limits_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portal_sessions: {
         Row: {
           consumed_at: string | null
@@ -2032,6 +2112,77 @@ export type Database = {
             foreignKeyName: "portal_sessions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portal_settings: {
+        Row: {
+          ai_assistant_enabled: boolean
+          ai_assistant_public: boolean
+          allow_public_indexing: boolean
+          brand_color: string | null
+          conversations_enabled: boolean
+          created_at: string
+          enabled: boolean
+          kb_enabled: boolean
+          logo_url: string | null
+          new_request_enabled: boolean
+          organization_id: string
+          portal_name: string | null
+          require_auth_private: boolean
+          support_description: string | null
+          support_email_display: string | null
+          tickets_enabled: boolean
+          updated_at: string
+          welcome_message: string | null
+        }
+        Insert: {
+          ai_assistant_enabled?: boolean
+          ai_assistant_public?: boolean
+          allow_public_indexing?: boolean
+          brand_color?: string | null
+          conversations_enabled?: boolean
+          created_at?: string
+          enabled?: boolean
+          kb_enabled?: boolean
+          logo_url?: string | null
+          new_request_enabled?: boolean
+          organization_id: string
+          portal_name?: string | null
+          require_auth_private?: boolean
+          support_description?: string | null
+          support_email_display?: string | null
+          tickets_enabled?: boolean
+          updated_at?: string
+          welcome_message?: string | null
+        }
+        Update: {
+          ai_assistant_enabled?: boolean
+          ai_assistant_public?: boolean
+          allow_public_indexing?: boolean
+          brand_color?: string | null
+          conversations_enabled?: boolean
+          created_at?: string
+          enabled?: boolean
+          kb_enabled?: boolean
+          logo_url?: string | null
+          new_request_enabled?: boolean
+          organization_id?: string
+          portal_name?: string | null
+          require_auth_private?: boolean
+          support_description?: string | null
+          support_email_display?: string | null
+          tickets_enabled?: boolean
+          updated_at?: string
+          welcome_message?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -2263,6 +2414,7 @@ export type Database = {
           is_internal: boolean
           organization_id: string
           ticket_id: string
+          visibility: string
         }
         Insert: {
           author_user_id?: string | null
@@ -2272,6 +2424,7 @@ export type Database = {
           is_internal?: boolean
           organization_id: string
           ticket_id: string
+          visibility?: string
         }
         Update: {
           author_user_id?: string | null
@@ -2281,6 +2434,7 @@ export type Database = {
           is_internal?: boolean
           organization_id?: string
           ticket_id?: string
+          visibility?: string
         }
         Relationships: [
           {
@@ -2590,6 +2744,37 @@ export type Database = {
       org_role: {
         Args: { _org: string; _user: string }
         Returns: Database["public"]["Enums"]["member_role"]
+      }
+      portal_rate_limit_consume: {
+        Args: {
+          _bucket_key: string
+          _kind: string
+          _org: string
+          _window_seconds?: number
+        }
+        Returns: number
+      }
+      portal_resolve_public: {
+        Args: { _slug: string }
+        Returns: {
+          ai_assistant_enabled: boolean
+          ai_assistant_public: boolean
+          allow_public_indexing: boolean
+          brand_color: string
+          conversations_enabled: boolean
+          enabled: boolean
+          kb_enabled: boolean
+          logo_url: string
+          new_request_enabled: boolean
+          organization_id: string
+          organization_name: string
+          portal_name: string
+          slug: string
+          support_description: string
+          support_email_display: string
+          tickets_enabled: boolean
+          welcome_message: string
+        }[]
       }
       resolve_email_channel: {
         Args: { _address: string }
