@@ -21,6 +21,30 @@ export const API_SCOPES = [
 export type ApiScope = (typeof API_SCOPES)[number]["id"];
 export const ALL_SCOPE_IDS = API_SCOPES.map((s) => s.id) as readonly ApiScope[];
 
+/**
+ * Scopes classified as "sensitive infrastructure": creation is restricted
+ * to owner / admin dashboard roles. Managers can create operational keys
+ * (read + normal write) but not toggle AI agents, mutate the knowledge base
+ * (which grounds every AI reply), or read webhook delivery streams.
+ *
+ * Rationale:
+ *   - agents:write  — can activate/pause AI agents (material inference cost)
+ *   - knowledge:write — mutating the KB reshapes every downstream AI answer
+ *   - webhooks:read — delivery payloads may echo message previews
+ *
+ * If billing / organization / member-management scopes are added later, add
+ * them here as well.
+ */
+export const RESTRICTED_SCOPES: readonly ApiScope[] = [
+  "agents:write",
+  "knowledge:write",
+  "webhooks:read",
+];
+
+export function isRestrictedScope(s: string): boolean {
+  return (RESTRICTED_SCOPES as readonly string[]).includes(s);
+}
+
 export function isValidScope(s: string): s is ApiScope {
   return (ALL_SCOPE_IDS as readonly string[]).includes(s);
 }
