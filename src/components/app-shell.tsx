@@ -24,7 +24,9 @@ const NAV = [
   { to: "/app/customers", icon: Users, label: "Customers" },
   { to: "/app/companies", icon: Building2, label: "Companies" },
   { to: "/app/ai-agents", icon: Sparkles, label: "AI Agents" },
+  { to: "/app/playground", icon: Sparkles, label: "AI Playground" },
   { to: "/app/ai-operations", icon: Activity, label: "AI Operations" },
+
   { to: "/app/knowledge", icon: BookOpen, label: "Knowledge" },
   { to: "/app/automations", icon: Zap, label: "Automations" },
   { to: "/app/analytics", icon: BarChart3, label: "Analytics" },
