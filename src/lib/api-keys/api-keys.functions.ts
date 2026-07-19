@@ -110,7 +110,7 @@ export const createApiKey = createServerFn({ method: "POST" })
         prefix: row.key_prefix,
         scopes: row.scopes,
         expires_at: row.expires_at,
-      }),
+      }) as any,
     });
 
     // Full key returned exactly once. UI must display in a one-time reveal.
@@ -155,7 +155,7 @@ export const updateApiKey = createServerFn({ method: "POST" })
       action: "api_key.updated",
       entity_type: "api_key",
       entity_id: row.id,
-      metadata: sanitizeAuditMetadata({ changed: Object.keys(clean) }),
+      metadata: sanitizeAuditMetadata({ changed: Object.keys(clean) }) as any,
     });
 
     return { key: row };
