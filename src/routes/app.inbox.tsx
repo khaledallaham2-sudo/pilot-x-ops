@@ -254,7 +254,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     if (!orgId || !conv) return;
     setDraftLoading(true);
     try {
-      const res = await runGenerate({ data: { orgId, conversationId } }) as unknown as { reply: string; confidence?: number; sources?: unknown[]; interactionId?: string };
+      const res = await runGenerate({ data: { conversationId } }) as unknown as { reply: string; confidence?: number; sources?: unknown[]; interactionId?: string };
       setBody(res.reply);
       setOriginalDraft(res.reply);
       setDraftInteractionId(res.interactionId ?? null);
@@ -265,16 +265,17 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     } finally { setDraftLoading(false); }
   }
 
-  async function transform(action: "improve" | "shorten" | "friendlier" | "formal") {
+  async function transform(action: "improve" | "shorter" | "friendlier" | "professional") {
     if (!body.trim() || !orgId) return;
     setDraftLoading(true);
     try {
-      const res = await runTransform({ data: { orgId, text: body, action } }) as unknown as { text: string };
+      const res = await runTransform({ data: { orgId, text: body, mode: action } }) as unknown as { text: string };
       setBody(res.text);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
     } finally { setDraftLoading(false); }
   }
+
 
   async function discardDraft() {
     if (draftInteractionId && orgId) {
