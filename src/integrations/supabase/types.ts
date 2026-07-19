@@ -3857,6 +3857,14 @@ export type Database = {
           value_type: string
         }[]
       }
+      billing_effective_entitlement_internal: {
+        Args: { _feature: string; _org: string }
+        Returns: {
+          bool_value: boolean
+          num_value: number
+          value_type: string
+        }[]
+      }
       billing_usage_current_period: {
         Args: { _metric: string; _org: string }
         Returns: number
