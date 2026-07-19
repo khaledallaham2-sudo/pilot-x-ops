@@ -6,9 +6,23 @@ import { auditApi } from "@/lib/api-v1/audit.server";
 import { clampLimit, decodeCursor, encodeCursor } from "@/lib/api-v1/cursor";
 import { rejectOrgFields, rejectUnknownFields } from "@/lib/api-v1/validate";
 
-const ALLOWED_KINDS = ["customer", "ai", "system"] as const;
+// External API integrations MAY NOT impersonate customers, human agents, or
+// AI. The only accepted `kind` on this endpoint is `system`, meaning the
+// message is authored by an external integration acting on the caller's
+// behalf. Customer replies arrive through channel webhooks; AI messages
+// come from POST /ai/agents/:id/invoke. Internal notes have their own
+// dedicated endpoint that always writes is_internal=true.
+const ALLOWED_KINDS = ["system"] as const;
 type AllowedKind = (typeof ALLOWED_KINDS)[number];
-const ALLOWED = ["body", "kind", "author_name"] as const;
+const ALLOWED = ["body", "author_name"] as const;
+
+// SIDE-EFFECT SEMANTICS
+// This endpoint ONLY records a message row and updates conversation
+// metadata (via existing DB triggers). It does NOT dispatch the message
+// to email, live-chat, or any external channel. Outbound delivery for
+// email/chat happens through their dedicated send paths and is not
+// triggered by an API insert. Sending an external reply from an
+// integration is intentionally out of scope for Stage D.
 
 async function loadConv(id: string, orgId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -56,23 +70,22 @@ export const Route = createFileRoute("/api/v1/conversations/$id/messages")({
           if (typeof body.body !== "string" || body.body.trim().length === 0 || body.body.length > 32_000) {
             const e: any = new Error("`body` is required (1-32000 chars)"); e.status = 400; e.code = "validation_failed"; throw e;
           }
-          // Author kind is tightly whitelisted. External integrations MUST
-          // NOT impersonate a specific human user — we never accept
-          // author_user_id from external callers.
-          const kind = (body.kind ?? "system") as string;
-          if (!ALLOWED_KINDS.includes(kind as AllowedKind)) {
-            const e: any = new Error("`kind` must be one of: customer, ai, system"); e.status = 400; e.code = "validation_failed"; throw e;
+          // Reject any attempt to specify `kind` — external API messages
+          // are always `system`. Prevents impersonation of customers,
+          // human agents, or AI via the public API.
+          if ("kind" in body) {
+            const e: any = new Error("`kind` cannot be set from the external API; messages are always `system`");
+            e.status = 400; e.code = "validation_failed"; throw e;
           }
           if (body.author_name != null && (typeof body.author_name !== "string" || body.author_name.length > 200)) {
             const e: any = new Error("Invalid author_name"); e.status = 400; e.code = "validation_failed"; throw e;
           }
-          body.kind = kind;
           return body;
         },
       }, async (ctx) => {
         const conv = await loadConv(ctx.params.id, ctx.auth.organizationId);
         if (!conv) return apiNotFound();
-        const kind = ctx.body.kind as AllowedKind;
+        const kind: AllowedKind = "system";
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.from("messages").insert({
           conversation_id: ctx.params.id,
