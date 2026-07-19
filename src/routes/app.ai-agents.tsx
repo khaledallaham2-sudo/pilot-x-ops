@@ -37,7 +37,7 @@ function Agents() {
     qc.invalidateQueries({ queryKey: ["ai-agents"] });
   }
   async function toggleStatus(id: string, status: string) {
-    await supabase.from("ai_agents").update({ status }).eq("id", id);
+    await supabase.from("ai_agents").update({ status: status as "draft" | "active" | "paused" }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["ai-agents"] });
   }
 
