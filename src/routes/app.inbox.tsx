@@ -13,6 +13,7 @@ import { Inbox as InboxIcon, MessageSquare, StickyNote, Send, Search, CheckCircl
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { generateReply, transformText, setConversationMode, takeOverConversation, returnToAi, recordDraftOutcome } from "@/lib/ai/ai.functions";
+import { sendEmailReply } from "@/lib/email/email.functions";
 
 
 type FilterKey = "all" | "mine" | "unassigned" | "pending" | "resolved" | "closed";
