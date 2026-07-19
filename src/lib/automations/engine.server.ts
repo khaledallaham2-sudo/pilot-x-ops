@@ -216,9 +216,10 @@ async function executeAction(
         }
         if (opts.dryRun) return { ...base, output_summary: { title, assignee } };
         const { data, error } = await admin.from("tasks").insert({
-          organization_id: org, title, description: renderTemplate(String(rendered.description ?? ""), ctx),
-          assigned_user_id: assignee, related_conversation_id: ctx.conversation?.id ?? null,
-          related_customer_id: ctx.customer?.id ?? null, related_ticket_id: ctx.ticket?.id ?? null,
+          organization_id: org, title,
+          description: renderTemplate(String(rendered.description ?? ""), ctx),
+          assigned_user_id: assignee,
+          status: "todo" as any,
         } as any).select("id").maybeSingle();
         if (error) throw error;
         return { ...base, output_summary: { task_id: data?.id } };
