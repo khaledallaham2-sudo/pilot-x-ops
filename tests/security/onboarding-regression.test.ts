@@ -11,7 +11,7 @@
 // gate (safe: it is REVOKEd from anon/authenticated and only reachable
 // from SECURITY DEFINER triggers).
 
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
