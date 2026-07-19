@@ -224,7 +224,6 @@ export async function processDeliveryBatch(limit = 25): Promise<{
       await admin.rpc("webhook_endpoint_record_result", {
         _endpoint: endpoint.id,
         _success: true,
-        _error: null,
       });
       succeeded++;
     } else {
