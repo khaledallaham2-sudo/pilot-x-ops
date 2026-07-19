@@ -13,6 +13,7 @@ export type ApiErrorCode =
   | "rate_limited"
   | "payload_too_large"
   | "org_mismatch"
+  | "billing_limit"
   | "internal_error";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
