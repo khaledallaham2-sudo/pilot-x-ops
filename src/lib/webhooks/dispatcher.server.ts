@@ -106,7 +106,7 @@ export async function fanoutOutboxBatch(limit = 25): Promise<{
             entity_type: ev.entity_type,
             entity_id: ev.entity_id,
             data: ev.payload,
-          },
+          } as any,
           dedupe_key: ev.id, // one delivery per (endpoint, event)
           status: "pending",
           next_attempt_at: new Date().toISOString(),
