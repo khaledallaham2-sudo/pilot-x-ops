@@ -650,6 +650,275 @@ export type Database = {
           },
         ]
       }
+      business_hours: {
+        Row: {
+          after_hours_behavior: string
+          channel_account_id: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          schedule: Json
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          after_hours_behavior?: string
+          channel_account_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          schedule?: Json
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          after_hours_behavior?: string
+          channel_account_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          schedule?: Json
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_hours_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: false
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_hours_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      channel_accounts: {
+        Row: {
+          channel: Database["public"]["Enums"]["conversation_channel"]
+          configuration: Json
+          connected_at: string | null
+          created_at: string
+          created_by: string | null
+          default_agent_id: string | null
+          default_ai_mode:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
+          default_team_id: string | null
+          id: string
+          last_error: string | null
+          last_error_at: string | null
+          last_sync_at: string | null
+          name: string
+          organization_id: string
+          status: Database["public"]["Enums"]["channel_account_status"]
+          updated_at: string
+        }
+        Insert: {
+          channel: Database["public"]["Enums"]["conversation_channel"]
+          configuration?: Json
+          connected_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          default_agent_id?: string | null
+          default_ai_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
+          default_team_id?: string | null
+          id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_sync_at?: string | null
+          name: string
+          organization_id: string
+          status?: Database["public"]["Enums"]["channel_account_status"]
+          updated_at?: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["conversation_channel"]
+          configuration?: Json
+          connected_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          default_agent_id?: string | null
+          default_ai_mode?:
+            | Database["public"]["Enums"]["conversation_mode"]
+            | null
+          default_team_id?: string | null
+          id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_sync_at?: string | null
+          name?: string
+          organization_id?: string
+          status?: Database["public"]["Enums"]["channel_account_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_accounts_default_agent_id_fkey"
+            columns: ["default_agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "channel_accounts_default_team_id_fkey"
+            columns: ["default_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "channel_accounts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_visitors: {
+        Row: {
+          channel_account_id: string
+          customer_id: string | null
+          email: string | null
+          first_seen_at: string
+          id: string
+          ip_hash: string | null
+          last_seen_at: string
+          metadata: Json
+          name: string | null
+          organization_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          channel_account_id: string
+          customer_id?: string | null
+          email?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_hash?: string | null
+          last_seen_at?: string
+          metadata?: Json
+          name?: string | null
+          organization_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          channel_account_id?: string
+          customer_id?: string | null
+          email?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_hash?: string | null
+          last_seen_at?: string
+          metadata?: Json
+          name?: string | null
+          organization_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_visitors_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: false
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_visitors_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_visitors_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_widget_settings: {
+        Row: {
+          allowed_domains: string[]
+          brand_color: string | null
+          channel_account_id: string
+          created_at: string
+          csat_enabled: boolean
+          enabled: boolean
+          launcher_position: string
+          logo_url: string | null
+          offline_message: string | null
+          organization_id: string
+          public_key: string
+          require_email: boolean
+          require_name: boolean
+          updated_at: string
+          welcome_message: string | null
+          welcome_title: string | null
+        }
+        Insert: {
+          allowed_domains?: string[]
+          brand_color?: string | null
+          channel_account_id: string
+          created_at?: string
+          csat_enabled?: boolean
+          enabled?: boolean
+          launcher_position?: string
+          logo_url?: string | null
+          offline_message?: string | null
+          organization_id: string
+          public_key?: string
+          require_email?: boolean
+          require_name?: boolean
+          updated_at?: string
+          welcome_message?: string | null
+          welcome_title?: string | null
+        }
+        Update: {
+          allowed_domains?: string[]
+          brand_color?: string | null
+          channel_account_id?: string
+          created_at?: string
+          csat_enabled?: boolean
+          enabled?: boolean
+          launcher_position?: string
+          logo_url?: string | null
+          offline_message?: string | null
+          organization_id?: string
+          public_key?: string
+          require_email?: boolean
+          require_name?: boolean
+          updated_at?: string
+          welcome_message?: string | null
+          welcome_title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_widget_settings_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: true
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_widget_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           created_at: string
@@ -752,9 +1021,11 @@ export type Database = {
           assigned_team_id: string | null
           assigned_user_id: string | null
           channel: Database["public"]["Enums"]["conversation_channel"]
+          channel_account_id: string | null
           created_at: string
           customer_id: string | null
           detected_language: string | null
+          external_thread_id: string | null
           id: string
           intent: string | null
           is_unread: boolean
@@ -762,12 +1033,15 @@ export type Database = {
           last_message_preview: string | null
           message_count: number
           organization_id: string
+          page_url: string | null
           priority: Database["public"]["Enums"]["conversation_priority"]
+          referrer: string | null
           sentiment: string | null
           snooze_until: string | null
           status: Database["public"]["Enums"]["conversation_status"]
           subject: string | null
           updated_at: string
+          visitor_id: string | null
         }
         Insert: {
           ai_agent_id?: string | null
@@ -778,9 +1052,11 @@ export type Database = {
           assigned_team_id?: string | null
           assigned_user_id?: string | null
           channel?: Database["public"]["Enums"]["conversation_channel"]
+          channel_account_id?: string | null
           created_at?: string
           customer_id?: string | null
           detected_language?: string | null
+          external_thread_id?: string | null
           id?: string
           intent?: string | null
           is_unread?: boolean
@@ -788,12 +1064,15 @@ export type Database = {
           last_message_preview?: string | null
           message_count?: number
           organization_id: string
+          page_url?: string | null
           priority?: Database["public"]["Enums"]["conversation_priority"]
+          referrer?: string | null
           sentiment?: string | null
           snooze_until?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           subject?: string | null
           updated_at?: string
+          visitor_id?: string | null
         }
         Update: {
           ai_agent_id?: string | null
@@ -804,9 +1083,11 @@ export type Database = {
           assigned_team_id?: string | null
           assigned_user_id?: string | null
           channel?: Database["public"]["Enums"]["conversation_channel"]
+          channel_account_id?: string | null
           created_at?: string
           customer_id?: string | null
           detected_language?: string | null
+          external_thread_id?: string | null
           id?: string
           intent?: string | null
           is_unread?: boolean
@@ -814,12 +1095,15 @@ export type Database = {
           last_message_preview?: string | null
           message_count?: number
           organization_id?: string
+          page_url?: string | null
           priority?: Database["public"]["Enums"]["conversation_priority"]
+          referrer?: string | null
           sentiment?: string | null
           snooze_until?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           subject?: string | null
           updated_at?: string
+          visitor_id?: string | null
         }
         Relationships: [
           {
@@ -834,6 +1118,13 @@ export type Database = {
             columns: ["assigned_team_id"]
             isOneToOne: false
             referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: false
+            referencedRelation: "channel_accounts"
             referencedColumns: ["id"]
           },
           {
@@ -912,6 +1203,75 @@ export type Database = {
           },
         ]
       }
+      email_channel_settings: {
+        Row: {
+          channel_account_id: string
+          created_at: string
+          domain_verified: boolean
+          domain_verified_at: string | null
+          inbound_verified: boolean
+          inbound_verified_at: string | null
+          organization_id: string
+          provider: string
+          provider_domain_id: string | null
+          reply_from_name: string | null
+          sending_domain: string | null
+          signature_html: string | null
+          signature_text: string | null
+          support_address: string
+          updated_at: string
+        }
+        Insert: {
+          channel_account_id: string
+          created_at?: string
+          domain_verified?: boolean
+          domain_verified_at?: string | null
+          inbound_verified?: boolean
+          inbound_verified_at?: string | null
+          organization_id: string
+          provider?: string
+          provider_domain_id?: string | null
+          reply_from_name?: string | null
+          sending_domain?: string | null
+          signature_html?: string | null
+          signature_text?: string | null
+          support_address: string
+          updated_at?: string
+        }
+        Update: {
+          channel_account_id?: string
+          created_at?: string
+          domain_verified?: boolean
+          domain_verified_at?: string | null
+          inbound_verified?: boolean
+          inbound_verified_at?: string | null
+          organization_id?: string
+          provider?: string
+          provider_domain_id?: string | null
+          reply_from_name?: string | null
+          sending_domain?: string | null
+          signature_html?: string | null
+          signature_text?: string | null
+          support_address?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_channel_settings_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: true
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_channel_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       entity_tags: {
         Row: {
           created_at: string
@@ -954,42 +1314,106 @@ export type Database = {
           },
         ]
       }
+      inbound_email_events: {
+        Row: {
+          channel_account_id: string | null
+          message_id: string | null
+          organization_id: string | null
+          provider: string
+          provider_event_id: string
+          raw_headers: Json | null
+          received_at: string
+        }
+        Insert: {
+          channel_account_id?: string | null
+          message_id?: string | null
+          organization_id?: string | null
+          provider: string
+          provider_event_id: string
+          raw_headers?: Json | null
+          received_at?: string
+        }
+        Update: {
+          channel_account_id?: string | null
+          message_id?: string | null
+          organization_id?: string | null
+          provider?: string
+          provider_event_id?: string
+          raw_headers?: Json | null
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbound_email_events_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: false
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbound_email_events_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbound_email_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       knowledge_articles: {
         Row: {
           body: string | null
           created_at: string
           embedding_generated_at: string | null
+          excerpt: string | null
           id: string
           organization_id: string
           published_at: string | null
+          slug: string | null
           source_id: string | null
+          status: Database["public"]["Enums"]["knowledge_article_status"]
           title: string
           updated_at: string
           url: string | null
+          visibility: Database["public"]["Enums"]["knowledge_visibility"]
         }
         Insert: {
           body?: string | null
           created_at?: string
           embedding_generated_at?: string | null
+          excerpt?: string | null
           id?: string
           organization_id: string
           published_at?: string | null
+          slug?: string | null
           source_id?: string | null
+          status?: Database["public"]["Enums"]["knowledge_article_status"]
           title: string
           updated_at?: string
           url?: string | null
+          visibility?: Database["public"]["Enums"]["knowledge_visibility"]
         }
         Update: {
           body?: string | null
           created_at?: string
           embedding_generated_at?: string | null
+          excerpt?: string | null
           id?: string
           organization_id?: string
           published_at?: string | null
+          slug?: string | null
           source_id?: string | null
+          status?: Database["public"]["Enums"]["knowledge_article_status"]
           title?: string
           updated_at?: string
           url?: string | null
+          visibility?: Database["public"]["Enums"]["knowledge_visibility"]
         }
         Relationships: [
           {
@@ -1183,39 +1607,139 @@ export type Database = {
           },
         ]
       }
+      message_attachments: {
+        Row: {
+          checksum: string | null
+          content_type: string | null
+          conversation_id: string | null
+          created_at: string
+          filename: string
+          id: string
+          message_id: string | null
+          organization_id: string
+          provider_url: string | null
+          size_bytes: number | null
+          storage_path: string | null
+        }
+        Insert: {
+          checksum?: string | null
+          content_type?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          filename: string
+          id?: string
+          message_id?: string | null
+          organization_id: string
+          provider_url?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+        }
+        Update: {
+          checksum?: string | null
+          content_type?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          filename?: string
+          id?: string
+          message_id?: string | null
+          organization_id?: string
+          provider_url?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_attachments_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_attachments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
+          attachments: Json
           author_name: string | null
           author_user_id: string | null
           body: string
+          cc_addresses: string[] | null
           conversation_id: string
           created_at: string
+          delivered_at: string | null
+          delivery_status: Database["public"]["Enums"]["message_delivery_status"]
+          error_detail: string | null
+          from_address: string | null
+          html_body: string | null
           id: string
+          in_reply_to: string | null
           is_internal: boolean
           kind: Database["public"]["Enums"]["message_kind"]
           organization_id: string
+          provider_message_id: string | null
+          sent_at: string | null
+          subject: string | null
+          to_addresses: string[] | null
         }
         Insert: {
+          attachments?: Json
           author_name?: string | null
           author_user_id?: string | null
           body: string
+          cc_addresses?: string[] | null
           conversation_id: string
           created_at?: string
+          delivered_at?: string | null
+          delivery_status?: Database["public"]["Enums"]["message_delivery_status"]
+          error_detail?: string | null
+          from_address?: string | null
+          html_body?: string | null
           id?: string
+          in_reply_to?: string | null
           is_internal?: boolean
           kind: Database["public"]["Enums"]["message_kind"]
           organization_id: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          subject?: string | null
+          to_addresses?: string[] | null
         }
         Update: {
+          attachments?: Json
           author_name?: string | null
           author_user_id?: string | null
           body?: string
+          cc_addresses?: string[] | null
           conversation_id?: string
           created_at?: string
+          delivered_at?: string | null
+          delivery_status?: Database["public"]["Enums"]["message_delivery_status"]
+          error_detail?: string | null
+          from_address?: string | null
+          html_body?: string | null
           id?: string
+          in_reply_to?: string | null
           is_internal?: boolean
           kind?: Database["public"]["Enums"]["message_kind"]
           organization_id?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          subject?: string | null
+          to_addresses?: string[] | null
         }
         Relationships: [
           {
@@ -1393,6 +1917,60 @@ export type Database = {
           },
         ]
       }
+      portal_sessions: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          created_ip_hash: string | null
+          customer_id: string
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          organization_id: string
+          purpose: string
+          token_hash: string
+        }
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          created_ip_hash?: string | null
+          customer_id: string
+          expires_at: string
+          id?: string
+          last_used_at?: string | null
+          organization_id: string
+          purpose?: string
+          token_hash: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          created_ip_hash?: string | null
+          customer_id?: string
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id?: string
+          purpose?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_sessions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_sessions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1425,6 +2003,50 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      routing_rules: {
+        Row: {
+          actions: Json
+          conditions: Json
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          organization_id: string
+          priority: number
+          updated_at: string
+        }
+        Insert: {
+          actions?: Json
+          conditions?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          organization_id: string
+          priority?: number
+          updated_at?: string
+        }
+        Update: {
+          actions?: Json
+          conditions?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          organization_id?: string
+          priority?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routing_rules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tags: {
         Row: {
@@ -1704,6 +2326,74 @@ export type Database = {
           },
         ]
       }
+      visitor_sessions: {
+        Row: {
+          channel_account_id: string
+          conversation_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          organization_id: string
+          revoked_at: string | null
+          token_hash: string
+          visitor_id: string
+        }
+        Insert: {
+          channel_account_id: string
+          conversation_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id: string
+          revoked_at?: string | null
+          token_hash: string
+          visitor_id: string
+        }
+        Update: {
+          channel_account_id?: string
+          conversation_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitor_sessions_channel_account_id_fkey"
+            columns: ["channel_account_id"]
+            isOneToOne: false
+            referencedRelation: "channel_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visitor_sessions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visitor_sessions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visitor_sessions_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "chat_visitors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1751,6 +2441,13 @@ export type Database = {
         Args: { _org: string; _user: string }
         Returns: Database["public"]["Enums"]["member_role"]
       }
+      resolve_email_channel: {
+        Args: { _address: string }
+        Returns: {
+          channel_account_id: string
+          organization_id: string
+        }[]
+      }
     }
     Enums: {
       ai_agent_status: "draft" | "active" | "paused" | "testing"
@@ -1772,6 +2469,13 @@ export type Database = {
         | "playground"
         | "embedding"
       automation_status: "draft" | "active" | "paused"
+      channel_account_status:
+        | "draft"
+        | "verification_required"
+        | "active"
+        | "needs_attention"
+        | "disabled"
+        | "disconnected"
       conversation_channel:
         | "email"
         | "chat"
@@ -1779,6 +2483,12 @@ export type Database = {
         | "social"
         | "api"
         | "portal"
+        | "live_chat"
+        | "customer_portal"
+        | "whatsapp"
+        | "instagram"
+        | "messenger"
+        | "voice"
       conversation_mode:
         | "human_only"
         | "copilot"
@@ -1806,10 +2516,20 @@ export type Database = {
         | "high_priority"
         | "ai_failure"
         | "manual"
+      knowledge_article_status: "draft" | "published" | "archived"
       knowledge_gap_status: "open" | "planned" | "resolved" | "ignored"
       knowledge_source_kind: "website" | "upload" | "manual" | "api"
       knowledge_source_status: "pending" | "crawling" | "ready" | "error"
+      knowledge_visibility: "internal" | "public"
       member_role: "owner" | "admin" | "manager" | "agent" | "viewer"
+      message_delivery_status:
+        | "pending"
+        | "queued"
+        | "sent"
+        | "delivered"
+        | "failed"
+        | "bounced"
+        | "received"
       message_kind: "customer" | "agent" | "ai" | "note" | "system"
       quality_verdict:
         | "good"
@@ -1975,7 +2695,28 @@ export const Constants = {
         "embedding",
       ],
       automation_status: ["draft", "active", "paused"],
-      conversation_channel: ["email", "chat", "sms", "social", "api", "portal"],
+      channel_account_status: [
+        "draft",
+        "verification_required",
+        "active",
+        "needs_attention",
+        "disabled",
+        "disconnected",
+      ],
+      conversation_channel: [
+        "email",
+        "chat",
+        "sms",
+        "social",
+        "api",
+        "portal",
+        "live_chat",
+        "customer_portal",
+        "whatsapp",
+        "instagram",
+        "messenger",
+        "voice",
+      ],
       conversation_mode: [
         "human_only",
         "copilot",
@@ -2000,10 +2741,21 @@ export const Constants = {
         "ai_failure",
         "manual",
       ],
+      knowledge_article_status: ["draft", "published", "archived"],
       knowledge_gap_status: ["open", "planned", "resolved", "ignored"],
       knowledge_source_kind: ["website", "upload", "manual", "api"],
       knowledge_source_status: ["pending", "crawling", "ready", "error"],
+      knowledge_visibility: ["internal", "public"],
       member_role: ["owner", "admin", "manager", "agent", "viewer"],
+      message_delivery_status: [
+        "pending",
+        "queued",
+        "sent",
+        "delivered",
+        "failed",
+        "bounced",
+        "received",
+      ],
       message_kind: ["customer", "agent", "ai", "note", "system"],
       quality_verdict: [
         "good",
