@@ -202,8 +202,8 @@ async function executeAction(
           status: "open" as any,
           customer_id: ctx.customer?.id ?? null,
           company_id: ctx.customer?.company_id ?? null,
-          source_conversation_id: ctx.conversation?.id ?? null,
-        }).select("id").maybeSingle();
+          conversation_id: ctx.conversation?.id ?? null,
+        } as any).select("id").maybeSingle();
         if (error) throw error;
         return { ...base, output_summary: { ticket_id: data?.id } };
       }
