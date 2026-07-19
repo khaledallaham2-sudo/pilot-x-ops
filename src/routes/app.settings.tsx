@@ -22,8 +22,14 @@ function Settings() {
   // sidebar looked broken.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hasChild = pathname !== "/app/settings" && pathname.startsWith("/app/settings/");
+  // Child routes (api-keys, billing, channels, widget) already wrap themselves
+  // in <AppShell>, so when one matches we just render <Outlet /> and skip the
+  // parent Settings chrome entirely — otherwise we'd get a nested AppShell
+  // and the child page would appear to "do nothing" from the sidebar.
+  if (hasChild) return <Outlet />;
   return (
     <AppShell title="Settings">
+
 
       <div className="grid grid-cols-[240px_1fr] h-full">
         <aside className="border-r border-border p-3 overflow-y-auto">
