@@ -198,11 +198,48 @@ async function upsertSubscription(
     return;
   }
 
+  // Resolve plan_id from provider_price_id (server-authoritative). If the
+  // price isn't in our catalog we still record the subscription against the
+  // organization's current plan to avoid dropping state.
+  let planId: string | null = null;
+  if (norm.providerPriceId) {
+    const { data: priceRow } = await supabaseAdmin
+      .from("billing_plan_prices")
+      .select("plan_id")
+      .eq("provider", providerCode)
+      .eq("provider_price_id", norm.providerPriceId)
+      .maybeSingle();
+    planId = priceRow?.plan_id ?? null;
+  }
+  if (!planId) {
+    const { data: existingSub } = await supabaseAdmin
+      .from("organization_subscriptions")
+      .select("plan_id")
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+    planId = existingSub?.plan_id ?? null;
+  }
+  if (!planId) {
+    // Fallback: internal plan so the row satisfies NOT NULL; a follow-up
+    // event will correct it once the price is registered in the catalog.
+    const { data: internal } = await supabaseAdmin
+      .from("billing_plans")
+      .select("id")
+      .eq("code", "internal")
+      .maybeSingle();
+    planId = internal?.id ?? null;
+  }
+  if (!planId) {
+    console.error("stripe webhook: no plan_id could be resolved for org", organizationId);
+    return;
+  }
+
   await supabaseAdmin
     .from("organization_subscriptions")
     .upsert(
       {
         organization_id: organizationId,
+        plan_id: planId,
         provider: providerCode,
         provider_subscription_id: norm.providerSubscriptionId,
         provider_customer_id: norm.providerCustomerId,
@@ -221,4 +258,5 @@ async function upsertSubscription(
       } as any,
       { onConflict: "organization_id" },
     );
+
 }
