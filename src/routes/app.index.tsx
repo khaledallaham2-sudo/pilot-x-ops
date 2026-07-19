@@ -85,7 +85,7 @@ function Home() {
           <div className="lg:col-span-2 rounded-xl border border-border bg-surface">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">
               <div className="text-sm font-medium">Recent conversations</div>
-              <Link to="/app/inbox" className="text-xs text-muted-foreground hover:text-foreground">Open inbox →</Link>
+              <Link to="/app/inbox" search={{ c: undefined, f: undefined }} className="text-xs text-muted-foreground hover:text-foreground">Open inbox →</Link>
             </div>
             <div className="divide-y divide-border">
               {(recent ?? []).length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No conversations yet.</div>}
