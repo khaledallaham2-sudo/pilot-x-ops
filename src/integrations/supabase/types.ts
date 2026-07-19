@@ -852,38 +852,244 @@ export type Database = {
           },
         ]
       }
+      automation_event_queue: {
+        Row: {
+          attempt_count: number
+          chain_depth: number
+          claim_expires_at: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          event_id: string
+          event_type: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          organization_id: string
+          origin: string
+          payload: Json
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          attempt_count?: number
+          chain_depth?: number
+          claim_expires_at?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          event_id: string
+          event_type: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          organization_id: string
+          origin?: string
+          payload: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempt_count?: number
+          chain_depth?: number
+          claim_expires_at?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          event_id?: string
+          event_type?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          organization_id?: string
+          origin?: string
+          payload?: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_event_queue_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "event_outbox"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_run_steps: {
+        Row: {
+          automation_run_id: string
+          completed_at: string | null
+          created_at: string
+          error_summary: string | null
+          id: string
+          input_summary: Json | null
+          organization_id: string
+          output_summary: Json | null
+          started_at: string | null
+          status: string
+          step_index: number
+          step_name: string | null
+          step_type: string
+        }
+        Insert: {
+          automation_run_id: string
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          input_summary?: Json | null
+          organization_id: string
+          output_summary?: Json | null
+          started_at?: string | null
+          status: string
+          step_index: number
+          step_name?: string | null
+          step_type: string
+        }
+        Update: {
+          automation_run_id?: string
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          input_summary?: Json | null
+          organization_id?: string
+          output_summary?: Json | null
+          started_at?: string | null
+          status?: string
+          step_index?: number
+          step_name?: string | null
+          step_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_run_steps_automation_run_id_fkey"
+            columns: ["automation_run_id"]
+            isOneToOne: false
+            referencedRelation: "automation_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_run_steps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_runs: {
+        Row: {
+          automation_id: string
+          chain_depth: number
+          completed_at: string | null
+          created_at: string
+          error_summary: string | null
+          id: string
+          organization_id: string
+          skipped_reason: string | null
+          source_event_id: string | null
+          started_at: string | null
+          status: string
+          trigger_type: string
+        }
+        Insert: {
+          automation_id: string
+          chain_depth?: number
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          organization_id: string
+          skipped_reason?: string | null
+          source_event_id?: string | null
+          started_at?: string | null
+          status: string
+          trigger_type: string
+        }
+        Update: {
+          automation_id?: string
+          chain_depth?: number
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: string | null
+          id?: string
+          organization_id?: string
+          skipped_reason?: string | null
+          source_event_id?: string | null
+          started_at?: string | null
+          status?: string
+          trigger_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       automations: {
         Row: {
           actions: Json | null
+          conditions: Json
           created_at: string
+          created_by: string | null
           description: string | null
           id: string
+          last_run_at: string | null
           name: string
           organization_id: string
+          run_count: number
           status: Database["public"]["Enums"]["automation_status"]
           trigger: Json | null
+          trigger_config: Json
+          trigger_type: string | null
           updated_at: string
         }
         Insert: {
           actions?: Json | null
+          conditions?: Json
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
+          last_run_at?: string | null
           name: string
           organization_id: string
+          run_count?: number
           status?: Database["public"]["Enums"]["automation_status"]
           trigger?: Json | null
+          trigger_config?: Json
+          trigger_type?: string | null
           updated_at?: string
         }
         Update: {
           actions?: Json | null
+          conditions?: Json
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
+          last_run_at?: string | null
           name?: string
           organization_id?: string
+          run_count?: number
           status?: Database["public"]["Enums"]["automation_status"]
           trigger?: Json | null
+          trigger_config?: Json
+          trigger_type?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -3248,6 +3454,33 @@ export type Database = {
         Returns: number
       }
       api_rate_limits_prune: { Args: never; Returns: undefined }
+      automation_event_claim: {
+        Args: { _limit?: number }
+        Returns: {
+          attempt_count: number
+          chain_depth: number
+          claim_expires_at: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          event_id: string
+          event_type: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          organization_id: string
+          origin: string
+          payload: Json
+          processed_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "automation_event_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
         Args: {
@@ -3443,7 +3676,7 @@ export type Database = {
         | "embedding"
         | "api_invoke"
       api_key_status: "active" | "revoked"
-      automation_status: "draft" | "active" | "paused"
+      automation_status: "draft" | "active" | "paused" | "archived"
       channel_account_status:
         | "draft"
         | "verification_required"
@@ -3679,7 +3912,7 @@ export const Constants = {
         "api_invoke",
       ],
       api_key_status: ["active", "revoked"],
-      automation_status: ["draft", "active", "paused"],
+      automation_status: ["draft", "active", "paused", "archived"],
       channel_account_status: [
         "draft",
         "verification_required",
