@@ -147,6 +147,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
   const runTakeOver = useServerFn(takeOverConversation);
   const runReturnToAi = useServerFn(returnToAi);
   const runRecordOutcome = useServerFn(recordDraftOutcome);
+  const runSendEmail = useServerFn(sendEmailReply);
 
 
   const { data: conv } = useQuery({
