@@ -254,7 +254,7 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     qc.invalidateQueries({ queryKey: ["org-tags", orgId] });
   }
 
-  const memberOptions = useMemo(() => (orgMembers ?? []).map((m) => ({ id: m.user_id, name: (m.profiles as { full_name: string | null; email: string | null }).full_name ?? (m.profiles as { email: string | null }).email ?? "?" })), [orgMembers]);
+  const memberOptions = useMemo(() => (orgMembers ?? []).map((m) => ({ id: m.user_id, name: m.full_name ?? m.email ?? "?" })), [orgMembers]);
 
   if (!conv) return <div className="flex-1 flex items-center justify-center"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>;
   const customer = conv.customers as null | { id: string; full_name: string; email: string | null; phone: string | null; location: string | null; notes: string | null; company_id: string | null; companies: null | { id: string; name: string; domain: string | null; industry: string | null } };
