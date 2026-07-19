@@ -8,13 +8,15 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
+// Illustrative preview data. Replace with a query against `organizations` once
+// the super-admin role is provisioned.
 const ORGS = [
-  { name: "Acme Retail", plan: "Business", seats: 7, mrr: "$799", convos: 12842, status: "Active" },
-  { name: "Aurora Labs", plan: "Trial", seats: 3, mrr: "$0", convos: 218, status: "Trial" },
-  { name: "Meridian Craft", plan: "Professional", seats: 5, mrr: "$299", convos: 1284, status: "Active" },
-  { name: "Casa Verde", plan: "Business", seats: 12, mrr: "$799", convos: 8291, status: "Active" },
-  { name: "Fjellgruppen", plan: "Enterprise", seats: 42, mrr: "$4,200", convos: 42918, status: "Active" },
-  { name: "Dunecoast Retail", plan: "Business", seats: 8, mrr: "$0", convos: 128, status: "Churned" },
+  { name: "Example Retail Co.", plan: "Business", seats: 7, mrr: "$799", convos: 12842, status: "Active" },
+  { name: "Northwind Labs", plan: "Trial", seats: 3, mrr: "$0", convos: 218, status: "Trial" },
+  { name: "Contoso Craft", plan: "Professional", seats: 5, mrr: "$299", convos: 1284, status: "Active" },
+  { name: "Fabrikam Home", plan: "Business", seats: 12, mrr: "$799", convos: 8291, status: "Active" },
+  { name: "Globex Outdoor", plan: "Enterprise", seats: 42, mrr: "$4,200", convos: 42918, status: "Active" },
+  { name: "Initech Retail", plan: "Business", seats: 8, mrr: "$0", convos: 128, status: "Churned" },
 ];
 
 function Admin() {
