@@ -42,7 +42,30 @@ export async function processAutomationBatch(limit = 25): Promise<{
         }
         const runId = inserted!.id as string;
 
-        const outcome = await executeAutomation(ev, auto as any, { dryRun: false }, webhookBudget);
+        // Set chain depth in a session variable so trigger-based emitters can
+        // forward it (prevents unbounded automation loops via cascading writes).
+        // Cleared in the finally block below. Best-effort: wrapped in try/catch
+        // since the set_config RPC may not exist on all deployments.
+        try {
+          await (admin.rpc as any)("set_config", {
+            setting_name: "app.automation_chain_depth",
+            setting_value: String(ev.chain_depth + 1),
+            is_local: true,
+          });
+        } catch { /* best-effort */ }
+
+        let outcome;
+        try {
+          outcome = await executeAutomation(ev, auto as any, { dryRun: false }, webhookBudget);
+        } finally {
+          try {
+            await (admin.rpc as any)("set_config", {
+              setting_name: "app.automation_chain_depth",
+              setting_value: "0",
+              is_local: true,
+            });
+          } catch { /* best-effort cleanup */ }
+        }
         if (outcome.steps.length) {
           await admin.from("automation_run_steps").insert(outcome.steps.map((s) => ({
             organization_id: ev.organization_id,
