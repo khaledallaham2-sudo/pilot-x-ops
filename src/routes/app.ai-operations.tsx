@@ -39,17 +39,17 @@ function AIOps() {
 
   const { data: escalations } = useQuery({
     queryKey: ["ai-escalations", orgId], enabled: !!orgId,
-    queryFn: async () => (await supabase.from("ai_escalations").select("id, reason, summary, created_at, conversation_id, resolved_at").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
+    queryFn: async () => (await supabase.from("ai_escalations").select("id, reason, detail, created_at, conversation_id, resolved_at").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
   });
 
   const { data: reviews } = useQuery({
     queryKey: ["ai-reviews", orgId], enabled: !!orgId,
-    queryFn: async () => (await supabase.from("ai_quality_reviews").select("id, trigger, status, created_at, conversation_id").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
+    queryFn: async () => (await supabase.from("ai_quality_reviews").select("id, trigger, verdict, created_at, conversation_id, reviewed_at").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(15)).data ?? [],
   });
 
   const { data: gaps } = useQuery({
     queryKey: ["kn-gaps", orgId], enabled: !!orgId,
-    queryFn: async () => (await supabase.from("knowledge_gaps").select("id, question, frequency, last_asked_at, status").eq("organization_id", orgId!).order("frequency", { ascending: false }).limit(10)).data ?? [],
+    queryFn: async () => (await supabase.from("knowledge_gaps").select("id, normalized_question, suggested_title, frequency, last_seen_at, status").eq("organization_id", orgId!).order("frequency", { ascending: false }).limit(10)).data ?? [],
   });
 
   const { data: reasons } = useQuery({
@@ -98,7 +98,7 @@ function AIOps() {
                 <div key={e.id} className="p-3 rounded-lg border border-border">
                   <div className="flex items-start gap-3">
                     <div className="flex-1">
-                      <div className="text-[13px]">{e.summary ?? "(no summary)"}</div>
+                      <div className="text-[13px]">{e.detail ?? "(no detail)"}</div>
                       <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
                         <span className="capitalize">{e.reason?.replace(/_/g, " ")}</span>
                         <span>· {relativeTime(e.created_at)}</span>
@@ -135,7 +135,7 @@ function AIOps() {
                   <div key={r.id} className="text-xs flex items-center gap-2">
                     <span className="capitalize flex-1 truncate">{r.trigger?.replace(/_/g, " ")}</span>
                     <span className="text-muted-foreground">{relativeTime(r.created_at)}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${r.status === "pending" ? "bg-warning/15 text-warning" : "bg-success/15 text-success"}`}>{r.status}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${!r.reviewed_at ? "bg-warning/15 text-warning" : "bg-success/15 text-success"}`}>{r.reviewed_at ? (r.verdict ?? "reviewed") : "pending"}</span>
                   </div>
                 ))}
               </div>
@@ -149,8 +149,8 @@ function AIOps() {
             {(gaps ?? []).length === 0 && <div className="text-xs text-muted-foreground col-span-2">The AI hasn't reported any gaps yet.</div>}
             {(gaps ?? []).map((g) => (
               <div key={g.id} className="p-3 rounded-lg bg-muted/40 border border-border">
-                <div className="text-[13px]">{g.question}</div>
-                <div className="text-[11px] text-muted-foreground mt-1">{g.frequency} asks · last {relativeTime(g.last_asked_at)}</div>
+                <div className="text-[13px]">{g.suggested_title ?? g.normalized_question}</div>
+                <div className="text-[11px] text-muted-foreground mt-1">{g.frequency} asks · last {relativeTime(g.last_seen_at)}</div>
               </div>
             ))}
           </div>
