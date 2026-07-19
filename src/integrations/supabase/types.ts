@@ -1102,6 +1102,183 @@ export type Database = {
           },
         ]
       }
+      billing_entitlements: {
+        Row: {
+          bool_value: boolean | null
+          created_at: string
+          feature_key: string
+          id: string
+          num_value: number | null
+          plan_id: string
+          updated_at: string
+          value_type: string
+        }
+        Insert: {
+          bool_value?: boolean | null
+          created_at?: string
+          feature_key: string
+          id?: string
+          num_value?: number | null
+          plan_id: string
+          updated_at?: string
+          value_type: string
+        }
+        Update: {
+          bool_value?: boolean | null
+          created_at?: string
+          feature_key?: string
+          id?: string
+          num_value?: number | null
+          plan_id?: string
+          updated_at?: string
+          value_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_entitlements_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "billing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_plan_prices: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          interval: string
+          plan_id: string
+          provider: string
+          provider_price_id: string | null
+          status: string
+          unit_amount: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          interval: string
+          plan_id: string
+          provider?: string
+          provider_price_id?: string | null
+          status?: string
+          unit_amount?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          interval?: string
+          plan_id?: string
+          provider?: string
+          provider_price_id?: string | null
+          status?: string
+          unit_amount?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_plan_prices_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "billing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_plans: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_internal: boolean
+          is_public: boolean
+          name: string
+          status: string
+          tier: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_internal?: boolean
+          is_public?: boolean
+          name: string
+          status?: string
+          tier?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_internal?: boolean
+          is_public?: boolean
+          name?: string
+          status?: string
+          tier?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      billing_provider_events: {
+        Row: {
+          created_at: string
+          error: string | null
+          event_created_at: string | null
+          event_type: string
+          id: string
+          organization_id: string | null
+          payload: Json
+          processed_at: string | null
+          provider: string
+          provider_event_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          event_created_at?: string | null
+          event_type: string
+          id?: string
+          organization_id?: string | null
+          payload?: Json
+          processed_at?: string | null
+          provider: string
+          provider_event_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          event_created_at?: string | null
+          event_type?: string
+          id?: string
+          organization_id?: string | null
+          payload?: Json
+          processed_at?: string | null
+          provider?: string
+          provider_event_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_provider_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_hours: {
         Row: {
           after_hours_behavior: string
@@ -2353,6 +2530,53 @@ export type Database = {
           },
         ]
       }
+      organization_entitlement_overrides: {
+        Row: {
+          bool_value: boolean | null
+          created_at: string
+          created_by: string | null
+          feature_key: string
+          id: string
+          num_value: number | null
+          organization_id: string
+          reason: string | null
+          updated_at: string
+          value_type: string
+        }
+        Insert: {
+          bool_value?: boolean | null
+          created_at?: string
+          created_by?: string | null
+          feature_key: string
+          id?: string
+          num_value?: number | null
+          organization_id: string
+          reason?: string | null
+          updated_at?: string
+          value_type: string
+        }
+        Update: {
+          bool_value?: boolean | null
+          created_at?: string
+          created_by?: string | null
+          feature_key?: string
+          id?: string
+          num_value?: number | null
+          organization_id?: string
+          reason?: string | null
+          updated_at?: string
+          value_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_entitlement_overrides_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           created_at: string
@@ -2390,6 +2614,84 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          canceled_at: string | null
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          last_event_at: string | null
+          last_event_id: string | null
+          metadata: Json
+          organization_id: string
+          plan_id: string
+          provider: string
+          provider_customer_id: string | null
+          provider_price_id: string | null
+          provider_subscription_id: string | null
+          status: string
+          trial_end: string | null
+          trial_start: string | null
+          updated_at: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          last_event_at?: string | null
+          last_event_id?: string | null
+          metadata?: Json
+          organization_id: string
+          plan_id: string
+          provider?: string
+          provider_customer_id?: string | null
+          provider_price_id?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          trial_end?: string | null
+          trial_start?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          last_event_at?: string | null
+          last_event_id?: string | null
+          metadata?: Json
+          organization_id?: string
+          plan_id?: string
+          provider?: string
+          provider_customer_id?: string | null
+          provider_price_id?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          trial_end?: string | null
+          trial_start?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "billing_plans"
             referencedColumns: ["id"]
           },
         ]
@@ -3480,6 +3782,17 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      billing_effective_entitlement: {
+        Args: { _feature: string; _org: string }
+        Returns: {
+          bool_value: boolean
+          num_value: number
+          plan_code: string
+          source: string
+          subscription_status: string
+          value_type: string
+        }[]
       }
       can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
