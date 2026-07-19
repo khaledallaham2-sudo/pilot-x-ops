@@ -518,7 +518,7 @@ export const setConversationMode = createServerFn({ method: "POST" })
       .eq("id", conv.id);
     await context.supabase.from("conversation_events").insert({
       conversation_id: conv.id, organization_id: conv.organization_id,
-      actor_user_id: context.userId, kind: "ai_mode_changed",
+      actor_user_id: context.userId, event_type: "ai_mode_changed",
       metadata: { from: conv.ai_mode, to: data.mode },
     });
     return { ok: true };
@@ -600,7 +600,7 @@ export const playgroundReply = createServerFn({ method: "POST" })
     const { chat, estimateCost } = await import("./gateway.server");
     const { chunks } = await retrieve(context.supabase, data.orgId, agent.id, data.message, 5);
     const result = await chat({
-      model: agent.model, json: true, temperature: 0.5,
+      model: agent.model ?? undefined, json: true, temperature: 0.5,
       messages: [
         { role: "system", content: buildSystemPrompt(agent, chunks, "playground") },
         ...data.history,
