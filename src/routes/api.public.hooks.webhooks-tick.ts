@@ -1,30 +1,70 @@
-// Public endpoint that runs the outbox-fanout + delivery worker. Intended to
-// be invoked by pg_cron on a short schedule. Authenticated via a shared
-// header token to prevent random callers from wasting worker cycles (the
-// endpoint is idempotent and safe to invoke by anyone, but rate-limit
-// exposure is not desirable).
+// Public path but authenticated: the worker tick endpoint runs the outbox
+// fanout + delivery worker. Callers MUST present a shared secret stored in
+// public.internal_secrets (service-role only). The secret is generated
+// inside the database during migration; pg_cron reads it via the same table.
+//
+// This file is client-reachable, so the server-only admin client is loaded
+// via dynamic import inside the handler.
 import { createFileRoute } from "@tanstack/react-router";
+import { timingSafeEqual } from "node:crypto";
 
 const MAX_BATCH = 50;
+
+function extractBearer(req: Request): string | null {
+  const auth = req.headers.get("authorization") ?? req.headers.get("Authorization");
+  if (auth) {
+    const m = auth.match(/^Bearer\s+(.+)$/i);
+    if (m) return m[1].trim();
+  }
+  const alt = req.headers.get("x-opspilot-worker-secret");
+  return alt ? alt.trim() : null;
+}
+
+function safeEq(a: string, b: string): boolean {
+  const A = Buffer.from(a);
+  const B = Buffer.from(b);
+  if (A.length !== B.length) return false;
+  return timingSafeEqual(A, B);
+}
 
 export const Route = createFileRoute("/api/public/hooks/webhooks-tick")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Require Supabase anon key as a soft gate (matches project cron
-        // convention documented in schedule-jobs-modern).
-        const apikey = request.headers.get("apikey") ?? request.headers.get("x-api-key") ?? "";
-        const expected =
-          process.env.SUPABASE_PUBLISHABLE_KEY ||
-          process.env.SUPABASE_ANON_KEY ||
-          "";
-        if (!apikey || !expected || apikey !== expected) {
+        // 1. Extract credential from header ONLY (never query string).
+        const provided = extractBearer(request);
+        if (!provided) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
+            headers: { "content-type": "application/json", "www-authenticate": "Bearer" },
+          });
+        }
+
+        // 2. Load expected worker secret from DB (service-role only).
+        //    Dynamic import keeps client.server out of the client graph.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: secretRow, error: secretErr } = await supabaseAdmin
+          .from("internal_secrets")
+          .select("value")
+          .eq("name", "webhook_worker_secret")
+          .maybeSingle();
+
+        if (secretErr || !secretRow?.value) {
+          // Missing shared secret: fail closed. Do NOT perform any work.
+          return new Response(JSON.stringify({ error: "server misconfigured" }), {
+            status: 503,
             headers: { "content-type": "application/json" },
           });
         }
 
+        if (!safeEq(provided, secretRow.value)) {
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { "content-type": "application/json", "www-authenticate": "Bearer" },
+          });
+        }
+
+        // 3. Authorised — run the worker.
         const { fanoutOutboxBatch, processDeliveryBatch } = await import(
           "@/lib/webhooks/dispatcher.server"
         );
@@ -32,9 +72,10 @@ export const Route = createFileRoute("/api/public/hooks/webhooks-tick")({
         try {
           const fan = await fanoutOutboxBatch(MAX_BATCH);
           const proc = await processDeliveryBatch(MAX_BATCH);
-          return new Response(JSON.stringify({ ok: true, fanout: fan, delivery: proc }), {
-            headers: { "content-type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({ ok: true, fanout: fan, delivery: proc }),
+            { headers: { "content-type": "application/json" } },
+          );
         } catch (err) {
           const msg = err instanceof Error ? err.message : "worker error";
           return new Response(JSON.stringify({ error: msg }), {
