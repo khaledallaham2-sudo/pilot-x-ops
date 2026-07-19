@@ -193,10 +193,13 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
     queryKey: ["org-members-with-profiles", orgId],
     enabled: !!orgId,
     queryFn: async () => {
-      const { data } = await supabase.from("organization_members")
-        .select("user_id, role, profiles!inner(id, full_name, email)")
-        .eq("organization_id", orgId!).eq("status", "active");
-      return data ?? [];
+      const { data: mems } = await supabase.from("organization_members")
+        .select("user_id, role").eq("organization_id", orgId!).eq("status", "active");
+      const ids = (mems ?? []).map((m) => m.user_id);
+      if (ids.length === 0) return [] as { user_id: string; role: string; full_name: string | null; email: string | null }[];
+      const { data: profs } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+      const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+      return (mems ?? []).map((m) => ({ user_id: m.user_id, role: m.role, full_name: byId.get(m.user_id)?.full_name ?? null, email: byId.get(m.user_id)?.email ?? null }));
     },
   });
 
