@@ -9,126 +9,96 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
-import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
-import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
-import { Route as AppAutomationsRouteImport } from './routes/app.automations'
-import { Route as AppCompaniesRouteImport } from './routes/app.companies'
-import { Route as AppCustomersRouteImport } from './routes/app.customers'
-import { Route as AppDeveloperRouteImport } from './routes/app.developer'
-import { Route as AppInboxRouteImport } from './routes/app.inbox'
-import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
-import { Route as AppKnowledgeRouteImport } from './routes/app.knowledge'
-import { Route as AppPlaygroundRouteImport } from './routes/app.playground'
-import { Route as AppPortalRouteImport } from './routes/app.portal'
-import { Route as AppSettingsRouteImport } from './routes/app.settings'
-import { Route as AppTasksRouteImport } from './routes/app.tasks'
-import { Route as AppTeamRouteImport } from './routes/app.team'
-import { Route as AppTicketsRouteImport } from './routes/app.tickets'
-import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
-import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
-import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
-import { Route as ApiV1CompaniesRouteImport } from './routes/api.v1.companies'
-import { Route as ApiV1ConversationsRouteImport } from './routes/api.v1.conversations'
-import { Route as ApiV1CustomersRouteImport } from './routes/api.v1.customers'
-import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api.v1.openapi[.]json'
-import { Route as ApiV1TasksRouteImport } from './routes/api.v1.tasks'
-import { Route as ApiV1TicketsRouteImport } from './routes/api.v1.tickets'
+import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
+import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
+import { Route as AppTicketsRouteImport } from './routes/app.tickets'
+import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as AppTasksRouteImport } from './routes/app.tasks'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppPortalRouteImport } from './routes/app.portal'
+import { Route as AppPlaygroundRouteImport } from './routes/app.playground'
+import { Route as AppKnowledgeRouteImport } from './routes/app.knowledge'
+import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
+import { Route as AppInboxRouteImport } from './routes/app.inbox'
+import { Route as AppDeveloperRouteImport } from './routes/app.developer'
+import { Route as AppCustomersRouteImport } from './routes/app.customers'
+import { Route as AppCompaniesRouteImport } from './routes/app.companies'
+import { Route as AppAutomationsRouteImport } from './routes/app.automations'
+import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
+import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
+import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
 import { Route as AppDeveloperIndexRouteImport } from './routes/app.developer.index'
-import { Route as AppDeveloperApiKeysRouteImport } from './routes/app.developer.api-keys'
-import { Route as AppDeveloperDeliveriesRouteImport } from './routes/app.developer.deliveries'
-import { Route as AppDeveloperDocsRouteImport } from './routes/app.developer.docs'
-import { Route as AppDeveloperN8nRouteImport } from './routes/app.developer.n8n'
-import { Route as AppDeveloperPlaygroundRouteImport } from './routes/app.developer.playground'
-import { Route as AppDeveloperWebhooksRouteImport } from './routes/app.developer.webhooks'
-import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
-import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
-import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
-import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
-import { Route as PortalSlugAskRouteImport } from './routes/portal.$slug.ask'
-import { Route as PortalSlugConversationsRouteImport } from './routes/portal.$slug.conversations'
-import { Route as PortalSlugKbRouteImport } from './routes/portal.$slug.kb'
-import { Route as PortalSlugLoginRouteImport } from './routes/portal.$slug.login'
-import { Route as PortalSlugNewRouteImport } from './routes/portal.$slug.new'
-import { Route as PortalSlugTicketsRouteImport } from './routes/portal.$slug.tickets'
 import { Route as PortalSlugVerifyRouteImport } from './routes/portal.$slug.verify'
-import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
-import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
-import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
-import { Route as ApiPublicHooksAutomationsTickRouteImport } from './routes/api.public.hooks.automations-tick'
-import { Route as ApiPublicHooksWebhooksTickRouteImport } from './routes/api.public.hooks.webhooks-tick'
-import { Route as ApiPublicPortalConversationsRouteImport } from './routes/api.public.portal.conversations'
-import { Route as ApiPublicPortalKnowledgeRouteImport } from './routes/api.public.portal.knowledge'
-import { Route as ApiPublicPortalLogoutRouteImport } from './routes/api.public.portal.logout'
-import { Route as ApiPublicPortalMeRouteImport } from './routes/api.public.portal.me'
-import { Route as ApiPublicPortalResolveRouteImport } from './routes/api.public.portal.resolve'
-import { Route as ApiPublicPortalSupportRequestRouteImport } from './routes/api.public.portal.support-request'
-import { Route as ApiPublicPortalTicketsRouteImport } from './routes/api.public.portal.tickets'
-import { Route as ApiV1CompaniesIdRouteImport } from './routes/api.v1.companies.$id'
-import { Route as ApiV1ConversationsIdRouteImport } from './routes/api.v1.conversations.$id'
-import { Route as ApiV1CustomersIdRouteImport } from './routes/api.v1.customers.$id'
-import { Route as ApiV1TasksIdRouteImport } from './routes/api.v1.tasks.$id'
-import { Route as ApiV1TicketsIdRouteImport } from './routes/api.v1.tickets.$id'
-import { Route as PortalSlugConversationsIdRouteImport } from './routes/portal.$slug.conversations.$id'
-import { Route as PortalSlugKbArticleSlugRouteImport } from './routes/portal.$slug.kb.$articleSlug'
+import { Route as PortalSlugTicketsRouteImport } from './routes/portal.$slug.tickets'
+import { Route as PortalSlugNewRouteImport } from './routes/portal.$slug.new'
+import { Route as PortalSlugLoginRouteImport } from './routes/portal.$slug.login'
+import { Route as PortalSlugKbRouteImport } from './routes/portal.$slug.kb'
+import { Route as PortalSlugConversationsRouteImport } from './routes/portal.$slug.conversations'
+import { Route as PortalSlugAskRouteImport } from './routes/portal.$slug.ask'
+import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
+import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
+import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
+import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
+import { Route as AppDeveloperWebhooksRouteImport } from './routes/app.developer.webhooks'
+import { Route as AppDeveloperPlaygroundRouteImport } from './routes/app.developer.playground'
+import { Route as AppDeveloperN8nRouteImport } from './routes/app.developer.n8n'
+import { Route as AppDeveloperDocsRouteImport } from './routes/app.developer.docs'
+import { Route as AppDeveloperDeliveriesRouteImport } from './routes/app.developer.deliveries'
+import { Route as AppDeveloperApiKeysRouteImport } from './routes/app.developer.api-keys'
+import { Route as ApiV1TicketsRouteImport } from './routes/api.v1.tickets'
+import { Route as ApiV1TasksRouteImport } from './routes/api.v1.tasks'
+import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api.v1.openapi[.]json'
+import { Route as ApiV1CustomersRouteImport } from './routes/api.v1.customers'
+import { Route as ApiV1ConversationsRouteImport } from './routes/api.v1.conversations'
+import { Route as ApiV1CompaniesRouteImport } from './routes/api.v1.companies'
+import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
 import { Route as PortalSlugTicketsIdRouteImport } from './routes/portal.$slug.tickets.$id'
-import { Route as ApiPublicPortalAiAskRouteImport } from './routes/api.public.portal.ai.ask'
-import { Route as ApiPublicPortalConversationsIdRouteImport } from './routes/api.public.portal.conversations.$id'
-import { Route as ApiPublicPortalKnowledgeSlugRouteImport } from './routes/api.public.portal.knowledge.$slug'
-import { Route as ApiPublicPortalKnowledgeSearchRouteImport } from './routes/api.public.portal.knowledge.search'
-import { Route as ApiPublicPortalMagicLinkRequestRouteImport } from './routes/api.public.portal.magic-link.request'
-import { Route as ApiPublicPortalMagicLinkVerifyRouteImport } from './routes/api.public.portal.magic-link.verify'
-import { Route as ApiPublicPortalTicketsIdRouteImport } from './routes/api.public.portal.tickets.$id'
-import { Route as ApiV1ConversationsIdMessagesRouteImport } from './routes/api.v1.conversations.$id.messages'
-import { Route as ApiV1ConversationsIdNotesRouteImport } from './routes/api.v1.conversations.$id.notes'
+import { Route as PortalSlugKbArticleSlugRouteImport } from './routes/portal.$slug.kb.$articleSlug'
+import { Route as PortalSlugConversationsIdRouteImport } from './routes/portal.$slug.conversations.$id'
+import { Route as ApiV1TicketsIdRouteImport } from './routes/api.v1.tickets.$id'
+import { Route as ApiV1TasksIdRouteImport } from './routes/api.v1.tasks.$id'
+import { Route as ApiV1CustomersIdRouteImport } from './routes/api.v1.customers.$id'
+import { Route as ApiV1ConversationsIdRouteImport } from './routes/api.v1.conversations.$id'
+import { Route as ApiV1CompaniesIdRouteImport } from './routes/api.v1.companies.$id'
+import { Route as ApiPublicPortalTicketsRouteImport } from './routes/api.public.portal.tickets'
+import { Route as ApiPublicPortalSupportRequestRouteImport } from './routes/api.public.portal.support-request'
+import { Route as ApiPublicPortalResolveRouteImport } from './routes/api.public.portal.resolve'
+import { Route as ApiPublicPortalMeRouteImport } from './routes/api.public.portal.me'
+import { Route as ApiPublicPortalLogoutRouteImport } from './routes/api.public.portal.logout'
+import { Route as ApiPublicPortalKnowledgeRouteImport } from './routes/api.public.portal.knowledge'
+import { Route as ApiPublicPortalConversationsRouteImport } from './routes/api.public.portal.conversations'
+import { Route as ApiPublicHooksWebhooksTickRouteImport } from './routes/api.public.hooks.webhooks-tick'
+import { Route as ApiPublicHooksAutomationsTickRouteImport } from './routes/api.public.hooks.automations-tick'
+import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
+import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
+import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
 import { Route as ApiV1ConversationsIdTagsRouteImport } from './routes/api.v1.conversations.$id.tags'
-import { Route as ApiV1AiAgentsIdInvokeRouteImport } from './routes/api.v1.ai.agents.$id.invoke'
+import { Route as ApiV1ConversationsIdNotesRouteImport } from './routes/api.v1.conversations.$id.notes'
+import { Route as ApiV1ConversationsIdMessagesRouteImport } from './routes/api.v1.conversations.$id.messages'
+import { Route as ApiPublicPortalTicketsIdRouteImport } from './routes/api.public.portal.tickets.$id'
+import { Route as ApiPublicPortalMagicLinkVerifyRouteImport } from './routes/api.public.portal.magic-link.verify'
+import { Route as ApiPublicPortalMagicLinkRequestRouteImport } from './routes/api.public.portal.magic-link.request'
+import { Route as ApiPublicPortalKnowledgeSearchRouteImport } from './routes/api.public.portal.knowledge.search'
+import { Route as ApiPublicPortalKnowledgeSlugRouteImport } from './routes/api.public.portal.knowledge.$slug'
+import { Route as ApiPublicPortalConversationsIdRouteImport } from './routes/api.public.portal.conversations.$id'
+import { Route as ApiPublicPortalAiAskRouteImport } from './routes/api.public.portal.ai.ask'
 import { Route as ApiV1ConversationsIdTagsTagIdRouteImport } from './routes/api.v1.conversations.$id.tags.$tagId'
+import { Route as ApiV1AiAgentsIdInvokeRouteImport } from './routes/api.v1.ai.agents.$id.invoke'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -136,9 +106,39 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -146,79 +146,19 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
-  id: '/ai-agents',
-  path: '/ai-agents',
-  getParentRoute: () => AppRoute,
+const WidgetEmbedRoute = WidgetEmbedRouteImport.update({
+  id: '/widget/embed',
+  path: '/widget/embed',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppAiOperationsRoute = AppAiOperationsRouteImport.update({
-  id: '/ai-operations',
-  path: '/ai-operations',
-  getParentRoute: () => AppRoute,
+const PortalSlugRoute = PortalSlugRouteImport.update({
+  id: '/portal/$slug',
+  path: '/portal/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAutomationsRoute = AppAutomationsRouteImport.update({
-  id: '/automations',
-  path: '/automations',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCompaniesRoute = AppCompaniesRouteImport.update({
-  id: '/companies',
-  path: '/companies',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCustomersRoute = AppCustomersRouteImport.update({
-  id: '/customers',
-  path: '/customers',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDeveloperRoute = AppDeveloperRouteImport.update({
-  id: '/developer',
-  path: '/developer',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppInboxRoute = AppInboxRouteImport.update({
-  id: '/inbox',
-  path: '/inbox',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
-  id: '/integrations',
-  path: '/integrations',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
-  id: '/knowledge',
-  path: '/knowledge',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPlaygroundRoute = AppPlaygroundRouteImport.update({
-  id: '/playground',
-  path: '/playground',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPortalRoute = AppPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTasksRoute = AppTasksRouteImport.update({
-  id: '/tasks',
-  path: '/tasks',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTeamRoute = AppTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
+const AppWebhooksRoute = AppWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTicketsRoute = AppTicketsRouteImport.update({
@@ -226,134 +166,89 @@ const AppTicketsRoute = AppTicketsRouteImport.update({
   path: '/tickets',
   getParentRoute: () => AppRoute,
 } as any)
-const AppWebhooksRoute = AppWebhooksRouteImport.update({
-  id: '/webhooks',
-  path: '/webhooks',
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
-const PortalSlugRoute = PortalSlugRouteImport.update({
-  id: '/portal/$slug',
-  path: '/portal/$slug',
-  getParentRoute: () => rootRouteImport,
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AppRoute,
 } as any)
-const WidgetEmbedRoute = WidgetEmbedRouteImport.update({
-  id: '/widget/embed',
-  path: '/widget/embed',
-  getParentRoute: () => rootRouteImport,
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiPublicWidgetDotjsRoute = ApiPublicWidgetDotjsRouteImport.update({
-  id: '/api/public/widget.js',
-  path: '/api/public/widget.js',
-  getParentRoute: () => rootRouteImport,
+const AppPortalRoute = AppPortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1CompaniesRoute = ApiV1CompaniesRouteImport.update({
-  id: '/api/v1/companies',
-  path: '/api/v1/companies',
-  getParentRoute: () => rootRouteImport,
+const AppPlaygroundRoute = AppPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1ConversationsRoute = ApiV1ConversationsRouteImport.update({
-  id: '/api/v1/conversations',
-  path: '/api/v1/conversations',
-  getParentRoute: () => rootRouteImport,
+const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1CustomersRoute = ApiV1CustomersRouteImport.update({
-  id: '/api/v1/customers',
-  path: '/api/v1/customers',
-  getParentRoute: () => rootRouteImport,
+const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
-  id: '/api/v1/openapi.json',
-  path: '/api/v1/openapi.json',
-  getParentRoute: () => rootRouteImport,
+const AppInboxRoute = AppInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1TasksRoute = ApiV1TasksRouteImport.update({
-  id: '/api/v1/tasks',
-  path: '/api/v1/tasks',
-  getParentRoute: () => rootRouteImport,
+const AppDeveloperRoute = AppDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
+  getParentRoute: () => AppRoute,
 } as any)
-const ApiV1TicketsRoute = ApiV1TicketsRouteImport.update({
-  id: '/api/v1/tickets',
-  path: '/api/v1/tickets',
-  getParentRoute: () => rootRouteImport,
+const AppCustomersRoute = AppCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCompaniesRoute = AppCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomationsRoute = AppAutomationsRouteImport.update({
+  id: '/automations',
+  path: '/automations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiOperationsRoute = AppAiOperationsRouteImport.update({
+  id: '/ai-operations',
+  path: '/ai-operations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
+  id: '/ai-agents',
+  path: '/ai-agents',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDeveloperIndexRoute = AppDeveloperIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppDeveloperRoute,
 } as any)
-const AppDeveloperApiKeysRoute = AppDeveloperApiKeysRouteImport.update({
-  id: '/api-keys',
-  path: '/api-keys',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppDeveloperDeliveriesRoute = AppDeveloperDeliveriesRouteImport.update({
-  id: '/deliveries',
-  path: '/deliveries',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppDeveloperDocsRoute = AppDeveloperDocsRouteImport.update({
-  id: '/docs',
-  path: '/docs',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppDeveloperN8nRoute = AppDeveloperN8nRouteImport.update({
-  id: '/n8n',
-  path: '/n8n',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppDeveloperPlaygroundRoute = AppDeveloperPlaygroundRouteImport.update({
-  id: '/playground',
-  path: '/playground',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppDeveloperWebhooksRoute = AppDeveloperWebhooksRouteImport.update({
-  id: '/webhooks',
-  path: '/webhooks',
-  getParentRoute: () => AppDeveloperRoute,
-} as any)
-const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
-  id: '/api-keys',
-  path: '/api-keys',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
-  id: '/channels',
-  path: '/channels',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
-  id: '/widget',
-  path: '/widget',
-  getParentRoute: () => AppSettingsRoute,
-} as any)
-const PortalSlugAccountRoute = PortalSlugAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => PortalSlugRoute,
-} as any)
-const PortalSlugAskRoute = PortalSlugAskRouteImport.update({
-  id: '/ask',
-  path: '/ask',
-  getParentRoute: () => PortalSlugRoute,
-} as any)
-const PortalSlugConversationsRoute = PortalSlugConversationsRouteImport.update({
-  id: '/conversations',
-  path: '/conversations',
-  getParentRoute: () => PortalSlugRoute,
-} as any)
-const PortalSlugKbRoute = PortalSlugKbRouteImport.update({
-  id: '/kb',
-  path: '/kb',
-  getParentRoute: () => PortalSlugRoute,
-} as any)
-const PortalSlugLoginRoute = PortalSlugLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => PortalSlugRoute,
-} as any)
-const PortalSlugNewRoute = PortalSlugNewRouteImport.update({
-  id: '/new',
-  path: '/new',
+const PortalSlugVerifyRoute = PortalSlugVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => PortalSlugRoute,
 } as any)
 const PortalSlugTicketsRoute = PortalSlugTicketsRouteImport.update({
@@ -361,63 +256,160 @@ const PortalSlugTicketsRoute = PortalSlugTicketsRouteImport.update({
   path: '/tickets',
   getParentRoute: () => PortalSlugRoute,
 } as any)
-const PortalSlugVerifyRoute = PortalSlugVerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
+const PortalSlugNewRoute = PortalSlugNewRouteImport.update({
+  id: '/new',
+  path: '/new',
   getParentRoute: () => PortalSlugRoute,
 } as any)
-const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
-  id: '/api/public/chat/messages',
-  path: '/api/public/chat/messages',
+const PortalSlugLoginRoute = PortalSlugLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugKbRoute = PortalSlugKbRouteImport.update({
+  id: '/kb',
+  path: '/kb',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugConversationsRoute = PortalSlugConversationsRouteImport.update({
+  id: '/conversations',
+  path: '/conversations',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugAskRoute = PortalSlugAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const PortalSlugAccountRoute = PortalSlugAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => PortalSlugRoute,
+} as any)
+const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
+  id: '/widget',
+  path: '/widget',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppDeveloperWebhooksRoute = AppDeveloperWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperPlaygroundRoute = AppDeveloperPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperN8nRoute = AppDeveloperN8nRouteImport.update({
+  id: '/n8n',
+  path: '/n8n',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperDocsRoute = AppDeveloperDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperDeliveriesRoute = AppDeveloperDeliveriesRouteImport.update({
+  id: '/deliveries',
+  path: '/deliveries',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const AppDeveloperApiKeysRoute = AppDeveloperApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppDeveloperRoute,
+} as any)
+const ApiV1TicketsRoute = ApiV1TicketsRouteImport.update({
+  id: '/api/v1/tickets',
+  path: '/api/v1/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicChatSessionRoute = ApiPublicChatSessionRouteImport.update({
-  id: '/api/public/chat/session',
-  path: '/api/public/chat/session',
+const ApiV1TasksRoute = ApiV1TasksRouteImport.update({
+  id: '/api/v1/tasks',
+  path: '/api/v1/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
-  id: '/api/public/email/inbound',
-  path: '/api/public/email/inbound',
+const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
+  id: '/api/v1/openapi.json',
+  path: '/api/v1/openapi.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksAutomationsTickRoute =
-  ApiPublicHooksAutomationsTickRouteImport.update({
-    id: '/api/public/hooks/automations-tick',
-    path: '/api/public/hooks/automations-tick',
-    getParentRoute: () => rootRouteImport,
+const ApiV1CustomersRoute = ApiV1CustomersRouteImport.update({
+  id: '/api/v1/customers',
+  path: '/api/v1/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ConversationsRoute = ApiV1ConversationsRouteImport.update({
+  id: '/api/v1/conversations',
+  path: '/api/v1/conversations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1CompaniesRoute = ApiV1CompaniesRouteImport.update({
+  id: '/api/v1/companies',
+  path: '/api/v1/companies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWidgetDotjsRoute = ApiPublicWidgetDotjsRouteImport.update({
+  id: '/api/public/widget.js',
+  path: '/api/public/widget.js',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalSlugTicketsIdRoute = PortalSlugTicketsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PortalSlugTicketsRoute,
+} as any)
+const PortalSlugKbArticleSlugRoute = PortalSlugKbArticleSlugRouteImport.update({
+  id: '/$articleSlug',
+  path: '/$articleSlug',
+  getParentRoute: () => PortalSlugKbRoute,
+} as any)
+const PortalSlugConversationsIdRoute =
+  PortalSlugConversationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => PortalSlugConversationsRoute,
   } as any)
-const ApiPublicHooksWebhooksTickRoute =
-  ApiPublicHooksWebhooksTickRouteImport.update({
-    id: '/api/public/hooks/webhooks-tick',
-    path: '/api/public/hooks/webhooks-tick',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicPortalConversationsRoute =
-  ApiPublicPortalConversationsRouteImport.update({
-    id: '/api/public/portal/conversations',
-    path: '/api/public/portal/conversations',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicPortalKnowledgeRoute =
-  ApiPublicPortalKnowledgeRouteImport.update({
-    id: '/api/public/portal/knowledge',
-    path: '/api/public/portal/knowledge',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicPortalLogoutRoute = ApiPublicPortalLogoutRouteImport.update({
-  id: '/api/public/portal/logout',
-  path: '/api/public/portal/logout',
-  getParentRoute: () => rootRouteImport,
+const ApiV1TicketsIdRoute = ApiV1TicketsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1TicketsRoute,
 } as any)
-const ApiPublicPortalMeRoute = ApiPublicPortalMeRouteImport.update({
-  id: '/api/public/portal/me',
-  path: '/api/public/portal/me',
-  getParentRoute: () => rootRouteImport,
+const ApiV1TasksIdRoute = ApiV1TasksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1TasksRoute,
 } as any)
-const ApiPublicPortalResolveRoute = ApiPublicPortalResolveRouteImport.update({
-  id: '/api/public/portal/resolve',
-  path: '/api/public/portal/resolve',
+const ApiV1CustomersIdRoute = ApiV1CustomersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1CustomersRoute,
+} as any)
+const ApiV1ConversationsIdRoute = ApiV1ConversationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1ConversationsRoute,
+} as any)
+const ApiV1CompaniesIdRoute = ApiV1CompaniesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1CompaniesRoute,
+} as any)
+const ApiPublicPortalTicketsRoute = ApiPublicPortalTicketsRouteImport.update({
+  id: '/api/public/portal/tickets',
+  path: '/api/public/portal/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPortalSupportRequestRoute =
@@ -426,97 +418,64 @@ const ApiPublicPortalSupportRequestRoute =
     path: '/api/public/portal/support-request',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicPortalTicketsRoute = ApiPublicPortalTicketsRouteImport.update({
-  id: '/api/public/portal/tickets',
-  path: '/api/public/portal/tickets',
+const ApiPublicPortalResolveRoute = ApiPublicPortalResolveRouteImport.update({
+  id: '/api/public/portal/resolve',
+  path: '/api/public/portal/resolve',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiV1CompaniesIdRoute = ApiV1CompaniesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiV1CompaniesRoute,
-} as any)
-const ApiV1ConversationsIdRoute = ApiV1ConversationsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiV1ConversationsRoute,
-} as any)
-const ApiV1CustomersIdRoute = ApiV1CustomersIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiV1CustomersRoute,
-} as any)
-const ApiV1TasksIdRoute = ApiV1TasksIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiV1TasksRoute,
-} as any)
-const ApiV1TicketsIdRoute = ApiV1TicketsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiV1TicketsRoute,
-} as any)
-const PortalSlugConversationsIdRoute =
-  PortalSlugConversationsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => PortalSlugConversationsRoute,
-  } as any)
-const PortalSlugKbArticleSlugRoute = PortalSlugKbArticleSlugRouteImport.update({
-  id: '/$articleSlug',
-  path: '/$articleSlug',
-  getParentRoute: () => PortalSlugKbRoute,
-} as any)
-const PortalSlugTicketsIdRoute = PortalSlugTicketsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => PortalSlugTicketsRoute,
-} as any)
-const ApiPublicPortalAiAskRoute = ApiPublicPortalAiAskRouteImport.update({
-  id: '/api/public/portal/ai/ask',
-  path: '/api/public/portal/ai/ask',
+const ApiPublicPortalMeRoute = ApiPublicPortalMeRouteImport.update({
+  id: '/api/public/portal/me',
+  path: '/api/public/portal/me',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPortalConversationsIdRoute =
-  ApiPublicPortalConversationsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => ApiPublicPortalConversationsRoute,
-  } as any)
-const ApiPublicPortalKnowledgeSlugRoute =
-  ApiPublicPortalKnowledgeSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => ApiPublicPortalKnowledgeRoute,
-  } as any)
-const ApiPublicPortalKnowledgeSearchRoute =
-  ApiPublicPortalKnowledgeSearchRouteImport.update({
-    id: '/search',
-    path: '/search',
-    getParentRoute: () => ApiPublicPortalKnowledgeRoute,
-  } as any)
-const ApiPublicPortalMagicLinkRequestRoute =
-  ApiPublicPortalMagicLinkRequestRouteImport.update({
-    id: '/api/public/portal/magic-link/request',
-    path: '/api/public/portal/magic-link/request',
+const ApiPublicPortalLogoutRoute = ApiPublicPortalLogoutRouteImport.update({
+  id: '/api/public/portal/logout',
+  path: '/api/public/portal/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPortalKnowledgeRoute =
+  ApiPublicPortalKnowledgeRouteImport.update({
+    id: '/api/public/portal/knowledge',
+    path: '/api/public/portal/knowledge',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicPortalMagicLinkVerifyRoute =
-  ApiPublicPortalMagicLinkVerifyRouteImport.update({
-    id: '/api/public/portal/magic-link/verify',
-    path: '/api/public/portal/magic-link/verify',
+const ApiPublicPortalConversationsRoute =
+  ApiPublicPortalConversationsRouteImport.update({
+    id: '/api/public/portal/conversations',
+    path: '/api/public/portal/conversations',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicPortalTicketsIdRoute =
-  ApiPublicPortalTicketsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => ApiPublicPortalTicketsRoute,
+const ApiPublicHooksWebhooksTickRoute =
+  ApiPublicHooksWebhooksTickRouteImport.update({
+    id: '/api/public/hooks/webhooks-tick',
+    path: '/api/public/hooks/webhooks-tick',
+    getParentRoute: () => rootRouteImport,
   } as any)
-const ApiV1ConversationsIdMessagesRoute =
-  ApiV1ConversationsIdMessagesRouteImport.update({
-    id: '/messages',
-    path: '/messages',
+const ApiPublicHooksAutomationsTickRoute =
+  ApiPublicHooksAutomationsTickRouteImport.update({
+    id: '/api/public/hooks/automations-tick',
+    path: '/api/public/hooks/automations-tick',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
+  id: '/api/public/email/inbound',
+  path: '/api/public/email/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatSessionRoute = ApiPublicChatSessionRouteImport.update({
+  id: '/api/public/chat/session',
+  path: '/api/public/chat/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatMessagesRoute = ApiPublicChatMessagesRouteImport.update({
+  id: '/api/public/chat/messages',
+  path: '/api/public/chat/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ConversationsIdTagsRoute =
+  ApiV1ConversationsIdTagsRouteImport.update({
+    id: '/tags',
+    path: '/tags',
     getParentRoute: () => ApiV1ConversationsIdRoute,
   } as any)
 const ApiV1ConversationsIdNotesRoute =
@@ -525,15 +484,51 @@ const ApiV1ConversationsIdNotesRoute =
     path: '/notes',
     getParentRoute: () => ApiV1ConversationsIdRoute,
   } as any)
-const ApiV1ConversationsIdTagsRoute =
-  ApiV1ConversationsIdTagsRouteImport.update({
-    id: '/tags',
-    path: '/tags',
+const ApiV1ConversationsIdMessagesRoute =
+  ApiV1ConversationsIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
     getParentRoute: () => ApiV1ConversationsIdRoute,
   } as any)
-const ApiV1AiAgentsIdInvokeRoute = ApiV1AiAgentsIdInvokeRouteImport.update({
-  id: '/api/v1/ai/agents/$id/invoke',
-  path: '/api/v1/ai/agents/$id/invoke',
+const ApiPublicPortalTicketsIdRoute =
+  ApiPublicPortalTicketsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicPortalTicketsRoute,
+  } as any)
+const ApiPublicPortalMagicLinkVerifyRoute =
+  ApiPublicPortalMagicLinkVerifyRouteImport.update({
+    id: '/api/public/portal/magic-link/verify',
+    path: '/api/public/portal/magic-link/verify',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPortalMagicLinkRequestRoute =
+  ApiPublicPortalMagicLinkRequestRouteImport.update({
+    id: '/api/public/portal/magic-link/request',
+    path: '/api/public/portal/magic-link/request',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPortalKnowledgeSearchRoute =
+  ApiPublicPortalKnowledgeSearchRouteImport.update({
+    id: '/search',
+    path: '/search',
+    getParentRoute: () => ApiPublicPortalKnowledgeRoute,
+  } as any)
+const ApiPublicPortalKnowledgeSlugRoute =
+  ApiPublicPortalKnowledgeSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => ApiPublicPortalKnowledgeRoute,
+  } as any)
+const ApiPublicPortalConversationsIdRoute =
+  ApiPublicPortalConversationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicPortalConversationsRoute,
+  } as any)
+const ApiPublicPortalAiAskRoute = ApiPublicPortalAiAskRouteImport.update({
+  id: '/api/public/portal/ai/ask',
+  path: '/api/public/portal/ai/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1ConversationsIdTagsTagIdRoute =
@@ -542,6 +537,11 @@ const ApiV1ConversationsIdTagsTagIdRoute =
     path: '/$tagId',
     getParentRoute: () => ApiV1ConversationsIdTagsRoute,
   } as any)
+const ApiV1AiAgentsIdInvokeRoute = ApiV1AiAgentsIdInvokeRouteImport.update({
+  id: '/api/v1/ai/agents/$id/invoke',
+  path: '/api/v1/ai/agents/$id/invoke',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1110,53 +1110,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -1166,11 +1124,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -1180,109 +1180,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/ai-agents': {
-      id: '/app/ai-agents'
-      path: '/ai-agents'
-      fullPath: '/app/ai-agents'
-      preLoaderRoute: typeof AppAiAgentsRouteImport
-      parentRoute: typeof AppRoute
+    '/widget/embed': {
+      id: '/widget/embed'
+      path: '/widget/embed'
+      fullPath: '/widget/embed'
+      preLoaderRoute: typeof WidgetEmbedRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/app/ai-operations': {
-      id: '/app/ai-operations'
-      path: '/ai-operations'
-      fullPath: '/app/ai-operations'
-      preLoaderRoute: typeof AppAiOperationsRouteImport
-      parentRoute: typeof AppRoute
+    '/portal/$slug': {
+      id: '/portal/$slug'
+      path: '/portal/$slug'
+      fullPath: '/portal/$slug'
+      preLoaderRoute: typeof PortalSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/app/analytics': {
-      id: '/app/analytics'
-      path: '/analytics'
-      fullPath: '/app/analytics'
-      preLoaderRoute: typeof AppAnalyticsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/automations': {
-      id: '/app/automations'
-      path: '/automations'
-      fullPath: '/app/automations'
-      preLoaderRoute: typeof AppAutomationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/companies': {
-      id: '/app/companies'
-      path: '/companies'
-      fullPath: '/app/companies'
-      preLoaderRoute: typeof AppCompaniesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/customers': {
-      id: '/app/customers'
-      path: '/customers'
-      fullPath: '/app/customers'
-      preLoaderRoute: typeof AppCustomersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/developer': {
-      id: '/app/developer'
-      path: '/developer'
-      fullPath: '/app/developer'
-      preLoaderRoute: typeof AppDeveloperRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/inbox': {
-      id: '/app/inbox'
-      path: '/inbox'
-      fullPath: '/app/inbox'
-      preLoaderRoute: typeof AppInboxRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/integrations': {
-      id: '/app/integrations'
-      path: '/integrations'
-      fullPath: '/app/integrations'
-      preLoaderRoute: typeof AppIntegrationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/knowledge': {
-      id: '/app/knowledge'
-      path: '/knowledge'
-      fullPath: '/app/knowledge'
-      preLoaderRoute: typeof AppKnowledgeRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/playground': {
-      id: '/app/playground'
-      path: '/playground'
-      fullPath: '/app/playground'
-      preLoaderRoute: typeof AppPlaygroundRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/portal': {
-      id: '/app/portal'
-      path: '/portal'
-      fullPath: '/app/portal'
-      preLoaderRoute: typeof AppPortalRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/settings': {
-      id: '/app/settings'
-      path: '/settings'
-      fullPath: '/app/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/tasks': {
-      id: '/app/tasks'
-      path: '/tasks'
-      fullPath: '/app/tasks'
-      preLoaderRoute: typeof AppTasksRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/team': {
-      id: '/app/team'
-      path: '/team'
-      fullPath: '/app/team'
-      preLoaderRoute: typeof AppTeamRouteImport
+    '/app/webhooks': {
+      id: '/app/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/webhooks'
+      preLoaderRoute: typeof AppWebhooksRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/tickets': {
@@ -1292,75 +1208,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTicketsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/webhooks': {
-      id: '/app/webhooks'
-      path: '/webhooks'
-      fullPath: '/app/webhooks'
-      preLoaderRoute: typeof AppWebhooksRouteImport
+    '/app/team': {
+      id: '/app/team'
+      path: '/team'
+      fullPath: '/app/team'
+      preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
     }
-    '/portal/$slug': {
-      id: '/portal/$slug'
-      path: '/portal/$slug'
-      fullPath: '/portal/$slug'
-      preLoaderRoute: typeof PortalSlugRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/tasks': {
+      id: '/app/tasks'
+      path: '/tasks'
+      fullPath: '/app/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/widget/embed': {
-      id: '/widget/embed'
-      path: '/widget/embed'
-      fullPath: '/widget/embed'
-      preLoaderRoute: typeof WidgetEmbedRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/public/widget.js': {
-      id: '/api/public/widget.js'
-      path: '/api/public/widget.js'
-      fullPath: '/api/public/widget.js'
-      preLoaderRoute: typeof ApiPublicWidgetDotjsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/portal': {
+      id: '/app/portal'
+      path: '/portal'
+      fullPath: '/app/portal'
+      preLoaderRoute: typeof AppPortalRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/companies': {
-      id: '/api/v1/companies'
-      path: '/api/v1/companies'
-      fullPath: '/api/v1/companies'
-      preLoaderRoute: typeof ApiV1CompaniesRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/playground': {
+      id: '/app/playground'
+      path: '/playground'
+      fullPath: '/app/playground'
+      preLoaderRoute: typeof AppPlaygroundRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/conversations': {
-      id: '/api/v1/conversations'
-      path: '/api/v1/conversations'
-      fullPath: '/api/v1/conversations'
-      preLoaderRoute: typeof ApiV1ConversationsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/knowledge': {
+      id: '/app/knowledge'
+      path: '/knowledge'
+      fullPath: '/app/knowledge'
+      preLoaderRoute: typeof AppKnowledgeRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/customers': {
-      id: '/api/v1/customers'
-      path: '/api/v1/customers'
-      fullPath: '/api/v1/customers'
-      preLoaderRoute: typeof ApiV1CustomersRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/integrations': {
+      id: '/app/integrations'
+      path: '/integrations'
+      fullPath: '/app/integrations'
+      preLoaderRoute: typeof AppIntegrationsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/openapi.json': {
-      id: '/api/v1/openapi.json'
-      path: '/api/v1/openapi.json'
-      fullPath: '/api/v1/openapi.json'
-      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/inbox': {
+      id: '/app/inbox'
+      path: '/inbox'
+      fullPath: '/app/inbox'
+      preLoaderRoute: typeof AppInboxRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/tasks': {
-      id: '/api/v1/tasks'
-      path: '/api/v1/tasks'
-      fullPath: '/api/v1/tasks'
-      preLoaderRoute: typeof ApiV1TasksRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/developer': {
+      id: '/app/developer'
+      path: '/developer'
+      fullPath: '/app/developer'
+      preLoaderRoute: typeof AppDeveloperRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/api/v1/tickets': {
-      id: '/api/v1/tickets'
-      path: '/api/v1/tickets'
-      fullPath: '/api/v1/tickets'
-      preLoaderRoute: typeof ApiV1TicketsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/customers': {
+      id: '/app/customers'
+      path: '/customers'
+      fullPath: '/app/customers'
+      preLoaderRoute: typeof AppCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/companies': {
+      id: '/app/companies'
+      path: '/companies'
+      fullPath: '/app/companies'
+      preLoaderRoute: typeof AppCompaniesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/automations': {
+      id: '/app/automations'
+      path: '/automations'
+      fullPath: '/app/automations'
+      preLoaderRoute: typeof AppAutomationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/analytics': {
+      id: '/app/analytics'
+      path: '/analytics'
+      fullPath: '/app/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ai-operations': {
+      id: '/app/ai-operations'
+      path: '/ai-operations'
+      fullPath: '/app/ai-operations'
+      preLoaderRoute: typeof AppAiOperationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ai-agents': {
+      id: '/app/ai-agents'
+      path: '/ai-agents'
+      fullPath: '/app/ai-agents'
+      preLoaderRoute: typeof AppAiAgentsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/app/developer/': {
       id: '/app/developer/'
@@ -1369,109 +1320,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDeveloperIndexRouteImport
       parentRoute: typeof AppDeveloperRoute
     }
-    '/app/developer/api-keys': {
-      id: '/app/developer/api-keys'
-      path: '/api-keys'
-      fullPath: '/app/developer/api-keys'
-      preLoaderRoute: typeof AppDeveloperApiKeysRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/developer/deliveries': {
-      id: '/app/developer/deliveries'
-      path: '/deliveries'
-      fullPath: '/app/developer/deliveries'
-      preLoaderRoute: typeof AppDeveloperDeliveriesRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/developer/docs': {
-      id: '/app/developer/docs'
-      path: '/docs'
-      fullPath: '/app/developer/docs'
-      preLoaderRoute: typeof AppDeveloperDocsRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/developer/n8n': {
-      id: '/app/developer/n8n'
-      path: '/n8n'
-      fullPath: '/app/developer/n8n'
-      preLoaderRoute: typeof AppDeveloperN8nRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/developer/playground': {
-      id: '/app/developer/playground'
-      path: '/playground'
-      fullPath: '/app/developer/playground'
-      preLoaderRoute: typeof AppDeveloperPlaygroundRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/developer/webhooks': {
-      id: '/app/developer/webhooks'
-      path: '/webhooks'
-      fullPath: '/app/developer/webhooks'
-      preLoaderRoute: typeof AppDeveloperWebhooksRouteImport
-      parentRoute: typeof AppDeveloperRoute
-    }
-    '/app/settings/api-keys': {
-      id: '/app/settings/api-keys'
-      path: '/api-keys'
-      fullPath: '/app/settings/api-keys'
-      preLoaderRoute: typeof AppSettingsApiKeysRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/app/settings/channels': {
-      id: '/app/settings/channels'
-      path: '/channels'
-      fullPath: '/app/settings/channels'
-      preLoaderRoute: typeof AppSettingsChannelsRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/app/settings/widget': {
-      id: '/app/settings/widget'
-      path: '/widget'
-      fullPath: '/app/settings/widget'
-      preLoaderRoute: typeof AppSettingsWidgetRouteImport
-      parentRoute: typeof AppSettingsRoute
-    }
-    '/portal/$slug/account': {
-      id: '/portal/$slug/account'
-      path: '/account'
-      fullPath: '/portal/$slug/account'
-      preLoaderRoute: typeof PortalSlugAccountRouteImport
-      parentRoute: typeof PortalSlugRoute
-    }
-    '/portal/$slug/ask': {
-      id: '/portal/$slug/ask'
-      path: '/ask'
-      fullPath: '/portal/$slug/ask'
-      preLoaderRoute: typeof PortalSlugAskRouteImport
-      parentRoute: typeof PortalSlugRoute
-    }
-    '/portal/$slug/conversations': {
-      id: '/portal/$slug/conversations'
-      path: '/conversations'
-      fullPath: '/portal/$slug/conversations'
-      preLoaderRoute: typeof PortalSlugConversationsRouteImport
-      parentRoute: typeof PortalSlugRoute
-    }
-    '/portal/$slug/kb': {
-      id: '/portal/$slug/kb'
-      path: '/kb'
-      fullPath: '/portal/$slug/kb'
-      preLoaderRoute: typeof PortalSlugKbRouteImport
-      parentRoute: typeof PortalSlugRoute
-    }
-    '/portal/$slug/login': {
-      id: '/portal/$slug/login'
-      path: '/login'
-      fullPath: '/portal/$slug/login'
-      preLoaderRoute: typeof PortalSlugLoginRouteImport
-      parentRoute: typeof PortalSlugRoute
-    }
-    '/portal/$slug/new': {
-      id: '/portal/$slug/new'
-      path: '/new'
-      fullPath: '/portal/$slug/new'
-      preLoaderRoute: typeof PortalSlugNewRouteImport
+    '/portal/$slug/verify': {
+      id: '/portal/$slug/verify'
+      path: '/verify'
+      fullPath: '/portal/$slug/verify'
+      preLoaderRoute: typeof PortalSlugVerifyRouteImport
       parentRoute: typeof PortalSlugRoute
     }
     '/portal/$slug/tickets': {
@@ -1481,81 +1334,221 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalSlugTicketsRouteImport
       parentRoute: typeof PortalSlugRoute
     }
-    '/portal/$slug/verify': {
-      id: '/portal/$slug/verify'
-      path: '/verify'
-      fullPath: '/portal/$slug/verify'
-      preLoaderRoute: typeof PortalSlugVerifyRouteImport
+    '/portal/$slug/new': {
+      id: '/portal/$slug/new'
+      path: '/new'
+      fullPath: '/portal/$slug/new'
+      preLoaderRoute: typeof PortalSlugNewRouteImport
       parentRoute: typeof PortalSlugRoute
     }
-    '/api/public/chat/messages': {
-      id: '/api/public/chat/messages'
-      path: '/api/public/chat/messages'
-      fullPath: '/api/public/chat/messages'
-      preLoaderRoute: typeof ApiPublicChatMessagesRouteImport
+    '/portal/$slug/login': {
+      id: '/portal/$slug/login'
+      path: '/login'
+      fullPath: '/portal/$slug/login'
+      preLoaderRoute: typeof PortalSlugLoginRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/kb': {
+      id: '/portal/$slug/kb'
+      path: '/kb'
+      fullPath: '/portal/$slug/kb'
+      preLoaderRoute: typeof PortalSlugKbRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/conversations': {
+      id: '/portal/$slug/conversations'
+      path: '/conversations'
+      fullPath: '/portal/$slug/conversations'
+      preLoaderRoute: typeof PortalSlugConversationsRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/ask': {
+      id: '/portal/$slug/ask'
+      path: '/ask'
+      fullPath: '/portal/$slug/ask'
+      preLoaderRoute: typeof PortalSlugAskRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/portal/$slug/account': {
+      id: '/portal/$slug/account'
+      path: '/account'
+      fullPath: '/portal/$slug/account'
+      preLoaderRoute: typeof PortalSlugAccountRouteImport
+      parentRoute: typeof PortalSlugRoute
+    }
+    '/app/settings/widget': {
+      id: '/app/settings/widget'
+      path: '/widget'
+      fullPath: '/app/settings/widget'
+      preLoaderRoute: typeof AppSettingsWidgetRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/app/settings/channels': {
+      id: '/app/settings/channels'
+      path: '/channels'
+      fullPath: '/app/settings/channels'
+      preLoaderRoute: typeof AppSettingsChannelsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/app/settings/api-keys': {
+      id: '/app/settings/api-keys'
+      path: '/api-keys'
+      fullPath: '/app/settings/api-keys'
+      preLoaderRoute: typeof AppSettingsApiKeysRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/app/developer/webhooks': {
+      id: '/app/developer/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/developer/webhooks'
+      preLoaderRoute: typeof AppDeveloperWebhooksRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/playground': {
+      id: '/app/developer/playground'
+      path: '/playground'
+      fullPath: '/app/developer/playground'
+      preLoaderRoute: typeof AppDeveloperPlaygroundRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/n8n': {
+      id: '/app/developer/n8n'
+      path: '/n8n'
+      fullPath: '/app/developer/n8n'
+      preLoaderRoute: typeof AppDeveloperN8nRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/docs': {
+      id: '/app/developer/docs'
+      path: '/docs'
+      fullPath: '/app/developer/docs'
+      preLoaderRoute: typeof AppDeveloperDocsRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/deliveries': {
+      id: '/app/developer/deliveries'
+      path: '/deliveries'
+      fullPath: '/app/developer/deliveries'
+      preLoaderRoute: typeof AppDeveloperDeliveriesRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/app/developer/api-keys': {
+      id: '/app/developer/api-keys'
+      path: '/api-keys'
+      fullPath: '/app/developer/api-keys'
+      preLoaderRoute: typeof AppDeveloperApiKeysRouteImport
+      parentRoute: typeof AppDeveloperRoute
+    }
+    '/api/v1/tickets': {
+      id: '/api/v1/tickets'
+      path: '/api/v1/tickets'
+      fullPath: '/api/v1/tickets'
+      preLoaderRoute: typeof ApiV1TicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/chat/session': {
-      id: '/api/public/chat/session'
-      path: '/api/public/chat/session'
-      fullPath: '/api/public/chat/session'
-      preLoaderRoute: typeof ApiPublicChatSessionRouteImport
+    '/api/v1/tasks': {
+      id: '/api/v1/tasks'
+      path: '/api/v1/tasks'
+      fullPath: '/api/v1/tasks'
+      preLoaderRoute: typeof ApiV1TasksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/email/inbound': {
-      id: '/api/public/email/inbound'
-      path: '/api/public/email/inbound'
-      fullPath: '/api/public/email/inbound'
-      preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+    '/api/v1/openapi.json': {
+      id: '/api/v1/openapi.json'
+      path: '/api/v1/openapi.json'
+      fullPath: '/api/v1/openapi.json'
+      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/automations-tick': {
-      id: '/api/public/hooks/automations-tick'
-      path: '/api/public/hooks/automations-tick'
-      fullPath: '/api/public/hooks/automations-tick'
-      preLoaderRoute: typeof ApiPublicHooksAutomationsTickRouteImport
+    '/api/v1/customers': {
+      id: '/api/v1/customers'
+      path: '/api/v1/customers'
+      fullPath: '/api/v1/customers'
+      preLoaderRoute: typeof ApiV1CustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/webhooks-tick': {
-      id: '/api/public/hooks/webhooks-tick'
-      path: '/api/public/hooks/webhooks-tick'
-      fullPath: '/api/public/hooks/webhooks-tick'
-      preLoaderRoute: typeof ApiPublicHooksWebhooksTickRouteImport
+    '/api/v1/conversations': {
+      id: '/api/v1/conversations'
+      path: '/api/v1/conversations'
+      fullPath: '/api/v1/conversations'
+      preLoaderRoute: typeof ApiV1ConversationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/conversations': {
-      id: '/api/public/portal/conversations'
-      path: '/api/public/portal/conversations'
-      fullPath: '/api/public/portal/conversations'
-      preLoaderRoute: typeof ApiPublicPortalConversationsRouteImport
+    '/api/v1/companies': {
+      id: '/api/v1/companies'
+      path: '/api/v1/companies'
+      fullPath: '/api/v1/companies'
+      preLoaderRoute: typeof ApiV1CompaniesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/knowledge': {
-      id: '/api/public/portal/knowledge'
-      path: '/api/public/portal/knowledge'
-      fullPath: '/api/public/portal/knowledge'
-      preLoaderRoute: typeof ApiPublicPortalKnowledgeRouteImport
+    '/api/public/widget.js': {
+      id: '/api/public/widget.js'
+      path: '/api/public/widget.js'
+      fullPath: '/api/public/widget.js'
+      preLoaderRoute: typeof ApiPublicWidgetDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/logout': {
-      id: '/api/public/portal/logout'
-      path: '/api/public/portal/logout'
-      fullPath: '/api/public/portal/logout'
-      preLoaderRoute: typeof ApiPublicPortalLogoutRouteImport
-      parentRoute: typeof rootRouteImport
+    '/portal/$slug/tickets/$id': {
+      id: '/portal/$slug/tickets/$id'
+      path: '/$id'
+      fullPath: '/portal/$slug/tickets/$id'
+      preLoaderRoute: typeof PortalSlugTicketsIdRouteImport
+      parentRoute: typeof PortalSlugTicketsRoute
     }
-    '/api/public/portal/me': {
-      id: '/api/public/portal/me'
-      path: '/api/public/portal/me'
-      fullPath: '/api/public/portal/me'
-      preLoaderRoute: typeof ApiPublicPortalMeRouteImport
-      parentRoute: typeof rootRouteImport
+    '/portal/$slug/kb/$articleSlug': {
+      id: '/portal/$slug/kb/$articleSlug'
+      path: '/$articleSlug'
+      fullPath: '/portal/$slug/kb/$articleSlug'
+      preLoaderRoute: typeof PortalSlugKbArticleSlugRouteImport
+      parentRoute: typeof PortalSlugKbRoute
     }
-    '/api/public/portal/resolve': {
-      id: '/api/public/portal/resolve'
-      path: '/api/public/portal/resolve'
-      fullPath: '/api/public/portal/resolve'
-      preLoaderRoute: typeof ApiPublicPortalResolveRouteImport
+    '/portal/$slug/conversations/$id': {
+      id: '/portal/$slug/conversations/$id'
+      path: '/$id'
+      fullPath: '/portal/$slug/conversations/$id'
+      preLoaderRoute: typeof PortalSlugConversationsIdRouteImport
+      parentRoute: typeof PortalSlugConversationsRoute
+    }
+    '/api/v1/tickets/$id': {
+      id: '/api/v1/tickets/$id'
+      path: '/$id'
+      fullPath: '/api/v1/tickets/$id'
+      preLoaderRoute: typeof ApiV1TicketsIdRouteImport
+      parentRoute: typeof ApiV1TicketsRoute
+    }
+    '/api/v1/tasks/$id': {
+      id: '/api/v1/tasks/$id'
+      path: '/$id'
+      fullPath: '/api/v1/tasks/$id'
+      preLoaderRoute: typeof ApiV1TasksIdRouteImport
+      parentRoute: typeof ApiV1TasksRoute
+    }
+    '/api/v1/customers/$id': {
+      id: '/api/v1/customers/$id'
+      path: '/$id'
+      fullPath: '/api/v1/customers/$id'
+      preLoaderRoute: typeof ApiV1CustomersIdRouteImport
+      parentRoute: typeof ApiV1CustomersRoute
+    }
+    '/api/v1/conversations/$id': {
+      id: '/api/v1/conversations/$id'
+      path: '/$id'
+      fullPath: '/api/v1/conversations/$id'
+      preLoaderRoute: typeof ApiV1ConversationsIdRouteImport
+      parentRoute: typeof ApiV1ConversationsRoute
+    }
+    '/api/v1/companies/$id': {
+      id: '/api/v1/companies/$id'
+      path: '/$id'
+      fullPath: '/api/v1/companies/$id'
+      preLoaderRoute: typeof ApiV1CompaniesIdRouteImport
+      parentRoute: typeof ApiV1CompaniesRoute
+    }
+    '/api/public/portal/tickets': {
+      id: '/api/public/portal/tickets'
+      path: '/api/public/portal/tickets'
+      fullPath: '/api/public/portal/tickets'
+      preLoaderRoute: typeof ApiPublicPortalTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/portal/support-request': {
@@ -1565,123 +1558,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPortalSupportRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/tickets': {
-      id: '/api/public/portal/tickets'
-      path: '/api/public/portal/tickets'
-      fullPath: '/api/public/portal/tickets'
-      preLoaderRoute: typeof ApiPublicPortalTicketsRouteImport
+    '/api/public/portal/resolve': {
+      id: '/api/public/portal/resolve'
+      path: '/api/public/portal/resolve'
+      fullPath: '/api/public/portal/resolve'
+      preLoaderRoute: typeof ApiPublicPortalResolveRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/v1/companies/$id': {
-      id: '/api/v1/companies/$id'
-      path: '/$id'
-      fullPath: '/api/v1/companies/$id'
-      preLoaderRoute: typeof ApiV1CompaniesIdRouteImport
-      parentRoute: typeof ApiV1CompaniesRoute
-    }
-    '/api/v1/conversations/$id': {
-      id: '/api/v1/conversations/$id'
-      path: '/$id'
-      fullPath: '/api/v1/conversations/$id'
-      preLoaderRoute: typeof ApiV1ConversationsIdRouteImport
-      parentRoute: typeof ApiV1ConversationsRoute
-    }
-    '/api/v1/customers/$id': {
-      id: '/api/v1/customers/$id'
-      path: '/$id'
-      fullPath: '/api/v1/customers/$id'
-      preLoaderRoute: typeof ApiV1CustomersIdRouteImport
-      parentRoute: typeof ApiV1CustomersRoute
-    }
-    '/api/v1/tasks/$id': {
-      id: '/api/v1/tasks/$id'
-      path: '/$id'
-      fullPath: '/api/v1/tasks/$id'
-      preLoaderRoute: typeof ApiV1TasksIdRouteImport
-      parentRoute: typeof ApiV1TasksRoute
-    }
-    '/api/v1/tickets/$id': {
-      id: '/api/v1/tickets/$id'
-      path: '/$id'
-      fullPath: '/api/v1/tickets/$id'
-      preLoaderRoute: typeof ApiV1TicketsIdRouteImport
-      parentRoute: typeof ApiV1TicketsRoute
-    }
-    '/portal/$slug/conversations/$id': {
-      id: '/portal/$slug/conversations/$id'
-      path: '/$id'
-      fullPath: '/portal/$slug/conversations/$id'
-      preLoaderRoute: typeof PortalSlugConversationsIdRouteImport
-      parentRoute: typeof PortalSlugConversationsRoute
-    }
-    '/portal/$slug/kb/$articleSlug': {
-      id: '/portal/$slug/kb/$articleSlug'
-      path: '/$articleSlug'
-      fullPath: '/portal/$slug/kb/$articleSlug'
-      preLoaderRoute: typeof PortalSlugKbArticleSlugRouteImport
-      parentRoute: typeof PortalSlugKbRoute
-    }
-    '/portal/$slug/tickets/$id': {
-      id: '/portal/$slug/tickets/$id'
-      path: '/$id'
-      fullPath: '/portal/$slug/tickets/$id'
-      preLoaderRoute: typeof PortalSlugTicketsIdRouteImport
-      parentRoute: typeof PortalSlugTicketsRoute
-    }
-    '/api/public/portal/ai/ask': {
-      id: '/api/public/portal/ai/ask'
-      path: '/api/public/portal/ai/ask'
-      fullPath: '/api/public/portal/ai/ask'
-      preLoaderRoute: typeof ApiPublicPortalAiAskRouteImport
+    '/api/public/portal/me': {
+      id: '/api/public/portal/me'
+      path: '/api/public/portal/me'
+      fullPath: '/api/public/portal/me'
+      preLoaderRoute: typeof ApiPublicPortalMeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/conversations/$id': {
-      id: '/api/public/portal/conversations/$id'
-      path: '/$id'
-      fullPath: '/api/public/portal/conversations/$id'
-      preLoaderRoute: typeof ApiPublicPortalConversationsIdRouteImport
-      parentRoute: typeof ApiPublicPortalConversationsRoute
-    }
-    '/api/public/portal/knowledge/$slug': {
-      id: '/api/public/portal/knowledge/$slug'
-      path: '/$slug'
-      fullPath: '/api/public/portal/knowledge/$slug'
-      preLoaderRoute: typeof ApiPublicPortalKnowledgeSlugRouteImport
-      parentRoute: typeof ApiPublicPortalKnowledgeRoute
-    }
-    '/api/public/portal/knowledge/search': {
-      id: '/api/public/portal/knowledge/search'
-      path: '/search'
-      fullPath: '/api/public/portal/knowledge/search'
-      preLoaderRoute: typeof ApiPublicPortalKnowledgeSearchRouteImport
-      parentRoute: typeof ApiPublicPortalKnowledgeRoute
-    }
-    '/api/public/portal/magic-link/request': {
-      id: '/api/public/portal/magic-link/request'
-      path: '/api/public/portal/magic-link/request'
-      fullPath: '/api/public/portal/magic-link/request'
-      preLoaderRoute: typeof ApiPublicPortalMagicLinkRequestRouteImport
+    '/api/public/portal/logout': {
+      id: '/api/public/portal/logout'
+      path: '/api/public/portal/logout'
+      fullPath: '/api/public/portal/logout'
+      preLoaderRoute: typeof ApiPublicPortalLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/magic-link/verify': {
-      id: '/api/public/portal/magic-link/verify'
-      path: '/api/public/portal/magic-link/verify'
-      fullPath: '/api/public/portal/magic-link/verify'
-      preLoaderRoute: typeof ApiPublicPortalMagicLinkVerifyRouteImport
+    '/api/public/portal/knowledge': {
+      id: '/api/public/portal/knowledge'
+      path: '/api/public/portal/knowledge'
+      fullPath: '/api/public/portal/knowledge'
+      preLoaderRoute: typeof ApiPublicPortalKnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/portal/tickets/$id': {
-      id: '/api/public/portal/tickets/$id'
-      path: '/$id'
-      fullPath: '/api/public/portal/tickets/$id'
-      preLoaderRoute: typeof ApiPublicPortalTicketsIdRouteImport
-      parentRoute: typeof ApiPublicPortalTicketsRoute
+    '/api/public/portal/conversations': {
+      id: '/api/public/portal/conversations'
+      path: '/api/public/portal/conversations'
+      fullPath: '/api/public/portal/conversations'
+      preLoaderRoute: typeof ApiPublicPortalConversationsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/api/v1/conversations/$id/messages': {
-      id: '/api/v1/conversations/$id/messages'
-      path: '/messages'
-      fullPath: '/api/v1/conversations/$id/messages'
-      preLoaderRoute: typeof ApiV1ConversationsIdMessagesRouteImport
+    '/api/public/hooks/webhooks-tick': {
+      id: '/api/public/hooks/webhooks-tick'
+      path: '/api/public/hooks/webhooks-tick'
+      fullPath: '/api/public/hooks/webhooks-tick'
+      preLoaderRoute: typeof ApiPublicHooksWebhooksTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/automations-tick': {
+      id: '/api/public/hooks/automations-tick'
+      path: '/api/public/hooks/automations-tick'
+      fullPath: '/api/public/hooks/automations-tick'
+      preLoaderRoute: typeof ApiPublicHooksAutomationsTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/email/inbound': {
+      id: '/api/public/email/inbound'
+      path: '/api/public/email/inbound'
+      fullPath: '/api/public/email/inbound'
+      preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat/session': {
+      id: '/api/public/chat/session'
+      path: '/api/public/chat/session'
+      fullPath: '/api/public/chat/session'
+      preLoaderRoute: typeof ApiPublicChatSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/chat/messages': {
+      id: '/api/public/chat/messages'
+      path: '/api/public/chat/messages'
+      fullPath: '/api/public/chat/messages'
+      preLoaderRoute: typeof ApiPublicChatMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/conversations/$id/tags': {
+      id: '/api/v1/conversations/$id/tags'
+      path: '/tags'
+      fullPath: '/api/v1/conversations/$id/tags'
+      preLoaderRoute: typeof ApiV1ConversationsIdTagsRouteImport
       parentRoute: typeof ApiV1ConversationsIdRoute
     }
     '/api/v1/conversations/$id/notes': {
@@ -1691,18 +1642,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ConversationsIdNotesRouteImport
       parentRoute: typeof ApiV1ConversationsIdRoute
     }
-    '/api/v1/conversations/$id/tags': {
-      id: '/api/v1/conversations/$id/tags'
-      path: '/tags'
-      fullPath: '/api/v1/conversations/$id/tags'
-      preLoaderRoute: typeof ApiV1ConversationsIdTagsRouteImport
+    '/api/v1/conversations/$id/messages': {
+      id: '/api/v1/conversations/$id/messages'
+      path: '/messages'
+      fullPath: '/api/v1/conversations/$id/messages'
+      preLoaderRoute: typeof ApiV1ConversationsIdMessagesRouteImport
       parentRoute: typeof ApiV1ConversationsIdRoute
     }
-    '/api/v1/ai/agents/$id/invoke': {
-      id: '/api/v1/ai/agents/$id/invoke'
-      path: '/api/v1/ai/agents/$id/invoke'
-      fullPath: '/api/v1/ai/agents/$id/invoke'
-      preLoaderRoute: typeof ApiV1AiAgentsIdInvokeRouteImport
+    '/api/public/portal/tickets/$id': {
+      id: '/api/public/portal/tickets/$id'
+      path: '/$id'
+      fullPath: '/api/public/portal/tickets/$id'
+      preLoaderRoute: typeof ApiPublicPortalTicketsIdRouteImport
+      parentRoute: typeof ApiPublicPortalTicketsRoute
+    }
+    '/api/public/portal/magic-link/verify': {
+      id: '/api/public/portal/magic-link/verify'
+      path: '/api/public/portal/magic-link/verify'
+      fullPath: '/api/public/portal/magic-link/verify'
+      preLoaderRoute: typeof ApiPublicPortalMagicLinkVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal/magic-link/request': {
+      id: '/api/public/portal/magic-link/request'
+      path: '/api/public/portal/magic-link/request'
+      fullPath: '/api/public/portal/magic-link/request'
+      preLoaderRoute: typeof ApiPublicPortalMagicLinkRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portal/knowledge/search': {
+      id: '/api/public/portal/knowledge/search'
+      path: '/search'
+      fullPath: '/api/public/portal/knowledge/search'
+      preLoaderRoute: typeof ApiPublicPortalKnowledgeSearchRouteImport
+      parentRoute: typeof ApiPublicPortalKnowledgeRoute
+    }
+    '/api/public/portal/knowledge/$slug': {
+      id: '/api/public/portal/knowledge/$slug'
+      path: '/$slug'
+      fullPath: '/api/public/portal/knowledge/$slug'
+      preLoaderRoute: typeof ApiPublicPortalKnowledgeSlugRouteImport
+      parentRoute: typeof ApiPublicPortalKnowledgeRoute
+    }
+    '/api/public/portal/conversations/$id': {
+      id: '/api/public/portal/conversations/$id'
+      path: '/$id'
+      fullPath: '/api/public/portal/conversations/$id'
+      preLoaderRoute: typeof ApiPublicPortalConversationsIdRouteImport
+      parentRoute: typeof ApiPublicPortalConversationsRoute
+    }
+    '/api/public/portal/ai/ask': {
+      id: '/api/public/portal/ai/ask'
+      path: '/api/public/portal/ai/ask'
+      fullPath: '/api/public/portal/ai/ask'
+      preLoaderRoute: typeof ApiPublicPortalAiAskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/conversations/$id/tags/$tagId': {
@@ -1711,6 +1704,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/v1/conversations/$id/tags/$tagId'
       preLoaderRoute: typeof ApiV1ConversationsIdTagsTagIdRouteImport
       parentRoute: typeof ApiV1ConversationsIdTagsRoute
+    }
+    '/api/v1/ai/agents/$id/invoke': {
+      id: '/api/v1/ai/agents/$id/invoke'
+      path: '/api/v1/ai/agents/$id/invoke'
+      fullPath: '/api/v1/ai/agents/$id/invoke'
+      preLoaderRoute: typeof ApiV1AiAgentsIdInvokeRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -2034,3 +2034,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
