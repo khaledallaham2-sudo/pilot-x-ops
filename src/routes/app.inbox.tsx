@@ -236,7 +236,12 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
         is_internal: mode === "note",
       });
       if (error) throw error;
-      setBody("");
+
+      if (mode === "reply" && draftInteractionId && orgId) {
+        const edited = body.trim() !== originalDraft.trim();
+        void runRecordOutcome({ data: { orgId, interactionId: draftInteractionId, conversationId, outcome: edited ? "edited" : "accepted" } }).catch(() => {});
+      }
+      setBody(""); setDraftInteractionId(null); setDraftMeta(null); setOriginalDraft("");
       qc.invalidateQueries({ queryKey: ["messages", conversationId] });
       qc.invalidateQueries({ queryKey: ["conv", conversationId] });
       qc.invalidateQueries({ queryKey: ["inbox"] });
@@ -244,6 +249,40 @@ function ConversationDetail({ conversationId }: { conversationId: string }) {
       toast.error(e instanceof Error ? e.message : "Failed to send");
     } finally { setSending(false); }
   }
+
+  async function generateDraft() {
+    if (!orgId || !conv) return;
+    setDraftLoading(true);
+    try {
+      const res = await runGenerate({ data: { orgId, conversationId } }) as unknown as { reply: string; confidence?: number; sources?: unknown[]; interactionId?: string };
+      setBody(res.reply);
+      setOriginalDraft(res.reply);
+      setDraftInteractionId(res.interactionId ?? null);
+      setDraftMeta({ confidence: res.confidence, sources: res.sources?.length });
+      setMode("reply");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to generate draft");
+    } finally { setDraftLoading(false); }
+  }
+
+  async function transform(action: "improve" | "shorten" | "friendlier" | "formal") {
+    if (!body.trim() || !orgId) return;
+    setDraftLoading(true);
+    try {
+      const res = await runTransform({ data: { orgId, text: body, action } }) as unknown as { text: string };
+      setBody(res.text);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally { setDraftLoading(false); }
+  }
+
+  async function discardDraft() {
+    if (draftInteractionId && orgId) {
+      void runRecordOutcome({ data: { orgId, interactionId: draftInteractionId, conversationId, outcome: "discarded" } }).catch(() => {});
+    }
+    setBody(""); setDraftInteractionId(null); setDraftMeta(null); setOriginalDraft("");
+  }
+
 
   async function updateConv(patch: Record<string, unknown>) {
     const { error } = await supabase.from("conversations").update(patch as never).eq("id", conversationId);
