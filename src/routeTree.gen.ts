@@ -34,6 +34,7 @@ import { Route as AppAutomationsRouteImport } from './routes/app.automations'
 import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAiOperationsRouteImport } from './routes/app.ai-operations'
 import { Route as AppAiAgentsRouteImport } from './routes/app.ai-agents'
+import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -160,6 +161,11 @@ const AppAiAgentsRoute = AppAiAgentsRouteImport.update({
   path: '/ai-agents',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
+  id: '/api/public/email/inbound',
+  path: '/api/public/email/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app': typeof AppIndexRoute
+  '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app/'
+    | '/api/public/email/inbound'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app'
+    | '/api/public/email/inbound'
   id:
     | '__root__'
     | '/'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/tickets'
     | '/app/'
+    | '/api/public/email/inbound'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -335,6 +347,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -514,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAiAgentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/email/inbound': {
+      id: '/api/public/email/inbound'
+      path: '/api/public/email/inbound'
+      fullPath: '/api/public/email/inbound'
+      preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -567,6 +587,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
