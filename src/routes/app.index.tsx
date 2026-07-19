@@ -1,134 +1,130 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
-import { ArrowUpRight, ArrowDownRight, Plus, Sparkles, MessageSquare, UserPlus, Star, BookOpen, Zap, AlertTriangle } from "lucide-react";
-import { CURRENT_USER, CONVO_VOLUME, CSAT_TREND, CHANNEL_MIX, ACTIVITY } from "@/lib/mock-data";
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentOrg, useAuth } from "@/lib/auth";
+import { Card, CardContent } from "@/components/ui/card";
+import { Inbox, Ticket, Users, AlertTriangle, Clock, Sparkles } from "lucide-react";
+import { relativeTime } from "@/lib/format";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/")({
   head: () => ({ meta: [{ title: "Home — OpsPilot" }] }),
-  component: Dashboard,
+  component: Home,
 });
 
-const ICONS: Record<string, any> = { sparkles: Sparkles, "user-plus": UserPlus, "message-square": MessageSquare, star: Star, "book-open": BookOpen, zap: Zap, "alert-triangle": AlertTriangle };
-const KPIS = [
-  { label: "Open Conversations", value: "128", delta: "+12%", up: true },
-  { label: "Waiting for Reply", value: "18", delta: "-4%", up: false },
-  { label: "AI Resolution Rate", value: "74%", delta: "+8%", up: true },
-  { label: "Avg First Response", value: "2m 14s", delta: "-38%", up: true },
-  { label: "CSAT", value: "4.7", delta: "+0.3", up: true },
-  { label: "Open Tickets", value: "42", delta: "+3", up: false },
-];
-
-function Dashboard() {
+function Kpi({ label, value, icon: Icon, hint, tone = "default" }: { label: string; value: string | number; icon: typeof Inbox; hint?: string; tone?: "default" | "warn" | "danger" }) {
+  const toneCls = tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning" : "text-foreground";
   return (
-    <AppShell title="Home" subtitle="Operations pulse" actions={<><Button variant="outline" size="sm">Last 7 days</Button><Button size="sm" className="gap-1"><Plus className="h-3.5 w-3.5" /> New</Button></>}>
-      <div className="p-6 space-y-6 max-w-[1600px]">
-        <div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Good morning, {CURRENT_USER.name.split(" ")[0]}.</h2>
-          <p className="text-sm text-muted-foreground mt-1">Here's what's happening at Northstar Commerce today.</p>
+    <Card>
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
+          <Icon className="h-4 w-4 text-muted-foreground" />
         </div>
+        <div className={`mt-2 font-display text-2xl font-semibold ${toneCls}`}>{value}</div>
+        {hint && <div className="text-[11px] text-muted-foreground mt-1">{hint}</div>}
+      </CardContent>
+    </Card>
+  );
+}
 
-        {/* KPI grid */}
+function Home() {
+  const { orgId, membership } = useCurrentOrg();
+  const { profile } = useAuth();
+
+  const { data: metrics, isLoading } = useQuery({
+    queryKey: ["home-metrics", orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const [open, unassigned, waiting, ticketsOpen, ticketsUrgent, customers] = await Promise.all([
+        supabase.from("conversations").select("id", { count: "exact", head: true }).eq("organization_id", orgId!).in("status", ["open", "pending"]),
+        supabase.from("conversations").select("id", { count: "exact", head: true }).eq("organization_id", orgId!).in("status", ["open", "pending"]).is("assigned_user_id", null).is("assigned_team_id", null),
+        supabase.from("conversations").select("id", { count: "exact", head: true }).eq("organization_id", orgId!).eq("status", "pending"),
+        supabase.from("tickets").select("id", { count: "exact", head: true }).eq("organization_id", orgId!).in("status", ["open", "in_progress", "waiting_customer", "waiting_internal"]),
+        supabase.from("tickets").select("id", { count: "exact", head: true }).eq("organization_id", orgId!).eq("priority", "urgent").in("status", ["open", "in_progress"]),
+        supabase.from("customers").select("id", { count: "exact", head: true }).eq("organization_id", orgId!),
+      ]);
+      return {
+        open: open.count ?? 0,
+        unassigned: unassigned.count ?? 0,
+        waiting: waiting.count ?? 0,
+        ticketsOpen: ticketsOpen.count ?? 0,
+        ticketsUrgent: ticketsUrgent.count ?? 0,
+        customers: customers.count ?? 0,
+      };
+    },
+  });
+
+  const { data: recent } = useQuery({
+    queryKey: ["home-recent", orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data } = await supabase.from("conversations")
+        .select("id, subject, last_message_preview, last_message_at, status, priority, customers(full_name)")
+        .eq("organization_id", orgId!)
+        .order("last_message_at", { ascending: false })
+        .limit(8);
+      return data ?? [];
+    },
+  });
+
+  return (
+    <AppShell title={`Good ${greet()}, ${profile?.full_name?.split(" ")[0] ?? "there"}`} subtitle={membership?.organizations.name}>
+      <div className="p-6 max-w-[1400px] space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {KPIS.map((k) => (
-            <div key={k.label} className="rounded-xl border border-border bg-surface p-4">
-              <div className="text-[11px] text-muted-foreground uppercase tracking-wider">{k.label}</div>
-              <div className="mt-2 font-display text-2xl font-semibold tracking-tight">{k.value}</div>
-              <div className={`mt-1 text-[11px] flex items-center gap-1 ${k.up ? "text-success" : "text-warning"}`}>
-                {k.up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />} {k.delta} vs last week
-              </div>
-            </div>
-          ))}
+          <Kpi label="Open" value={isLoading ? "—" : metrics!.open} icon={Inbox} />
+          <Kpi label="Unassigned" value={isLoading ? "—" : metrics!.unassigned} icon={AlertTriangle} tone={metrics && metrics.unassigned > 0 ? "warn" : "default"} />
+          <Kpi label="Waiting" value={isLoading ? "—" : metrics!.waiting} icon={Clock} />
+          <Kpi label="Open tickets" value={isLoading ? "—" : metrics!.ticketsOpen} icon={Ticket} />
+          <Kpi label="Urgent" value={isLoading ? "—" : metrics!.ticketsUrgent} icon={AlertTriangle} tone={metrics && metrics.ticketsUrgent > 0 ? "danger" : "default"} />
+          <Kpi label="Customers" value={isLoading ? "—" : metrics!.customers} icon={Users} />
         </div>
 
-        {/* Operations pulse */}
-        <div className="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-surface to-surface p-5">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-primary mb-3"><Sparkles className="h-3.5 w-3.5" /> Operations pulse</div>
-          <div className="grid md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-            <div>· <span className="text-muted-foreground">18 customers are currently waiting for a reply.</span></div>
-            <div>· <span className="text-muted-foreground">AI resolved 74% of conversations today.</span></div>
-            <div>· <span className="text-muted-foreground">Customer satisfaction increased 8% this week.</span></div>
-            <div>· <span className="text-muted-foreground">3 high-priority tickets require attention.</span></div>
-          </div>
-        </div>
-
-        {/* Charts */}
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-5">
-            <div className="flex items-center justify-between mb-4">
-              <div><div className="text-sm font-medium">Conversation volume</div><div className="text-xs text-muted-foreground">AI vs human resolutions</div></div>
-              <div className="flex items-center gap-3 text-[11px]">
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-1" /> AI</span>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-2" /> Human</span>
-              </div>
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 rounded-xl border border-border bg-surface">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+              <div className="text-sm font-medium">Recent conversations</div>
+              <Link to="/app/inbox" className="text-xs text-muted-foreground hover:text-foreground">Open inbox →</Link>
             </div>
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={CONVO_VOLUME}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                <Bar dataKey="ai" stackId="a" fill="var(--chart-1)" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="human" stackId="a" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <div className="text-sm font-medium">Channel mix</div>
-            <div className="text-xs text-muted-foreground mb-4">Last 7 days</div>
-            <ResponsiveContainer width="100%" height={180}>
-              <PieChart>
-                <Pie data={CHANNEL_MIX} innerRadius={45} outerRadius={70} paddingAngle={2} dataKey="value">
-                  {CHANNEL_MIX.map((_, i) => <Cell key={i} fill={`var(--chart-${i + 1})`} />)}
-                </Pie>
-                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="space-y-1.5 mt-2">
-              {CHANNEL_MIX.map((c, i) => (
-                <div key={c.name} className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: `var(--chart-${i + 1})` }} />{c.name}</span>
-                  <span className="text-muted-foreground">{c.value}%</span>
-                </div>
+            <div className="divide-y divide-border">
+              {(recent ?? []).length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No conversations yet.</div>}
+              {(recent ?? []).map((c) => (
+                <Link key={c.id} to="/app/inbox" search={{ c: c.id } as never} className="flex items-center gap-3 px-4 py-3 hover:bg-accent/30">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-chart-4 to-primary flex items-center justify-center text-[11px] font-semibold text-primary-foreground">
+                    {(c.customers?.full_name ?? "?").slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] font-medium truncate">{c.customers?.full_name ?? "Unknown"}</span>
+                      <span className="text-[11px] text-muted-foreground">· {c.subject ?? "(no subject)"}</span>
+                    </div>
+                    <div className="text-[12px] text-muted-foreground truncate">{c.last_message_preview}</div>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground shrink-0">{relativeTime(c.last_message_at)}</div>
+                </Link>
               ))}
             </div>
           </div>
-        </div>
 
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-5">
-            <div className="text-sm font-medium">Customer satisfaction</div>
-            <div className="text-xs text-muted-foreground mb-4">Rolling 7-day average</div>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={CSAT_TREND}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <YAxis domain={[4, 5]} tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                <Line type="monotone" dataKey="csat" stroke="var(--chart-2)" strokeWidth={2} dot={{ fill: "var(--chart-2)", r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-5">
-            <div className="text-sm font-medium mb-3">Recent activity</div>
-            <div className="space-y-3">
-              {ACTIVITY.map((a, i) => {
-                const Icon = ICONS[a.icon];
-                return (
-                  <div key={i} className="flex items-start gap-2.5">
-                    <div className="h-7 w-7 rounded-md bg-accent flex items-center justify-center shrink-0"><Icon className="h-3.5 w-3.5 text-muted-foreground" /></div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[12px] leading-snug">{a.text}</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">{a.time}</div>
-                    </div>
-                  </div>
-                );
-              })}
+          <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-center gap-2 mb-3"><Sparkles className="h-4 w-4 text-primary" /><span className="text-sm font-medium">AI performance</span></div>
+            <p className="text-xs text-muted-foreground mb-4">AI operations metrics appear once agents start handling conversations.</p>
+            <div className="space-y-3 text-xs">
+              <div className="flex justify-between"><span className="text-muted-foreground">Resolution rate</span><span className="text-muted-foreground">— demo</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Deflection</span><span className="text-muted-foreground">— demo</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Avg. handle time</span><span className="text-muted-foreground">— demo</span></div>
             </div>
           </div>
         </div>
       </div>
     </AppShell>
   );
+}
+
+function greet() {
+  const h = new Date().getHours();
+  if (h < 12) return "morning";
+  if (h < 18) return "afternoon";
+  return "evening";
 }
