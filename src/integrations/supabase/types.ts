@@ -1384,6 +1384,7 @@ export type Database = {
         Row: {
           attempt_count: number
           chain_depth: number
+          claim_expires_at: string | null
           created_at: string
           dedupe_key: string | null
           entity_id: string | null
@@ -1403,6 +1404,7 @@ export type Database = {
         Insert: {
           attempt_count?: number
           chain_depth?: number
+          claim_expires_at?: string | null
           created_at?: string
           dedupe_key?: string | null
           entity_id?: string | null
@@ -1422,6 +1424,7 @@ export type Database = {
         Update: {
           attempt_count?: number
           chain_depth?: number
+          claim_expires_at?: string | null
           created_at?: string
           dedupe_key?: string | null
           entity_id?: string | null
@@ -1499,6 +1502,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      internal_secrets: {
+        Row: {
+          created_at: string
+          name: string
+          rotated_at: string | null
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          rotated_at?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          rotated_at?: string | null
+          value?: string
+        }
+        Relationships: []
       }
       knowledge_articles: {
         Row: {
@@ -2727,6 +2751,7 @@ export type Database = {
       webhook_deliveries: {
         Row: {
           attempt_count: number
+          claim_expires_at: string | null
           created_at: string
           dedupe_key: string | null
           delivered_at: string | null
@@ -2749,6 +2774,7 @@ export type Database = {
         }
         Insert: {
           attempt_count?: number
+          claim_expires_at?: string | null
           created_at?: string
           dedupe_key?: string | null
           delivered_at?: string | null
@@ -2771,6 +2797,7 @@ export type Database = {
         }
         Update: {
           attempt_count?: number
+          claim_expires_at?: string | null
           created_at?: string
           dedupe_key?: string | null
           delivered_at?: string | null
@@ -2822,6 +2849,7 @@ export type Database = {
           expires_at: string | null
           id: string
           is_active: boolean
+          key_version: number
           last4: string
           organization_id: string
           rotated_at: string | null
@@ -2834,6 +2862,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          key_version?: number
           last4: string
           organization_id: string
           rotated_at?: string | null
@@ -2846,6 +2875,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          key_version?: number
           last4?: string
           organization_id?: string
           rotated_at?: string | null
@@ -3047,6 +3077,7 @@ export type Database = {
         Returns: {
           attempt_count: number
           chain_depth: number
+          claim_expires_at: string | null
           created_at: string
           dedupe_key: string | null
           entity_id: string | null
@@ -3150,6 +3181,7 @@ export type Database = {
         Args: { _limit?: number }
         Returns: {
           attempt_count: number
+          claim_expires_at: string | null
           created_at: string
           dedupe_key: string | null
           delivered_at: string | null
@@ -3176,6 +3208,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      webhook_deliveries_recover_stale: {
+        Args: { _older_than_seconds?: number }
+        Returns: number
       }
       webhook_endpoint_record_result: {
         Args: { _endpoint: string; _error?: string; _success: boolean }

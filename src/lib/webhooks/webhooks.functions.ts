@@ -19,10 +19,12 @@ async function requireManager(ctx: { supabase: any; userId: string }, orgId: str
   return role;
 }
 
-function normalizeUrl(url: string): string {
-  const u = new URL(url);
-  if (!["https:", "http:"].includes(u.protocol)) throw new Error("URL must be http(s)");
-  return u.toString();
+async function normalizeUrl(url: string): Promise<string> {
+  const { validateWebhookUrl } = await import("./url-guard.server");
+  // Production posture: HTTPS-only. HTTP is allowed only in non-production
+  // environments so developers can point at ngrok/http tunnels locally.
+  const allowHttp = (process.env.NODE_ENV ?? "").toLowerCase() !== "production";
+  return validateWebhookUrl(url, { allowHttp });
 }
 
 // ---- List endpoints --------------------------------------------------------
@@ -86,7 +88,7 @@ export const createWebhookEndpoint = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await requireManager(context, data.organization_id);
-    const url = normalizeUrl(data.url);
+    const url = await normalizeUrl(data.url);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { mintWebhookSecret, hashSecret, last4 } = await import("./webhooks.server");
@@ -155,7 +157,7 @@ export const updateWebhookEndpoint = createServerFn({ method: "POST" })
     if (data.name !== undefined) patch.name = data.name;
     if (data.description !== undefined) patch.description = data.description;
     if (data.status !== undefined) patch.status = data.status;
-    if (data.url !== undefined) patch.url = normalizeUrl(data.url);
+    if (data.url !== undefined) patch.url = await normalizeUrl(data.url);
     if (Object.keys(patch).length === 0) return { ok: true };
     const { error } = await context.supabase
       .from("webhook_endpoints")

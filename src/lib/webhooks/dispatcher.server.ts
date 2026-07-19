@@ -153,7 +153,27 @@ export async function processDeliveryBatch(limit = 25): Promise<{
   const admin = supabaseAdmin;
   const { data: rows, error } = await admin.rpc("webhook_deliveries_claim", { _limit: limit });
   if (error) throw error;
-  const deliveries = (rows ?? []) as Array<any>;
+  const claimed = (rows ?? []) as Array<any>;
+
+  // Per-endpoint fairness: process at most PER_ENDPOINT_CAP deliveries per
+  // endpoint per tick, so a single busy endpoint can't starve others.
+  // Excess claims are released back to 'pending' immediately.
+  const PER_ENDPOINT_CAP = 10;
+  const perEp = new Map<string, number>();
+  const deliveries: Array<any> = [];
+  const released: string[] = [];
+  for (const d of claimed) {
+    const n = (perEp.get(d.endpoint_id) ?? 0) + 1;
+    perEp.set(d.endpoint_id, n);
+    if (n <= PER_ENDPOINT_CAP) deliveries.push(d);
+    else released.push(d.id);
+  }
+  if (released.length) {
+    await admin
+      .from("webhook_deliveries")
+      .update({ status: "pending", claim_expires_at: null })
+      .in("id", released);
+  }
 
   let succeeded = 0;
   let failed = 0;
@@ -218,6 +238,7 @@ export async function processDeliveryBatch(limit = 25): Promise<{
           last_response_excerpt: outcome.excerpt,
           last_duration_ms: outcome.duration_ms,
           last_error: null,
+          claim_expires_at: null,
           delivered_at: new Date().toISOString(),
         })
         .eq("id", d.id);
@@ -227,10 +248,15 @@ export async function processDeliveryBatch(limit = 25): Promise<{
       });
       succeeded++;
     } else {
-      const isTerminal = d.attempt_count >= d.max_attempts;
+      // Permanent 4xx (non-retryable) → mark dead immediately regardless of
+      // remaining attempts, so we don't hammer a badly-configured endpoint.
+      const isTerminal = !outcome.retryable || d.attempt_count >= d.max_attempts;
       const nextAt = isTerminal
         ? null
-        : new Date(Date.now() + nextAttemptDelaySeconds(d.attempt_count) * 1000).toISOString();
+        : new Date(
+            Date.now() +
+              nextAttemptDelaySeconds(d.attempt_count, outcome.retry_after_seconds) * 1000,
+          ).toISOString();
       await admin
         .from("webhook_deliveries")
         .update({
@@ -239,6 +265,7 @@ export async function processDeliveryBatch(limit = 25): Promise<{
           last_response_excerpt: outcome.excerpt,
           last_duration_ms: outcome.duration_ms,
           last_error: outcome.error,
+          claim_expires_at: null,
           ...(nextAt ? { next_attempt_at: nextAt } : {}),
         })
         .eq("id", d.id);
