@@ -6,9 +6,23 @@ import { auditApi } from "@/lib/api-v1/audit.server";
 import { clampLimit, decodeCursor, encodeCursor } from "@/lib/api-v1/cursor";
 import { rejectOrgFields, rejectUnknownFields } from "@/lib/api-v1/validate";
 
-const ALLOWED_KINDS = ["customer", "ai", "system"] as const;
+// External API integrations MAY NOT impersonate customers, human agents, or
+// AI. The only accepted `kind` on this endpoint is `system`, meaning the
+// message is authored by an external integration acting on the caller's
+// behalf. Customer replies arrive through channel webhooks; AI messages
+// come from POST /ai/agents/:id/invoke. Internal notes have their own
+// dedicated endpoint that always writes is_internal=true.
+const ALLOWED_KINDS = ["system"] as const;
 type AllowedKind = (typeof ALLOWED_KINDS)[number];
-const ALLOWED = ["body", "kind", "author_name"] as const;
+const ALLOWED = ["body", "author_name"] as const;
+
+// SIDE-EFFECT SEMANTICS
+// This endpoint ONLY records a message row and updates conversation
+// metadata (via existing DB triggers). It does NOT dispatch the message
+// to email, live-chat, or any external channel. Outbound delivery for
+// email/chat happens through their dedicated send paths and is not
+// triggered by an API insert. Sending an external reply from an
+// integration is intentionally out of scope for Stage D.
 
 async function loadConv(id: string, orgId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
