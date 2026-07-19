@@ -66,6 +66,7 @@ import { Route as PortalSlugVerifyRouteImport } from './routes/portal.$slug.veri
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
 import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
+import { Route as ApiPublicHooksAutomationsTickRouteImport } from './routes/api.public.hooks.automations-tick'
 import { Route as ApiPublicHooksWebhooksTickRouteImport } from './routes/api.public.hooks.webhooks-tick'
 import { Route as ApiPublicPortalConversationsRouteImport } from './routes/api.public.portal.conversations'
 import { Route as ApiPublicPortalKnowledgeRouteImport } from './routes/api.public.portal.knowledge'
@@ -380,6 +381,12 @@ const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
   path: '/api/public/email/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksAutomationsTickRoute =
+  ApiPublicHooksAutomationsTickRouteImport.update({
+    id: '/api/public/hooks/automations-tick',
+    path: '/api/public/hooks/automations-tick',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksWebhooksTickRoute =
   ApiPublicHooksWebhooksTickRouteImport.update({
     id: '/api/public/hooks/webhooks-tick',
@@ -594,6 +601,7 @@ export interface FileRoutesByFullPath {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/automations-tick': typeof ApiPublicHooksAutomationsTickRoute
   '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
@@ -679,6 +687,7 @@ export interface FileRoutesByTo {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/automations-tick': typeof ApiPublicHooksAutomationsTickRoute
   '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
@@ -767,6 +776,7 @@ export interface FileRoutesById {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/automations-tick': typeof ApiPublicHooksAutomationsTickRoute
   '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
@@ -856,6 +866,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/automations-tick'
     | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
@@ -941,6 +952,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/automations-tick'
     | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
@@ -1028,6 +1040,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/automations-tick'
     | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
@@ -1080,6 +1093,7 @@ export interface RootRouteChildren {
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatSessionRoute: typeof ApiPublicChatSessionRoute
   ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
+  ApiPublicHooksAutomationsTickRoute: typeof ApiPublicHooksAutomationsTickRoute
   ApiPublicHooksWebhooksTickRoute: typeof ApiPublicHooksWebhooksTickRoute
   ApiPublicPortalConversationsRoute: typeof ApiPublicPortalConversationsRouteWithChildren
   ApiPublicPortalKnowledgeRoute: typeof ApiPublicPortalKnowledgeRouteWithChildren
@@ -1493,6 +1507,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/email/inbound'
       fullPath: '/api/public/email/inbound'
       preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/automations-tick': {
+      id: '/api/public/hooks/automations-tick'
+      path: '/api/public/hooks/automations-tick'
+      fullPath: '/api/public/hooks/automations-tick'
+      preLoaderRoute: typeof ApiPublicHooksAutomationsTickRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/webhooks-tick': {
@@ -1995,6 +2016,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatSessionRoute: ApiPublicChatSessionRoute,
   ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
+  ApiPublicHooksAutomationsTickRoute: ApiPublicHooksAutomationsTickRoute,
   ApiPublicHooksWebhooksTickRoute: ApiPublicHooksWebhooksTickRoute,
   ApiPublicPortalConversationsRoute:
     ApiPublicPortalConversationsRouteWithChildren,
