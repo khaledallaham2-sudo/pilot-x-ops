@@ -42,9 +42,17 @@ function isPrivateIPv6(host: string): boolean {
   if (h === "::" || h === "::1") return true;
   if (h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) return true; // link-local + ULA
   if (h.startsWith("ff")) return true; // multicast
-  // IPv4-mapped: ::ffff:a.b.c.d
+  // IPv4-mapped dotted: ::ffff:a.b.c.d
   const mapped = h.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
   if (mapped && isPrivateIPv4(mapped[1])) return true;
+  // IPv4-mapped hex form: ::ffff:XXXX:YYYY (Node URL normalizes to this)
+  const mappedHex = h.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (mappedHex) {
+    const hi = parseInt(mappedHex[1], 16);
+    const lo = parseInt(mappedHex[2], 16);
+    const dotted = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+    if (isPrivateIPv4(dotted)) return true;
+  }
   return false;
 }
 
