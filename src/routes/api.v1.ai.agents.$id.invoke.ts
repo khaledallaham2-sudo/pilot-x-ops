@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/v1/ai/agents/$id/invoke")({
               }
             }
           }
-          return body as Body;
+          return body as unknown as Body;
         },
       }, async (ctx) => {
         const agentId = ctx.params.id;
@@ -116,29 +116,31 @@ Respond with STRICT JSON: {"reply": string, "confidence": number 0..1}`;
 
         // Record usage (billable). Insert once — idempotency wrapper prevents
         // replays from double-charging via cached response reuse.
-        const cost = estimateCost(result.model, result.input_tokens, result.output_tokens);
+        const inTok = result.input_tokens ?? 0;
+        const outTok = result.output_tokens ?? 0;
+        const cost = estimateCost(result.model, inTok, outTok);
         const { data: interaction } = await supabaseAdmin.from("ai_interactions").insert({
           organization_id: ctx.auth.organizationId,
           agent_id: agentId, conversation_id: ctx.body.conversation_id ?? null,
-          kind: "api_invoke", model: result.model,
+          kind: "api_invoke" as any, model: result.model,
           input_summary: query.slice(0, 300), output: reply.slice(0, 4000),
           confidence, latency_ms: latency,
-          input_tokens: result.input_tokens, output_tokens: result.output_tokens,
+          input_tokens: inTok, output_tokens: outTok,
           estimated_cost: cost,
           knowledge_source_ids: chunks.map((c: any) => c.knowledge_source_id).filter(Boolean),
           knowledge_article_ids: chunks.map((c: any) => c.knowledge_article_id).filter(Boolean),
-        }).select("id").maybeSingle();
+        } as any).select("id").maybeSingle();
 
         if (interaction?.id) {
           await supabaseAdmin.from("ai_usage_records").insert({
             organization_id: ctx.auth.organizationId,
             agent_id: agentId, conversation_id: ctx.body.conversation_id ?? null,
-            interaction_id: interaction.id, interaction_type: "api_invoke",
+            interaction_id: interaction.id, interaction_type: "api_invoke" as any,
             model: result.model,
-            input_tokens: result.input_tokens, output_tokens: result.output_tokens,
-            total_tokens: result.input_tokens + result.output_tokens,
+            input_tokens: inTok, output_tokens: outTok,
+            total_tokens: inTok + outTok,
             estimated_cost: cost, latency_ms: latency,
-          });
+          } as any);
         }
 
         void auditApi({
