@@ -624,6 +624,115 @@ export type Database = {
           },
         ]
       }
+      api_key_auth_failures: {
+        Row: {
+          bucket_key: string
+          count: number
+          first_seen_at: string
+          window_start: string
+        }
+        Insert: {
+          bucket_key: string
+          count?: number
+          first_seen_at?: string
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          count?: number
+          first_seen_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      api_key_credentials: {
+        Row: {
+          api_key_id: string
+          created_at: string
+          key_hash: string
+          key_version: number
+        }
+        Insert: {
+          api_key_id: string
+          created_at?: string
+          key_hash: string
+          key_version?: number
+        }
+        Update: {
+          api_key_id?: string
+          created_at?: string
+          key_hash?: string
+          key_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_credentials_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: true
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          key_hint: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          organization_id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          scopes: string[]
+          status: Database["public"]["Enums"]["api_key_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hint: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          organization_id: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
+          status?: Database["public"]["Enums"]["api_key_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hint?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          organization_id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
+          status?: Database["public"]["Enums"]["api_key_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -3044,6 +3153,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_key_active_count: { Args: { _org: string }; Returns: number }
+      api_key_auth_failure_bump: {
+        Args: { _bucket: string; _window_seconds?: number }
+        Returns: number
+      }
+      api_key_auth_failures_prune: { Args: never; Returns: undefined }
+      api_key_touch_last_used: { Args: { _id: string }; Returns: undefined }
       can_manage_ai: { Args: { _org: string; _user: string }; Returns: boolean }
       create_organization: {
         Args: {
@@ -3237,6 +3353,7 @@ export type Database = {
         | "classification"
         | "playground"
         | "embedding"
+      api_key_status: "active" | "revoked"
       automation_status: "draft" | "active" | "paused"
       channel_account_status:
         | "draft"
@@ -3471,6 +3588,7 @@ export const Constants = {
         "playground",
         "embedding",
       ],
+      api_key_status: ["active", "revoked"],
       automation_status: ["draft", "active", "paused"],
       channel_account_status: [
         "draft",
