@@ -34,6 +34,7 @@ import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTasksRouteImport } from './routes/app.tasks'
 import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as AppTicketsRouteImport } from './routes/app.tickets'
+import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
 import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as WidgetEmbedRouteImport } from './routes/widget.embed'
 import { Route as ApiPublicWidgetDotjsRouteImport } from './routes/api.public.widget[.]js'
@@ -50,6 +51,7 @@ import { Route as PortalSlugVerifyRouteImport } from './routes/portal.$slug.veri
 import { Route as ApiPublicChatMessagesRouteImport } from './routes/api.public.chat.messages'
 import { Route as ApiPublicChatSessionRouteImport } from './routes/api.public.chat.session'
 import { Route as ApiPublicEmailInboundRouteImport } from './routes/api.public.email.inbound'
+import { Route as ApiPublicHooksWebhooksTickRouteImport } from './routes/api.public.hooks.webhooks-tick'
 import { Route as ApiPublicPortalConversationsRouteImport } from './routes/api.public.portal.conversations'
 import { Route as ApiPublicPortalKnowledgeRouteImport } from './routes/api.public.portal.knowledge'
 import { Route as ApiPublicPortalLogoutRouteImport } from './routes/api.public.portal.logout'
@@ -193,6 +195,11 @@ const AppTicketsRoute = AppTicketsRouteImport.update({
   path: '/tickets',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWebhooksRoute = AppWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => AppRoute,
+} as any)
 const PortalSlugRoute = PortalSlugRouteImport.update({
   id: '/portal/$slug',
   path: '/portal/$slug',
@@ -273,6 +280,12 @@ const ApiPublicEmailInboundRoute = ApiPublicEmailInboundRouteImport.update({
   path: '/api/public/email/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksWebhooksTickRoute =
+  ApiPublicHooksWebhooksTickRouteImport.update({
+    id: '/api/public/hooks/webhooks-tick',
+    path: '/api/public/hooks/webhooks-tick',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPortalConversationsRoute =
   ApiPublicPortalConversationsRouteImport.update({
     id: '/api/public/portal/conversations',
@@ -394,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
@@ -411,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
@@ -453,6 +468,7 @@ export interface FileRoutesByTo {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app': typeof AppIndexRoute
@@ -470,6 +486,7 @@ export interface FileRoutesByTo {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
@@ -514,6 +531,7 @@ export interface FileRoutesById {
   '/app/tasks': typeof AppTasksRoute
   '/app/team': typeof AppTeamRoute
   '/app/tickets': typeof AppTicketsRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/portal/$slug': typeof PortalSlugRouteWithChildren
   '/widget/embed': typeof WidgetEmbedRoute
   '/app/': typeof AppIndexRoute
@@ -531,6 +549,7 @@ export interface FileRoutesById {
   '/api/public/chat/messages': typeof ApiPublicChatMessagesRoute
   '/api/public/chat/session': typeof ApiPublicChatSessionRoute
   '/api/public/email/inbound': typeof ApiPublicEmailInboundRoute
+  '/api/public/hooks/webhooks-tick': typeof ApiPublicHooksWebhooksTickRoute
   '/api/public/portal/conversations': typeof ApiPublicPortalConversationsRouteWithChildren
   '/api/public/portal/knowledge': typeof ApiPublicPortalKnowledgeRouteWithChildren
   '/api/public/portal/logout': typeof ApiPublicPortalLogoutRoute
@@ -576,6 +595,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app/'
@@ -593,6 +613,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
@@ -635,6 +656,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app'
@@ -652,6 +674,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
@@ -695,6 +718,7 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/team'
     | '/app/tickets'
+    | '/app/webhooks'
     | '/portal/$slug'
     | '/widget/embed'
     | '/app/'
@@ -712,6 +736,7 @@ export interface FileRouteTypes {
     | '/api/public/chat/messages'
     | '/api/public/chat/session'
     | '/api/public/email/inbound'
+    | '/api/public/hooks/webhooks-tick'
     | '/api/public/portal/conversations'
     | '/api/public/portal/knowledge'
     | '/api/public/portal/logout'
@@ -747,6 +772,7 @@ export interface RootRouteChildren {
   ApiPublicChatMessagesRoute: typeof ApiPublicChatMessagesRoute
   ApiPublicChatSessionRoute: typeof ApiPublicChatSessionRoute
   ApiPublicEmailInboundRoute: typeof ApiPublicEmailInboundRoute
+  ApiPublicHooksWebhooksTickRoute: typeof ApiPublicHooksWebhooksTickRoute
   ApiPublicPortalConversationsRoute: typeof ApiPublicPortalConversationsRouteWithChildren
   ApiPublicPortalKnowledgeRoute: typeof ApiPublicPortalKnowledgeRouteWithChildren
   ApiPublicPortalLogoutRoute: typeof ApiPublicPortalLogoutRoute
@@ -936,6 +962,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTicketsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/webhooks': {
+      id: '/app/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/webhooks'
+      preLoaderRoute: typeof AppWebhooksRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/portal/$slug': {
       id: '/portal/$slug'
       path: '/portal/$slug'
@@ -1046,6 +1079,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/email/inbound'
       fullPath: '/api/public/email/inbound'
       preLoaderRoute: typeof ApiPublicEmailInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/webhooks-tick': {
+      id: '/api/public/hooks/webhooks-tick'
+      path: '/api/public/hooks/webhooks-tick'
+      fullPath: '/api/public/hooks/webhooks-tick'
+      preLoaderRoute: typeof ApiPublicHooksWebhooksTickRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/portal/conversations': {
@@ -1200,6 +1240,7 @@ interface AppRouteChildren {
   AppTasksRoute: typeof AppTasksRoute
   AppTeamRoute: typeof AppTeamRoute
   AppTicketsRoute: typeof AppTicketsRoute
+  AppWebhooksRoute: typeof AppWebhooksRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -1219,6 +1260,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTasksRoute: AppTasksRoute,
   AppTeamRoute: AppTeamRoute,
   AppTicketsRoute: AppTicketsRoute,
+  AppWebhooksRoute: AppWebhooksRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
@@ -1347,6 +1389,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicChatMessagesRoute: ApiPublicChatMessagesRoute,
   ApiPublicChatSessionRoute: ApiPublicChatSessionRoute,
   ApiPublicEmailInboundRoute: ApiPublicEmailInboundRoute,
+  ApiPublicHooksWebhooksTickRoute: ApiPublicHooksWebhooksTickRoute,
   ApiPublicPortalConversationsRoute:
     ApiPublicPortalConversationsRouteWithChildren,
   ApiPublicPortalKnowledgeRoute: ApiPublicPortalKnowledgeRouteWithChildren,
