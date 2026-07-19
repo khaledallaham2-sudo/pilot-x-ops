@@ -1380,6 +1380,74 @@ export type Database = {
           },
         ]
       }
+      event_outbox: {
+        Row: {
+          attempt_count: number
+          chain_depth: number
+          created_at: string
+          dedupe_key: string | null
+          entity_id: string | null
+          entity_type: string
+          event_type: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          organization_id: string
+          origin: string
+          origin_actor_id: string | null
+          origin_automation_run_id: string | null
+          payload: Json
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          attempt_count?: number
+          chain_depth?: number
+          created_at?: string
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type: string
+          event_type: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          organization_id: string
+          origin?: string
+          origin_actor_id?: string | null
+          origin_automation_run_id?: string | null
+          payload?: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempt_count?: number
+          chain_depth?: number
+          created_at?: string
+          dedupe_key?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          event_type?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          organization_id?: string
+          origin?: string
+          origin_actor_id?: string | null
+          origin_automation_run_id?: string | null
+          payload?: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_outbox_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inbound_email_events: {
         Row: {
           channel_account_id: string | null
@@ -2715,6 +2783,49 @@ export type Database = {
           _website?: string
         }
         Returns: string
+      }
+      emit_event: {
+        Args: {
+          _chain_depth?: number
+          _dedupe_key?: string
+          _entity_id: string
+          _entity_type: string
+          _event_type: string
+          _org: string
+          _origin?: string
+          _origin_actor_id?: string
+          _origin_automation_run_id?: string
+          _payload?: Json
+        }
+        Returns: string
+      }
+      event_outbox_claim: {
+        Args: { _limit?: number }
+        Returns: {
+          attempt_count: number
+          chain_depth: number
+          created_at: string
+          dedupe_key: string | null
+          entity_id: string | null
+          entity_type: string
+          event_type: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          organization_id: string
+          origin: string
+          origin_actor_id: string | null
+          origin_automation_run_id: string | null
+          payload: Json
+          processed_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "event_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_org_role: {
         Args: {
