@@ -15,8 +15,8 @@ function Landing() {
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#product" className="hover:text-foreground transition-colors">Product</a>
             <a href="#agents" className="hover:text-foreground transition-colors">AI Agents</a>
-            <a href="#inbox" className="hover:text-foreground transition-colors">Inbox</a>
-            <a href="#automation" className="hover:text-foreground transition-colors">Automation</a>
+            <a href="#product" className="hover:text-foreground transition-colors">Inbox</a>
+            <a href="#product" className="hover:text-foreground transition-colors">Automation</a>
             <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
@@ -43,7 +43,7 @@ function Landing() {
           </p>
           <div className="mt-10 flex items-center justify-center gap-3">
             <Link to="/signup"><Button size="lg" className="h-11 px-5 gap-2">Start free <ArrowRight className="h-4 w-4" /></Button></Link>
-            <Link to="/app"><Button size="lg" variant="outline" className="h-11 px-5">See a live demo</Button></Link>
+            <Link to="/signup"><Button size="lg" variant="outline" className="h-11 px-5">See a live demo</Button></Link>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">Free 14-day trial · No credit card required</p>
         </div>
