@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Plus, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { initialsOf, relativeTime } from "@/lib/format";
+import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
 
 export const Route = createFileRoute("/app/customers")({
   head: () => ({ meta: [{ title: "Customers — OpsPilot" }] }),
