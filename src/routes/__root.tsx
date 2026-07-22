@@ -5,6 +5,7 @@ import appCss from "../styles.css?url";
 import { ThemeProvider } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
+import { OpsPilotChatLauncher } from "@/components/opspilot-chat-launcher";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -53,6 +54,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <Outlet />
+          <OpsPilotChatLauncher />
           <Toaster />
         </AuthProvider>
       </ThemeProvider>

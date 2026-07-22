@@ -88,7 +88,7 @@ export async function respondToVisitorMessage(opts: {
       .select("status")
       .eq("id", conv.channel_account_id)
       .maybeSingle();
-    if (!ca || ca.status !== "connected") return { skipped: "channel_disabled" };
+    if (!ca || ca.status !== "active") return { skipped: "channel_disabled" };
   }
 
   // Load agent (channel-configured or default active)

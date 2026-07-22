@@ -45,7 +45,7 @@ export const Route = createFileRoute("/api/public/chat/session")({
         if (widgetErr || !widget) return jsonCors({ error: "Invalid public key" }, { status: 404 });
         if (!widget.enabled) return jsonCors({ error: "Widget disabled" }, { status: 403 });
         const channel = (widget as any).channel_account as { id: string; name: string; organization_id: string; ai_mode: string | null; ai_agent_id: string | null; status: string } | null;
-        if (!channel || channel.status !== "connected") return jsonCors({ error: "Widget unavailable" }, { status: 403 });
+        if (!channel || channel.status !== "active") return jsonCors({ error: "Widget unavailable" }, { status: 403 });
         if (!isOriginAllowed(origin, widget.allowed_domains)) {
           return jsonCors({ error: "Origin not allowed" }, { status: 403 });
         }
