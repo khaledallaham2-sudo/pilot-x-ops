@@ -133,7 +133,14 @@ export async function getCurrentPeriodUsage(
   const db = deps.db ?? supabaseAdmin;
   if (kind === "counter") {
     const { data, error } = await db.rpc("billing_usage_current_period", { _org: orgId, _metric: metric });
-    if (error) throw error;
+    if (error) {
+      // Fail-safe: if the usage RPC errors (missing function, permission
+      // issue, transient DB error), treat current usage as 0 rather than
+      // crashing the caller. This prevents billing-infra hiccups from
+      // turning every API request into a 500.
+      console.error("[billing.usage] getCurrentPeriodUsage RPC failed:", (error as any)?.message ?? error);
+      return 0;
+    }
     return typeof data === "number" ? data : Number(data ?? 0);
   }
   return computeGauge(orgId, metric, db);

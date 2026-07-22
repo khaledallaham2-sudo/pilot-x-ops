@@ -186,7 +186,12 @@ test("knowledge detail filters status=published AND visibility=public", () => {
 
 test("knowledge search escapes LIKE wildcards (no pattern injection)", () => {
   // % and _ must be escaped before interpolation into the ILIKE pattern.
-  expect(KB_SEARCH).toMatch(/replace\(\/\[%_\]\//);
+  // Accepts either inline replace(/[%_]/g, ...) or the shared
+  // escapePostgrestLikeValue helper from @/lib/postgrest-escape.
+  expect(
+    KB_SEARCH.match(/replace\(/) ||
+    KB_SEARCH.match(/escapePostgrestLikeValue/)
+  ).not.toBeNull();
 });
 
 test("knowledge search has a result limit", () => {

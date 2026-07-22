@@ -86,7 +86,9 @@ export function withApi<TBody = unknown>(
             ...(err.metric ? { "x-billing-metric": err.metric } : {}),
           });
         }
-        throw err;
+        // Billing-infra failures (RPC errors, connection issues, etc.) should
+        // not hard-block API requests. Log and continue instead of returning 500.
+        console.error("[billing] assertUsageLimit threw non-BillingError:", (err as Error)?.message ?? err);
       }
 
       // 3. BODY
