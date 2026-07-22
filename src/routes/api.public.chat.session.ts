@@ -114,6 +114,7 @@ export const Route = createFileRoute("/api/public/chat/session")({
           .single();
         if (cErr || !conv) return jsonCors({ error: "Could not create conversation" }, { status: 500 });
 
+        await ensureWidgetSecret(channel.id, channel.organization_id);
         const token = await mintWidgetToken({ v: visitor.id, c: conv.id, o: channel.organization_id, a: channel.id });
         const { data: session } = await supabaseAdmin.from("visitor_sessions").insert({
           organization_id: channel.organization_id,
