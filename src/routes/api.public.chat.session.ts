@@ -39,12 +39,12 @@ export const Route = createFileRoute("/api/public/chat/session")({
         // Resolve widget by public key
         const { data: widget, error: widgetErr } = await supabaseAdmin
           .from("chat_widget_settings")
-          .select("*, channel_account:channel_accounts(id, name, organization_id, ai_mode, ai_agent_id, status)")
+          .select("*, channel_account:channel_accounts(id, name, organization_id, default_ai_mode, default_agent_id, status)")
           .eq("public_key", parsed.data.publicKey)
           .maybeSingle();
         if (widgetErr || !widget) return jsonCors({ error: "Invalid public key" }, { status: 404 });
         if (!widget.enabled) return jsonCors({ error: "Widget disabled" }, { status: 403 });
-        const channel = (widget as any).channel_account as { id: string; name: string; organization_id: string; ai_mode: string | null; ai_agent_id: string | null; status: string } | null;
+        const channel = (widget as any).channel_account as { id: string; name: string; organization_id: string; default_ai_mode: string | null; default_agent_id: string | null; status: string } | null;
         if (!channel || channel.status !== "active") return jsonCors({ error: "Widget unavailable" }, { status: 403 });
         if (!isOriginAllowed(origin, widget.allowed_domains)) {
           return jsonCors({ error: "Origin not allowed" }, { status: 403 });
