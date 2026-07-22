@@ -1,11 +1,14 @@
 // Escape user-supplied text before interpolating it into a PostgREST
-// `.or()` / `.filter()` value. PostgREST treats commas, parentheses, and
-// quotes as control characters that split OR clauses; SQL LIKE treats %,
-// _, and \ as wildcards. Wrapping the value in double quotes lets
-// PostgREST take it literally, and doubling embedded quotes/backslashes
-// keeps the wrapping intact.
+// `.or()` filter value. PostgREST treats commas, parentheses, and quotes
+// as control characters that can split or extend the OR clause. Wrapping
+// the value in double quotes forces PostgREST to take it literally;
+// embedded quotes and backslashes are escaped so the wrapping stays
+// intact. LIKE wildcards (%/_) are also escaped so a user searching for
+// them does not accidentally match everything.
 export function escapePostgrestLikeValue(input: string): string {
-  const likeSafe = input.replace(/\\/g, "\\\\").replace(/[%_]/g, (m) => "\\" + m);
-  const quoted = likeSafe.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  return `"${quoted}"`;
+  const likeEscaped = input
+    .replace(/\\/g, "\\\\")
+    .replace(/[%_]/g, (m) => "\\" + m);
+  const quoteEscaped = likeEscaped.replace(/"/g, '\\"');
+  return `"${quoteEscaped}"`;
 }
