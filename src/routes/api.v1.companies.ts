@@ -5,6 +5,7 @@ import { companyRepr } from "@/lib/api-v1/repr";
 import { auditApi } from "@/lib/api-v1/audit.server";
 import { clampLimit, decodeCursor, encodeCursor } from "@/lib/api-v1/cursor";
 import { rejectOrgFields, rejectUnknownFields } from "@/lib/api-v1/validate";
+import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
 
 const ALLOWED = ["name", "domain", "industry", "size", "website", "notes"] as const;
 
