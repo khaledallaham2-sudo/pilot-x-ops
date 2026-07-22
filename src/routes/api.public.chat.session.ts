@@ -2,7 +2,7 @@
 // Body: { publicKey: string, visitor?: { name?: string; email?: string }, existingToken?: string, pageUrl?: string, referrer?: string }
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { WIDGET_CORS_HEADERS, jsonCors, mintWidgetToken, tokenHash, verifyWidgetToken, isOriginAllowed } from "@/lib/chat/widget.server";
+import { WIDGET_CORS_HEADERS, jsonCors, mintWidgetToken, tokenHash, verifyWidgetToken, isOriginAllowed, ensureWidgetSecret } from "@/lib/chat/widget.server";
 
 const BodySchema = z.object({
   publicKey: z.string().min(8).max(200),
@@ -39,13 +39,13 @@ export const Route = createFileRoute("/api/public/chat/session")({
         // Resolve widget by public key
         const { data: widget, error: widgetErr } = await supabaseAdmin
           .from("chat_widget_settings")
-          .select("*, channel_account:channel_accounts(id, name, organization_id, ai_mode, ai_agent_id, status)")
+          .select("*, channel_account:channel_accounts(id, name, organization_id, default_ai_mode, default_agent_id, status)")
           .eq("public_key", parsed.data.publicKey)
           .maybeSingle();
         if (widgetErr || !widget) return jsonCors({ error: "Invalid public key" }, { status: 404 });
         if (!widget.enabled) return jsonCors({ error: "Widget disabled" }, { status: 403 });
-        const channel = (widget as any).channel_account as { id: string; name: string; organization_id: string; ai_mode: string | null; ai_agent_id: string | null; status: string } | null;
-        if (!channel || channel.status !== "connected") return jsonCors({ error: "Widget unavailable" }, { status: 403 });
+        const channel = (widget as any).channel_account as { id: string; name: string; organization_id: string; default_ai_mode: string | null; default_agent_id: string | null; status: string } | null;
+        if (!channel || channel.status !== "active") return jsonCors({ error: "Widget unavailable" }, { status: 403 });
         if (!isOriginAllowed(origin, widget.allowed_domains)) {
           return jsonCors({ error: "Origin not allowed" }, { status: 403 });
         }
@@ -102,8 +102,8 @@ export const Route = createFileRoute("/api/public/chat/session")({
             channel: "live_chat",
             channel_account_id: channel.id,
             visitor_id: visitor.id,
-            ai_agent_id: channel.ai_agent_id,
-            ai_mode: (channel.ai_mode as any) ?? "human_only",
+            ai_agent_id: channel.default_agent_id,
+            ai_mode: (channel.default_ai_mode as any) ?? "human_only",
             status: "open",
             priority: "normal",
             subject: widget.welcome_title ?? "New chat",
@@ -114,6 +114,7 @@ export const Route = createFileRoute("/api/public/chat/session")({
           .single();
         if (cErr || !conv) return jsonCors({ error: "Could not create conversation" }, { status: 500 });
 
+        await ensureWidgetSecret(channel.id, channel.organization_id);
         const token = await mintWidgetToken({ v: visitor.id, c: conv.id, o: channel.organization_id, a: channel.id });
         const { data: session } = await supabaseAdmin.from("visitor_sessions").insert({
           organization_id: channel.organization_id,

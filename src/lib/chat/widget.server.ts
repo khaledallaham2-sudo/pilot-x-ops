@@ -16,7 +16,7 @@
 //
 // A secret for Widget A cannot forge tokens for Widget B because signing
 // requires Widget B's secret, which is never exposed outside the server.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 
 export type WidgetToken = {
   v: string; // visitor id
@@ -324,6 +324,5 @@ export function timingSafeStringEqual(a: string, b: string): boolean {
 // ---- tiny RNG helper (avoid importing node:crypto in too many places) --
 
 function cryptoRandomBytes(n: number): Buffer {
-  const { randomBytes } = require("node:crypto");
   return randomBytes(n);
 }
