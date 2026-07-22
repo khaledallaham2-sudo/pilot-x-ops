@@ -51,7 +51,7 @@ function InboxPage() {
       else if (filter === "resolved") query = query.eq("status", "resolved");
       else if (filter === "closed") query = query.eq("status", "closed");
       else query = query.in("status", ["open", "pending"]);
-      if (q) query = query.or(`subject.ilike.%${q}%,last_message_preview.ilike.%${q}%`);
+      if (q) { const s = escapePostgrestLikeValue(`%${q}%`); query = query.or(`subject.ilike.${s},last_message_preview.ilike.${s}`); }
       const { data, error } = await query;
       if (error) throw error;
       return data ?? [];
