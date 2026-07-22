@@ -6,6 +6,7 @@ import { auditApi } from "@/lib/api-v1/audit.server";
 import { clampLimit, decodeCursor, encodeCursor } from "@/lib/api-v1/cursor";
 import { belongsToOrg } from "@/lib/api-v1/refs.server";
 import { rejectUnknownFields, rejectOrgFields } from "@/lib/api-v1/validate";
+import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
 
 const ALLOWED_CREATE = ["name", "email", "phone", "location", "company_id", "notes"] as const;
 
