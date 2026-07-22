@@ -324,6 +324,5 @@ export function timingSafeStringEqual(a: string, b: string): boolean {
 // ---- tiny RNG helper (avoid importing node:crypto in too many places) --
 
 function cryptoRandomBytes(n: number): Buffer {
-  const { randomBytes } = require("node:crypto");
   return randomBytes(n);
 }
