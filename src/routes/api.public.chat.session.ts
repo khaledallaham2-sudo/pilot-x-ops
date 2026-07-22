@@ -2,7 +2,7 @@
 // Body: { publicKey: string, visitor?: { name?: string; email?: string }, existingToken?: string, pageUrl?: string, referrer?: string }
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { WIDGET_CORS_HEADERS, jsonCors, mintWidgetToken, tokenHash, verifyWidgetToken, isOriginAllowed } from "@/lib/chat/widget.server";
+import { WIDGET_CORS_HEADERS, jsonCors, mintWidgetToken, tokenHash, verifyWidgetToken, isOriginAllowed, ensureWidgetSecret } from "@/lib/chat/widget.server";
 
 const BodySchema = z.object({
   publicKey: z.string().min(8).max(200),
