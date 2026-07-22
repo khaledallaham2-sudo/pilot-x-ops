@@ -6,6 +6,7 @@ import { auditApi } from "@/lib/api-v1/audit.server";
 import { clampLimit, decodeCursor, encodeCursor } from "@/lib/api-v1/cursor";
 import { belongsToOrg } from "@/lib/api-v1/refs.server";
 import { rejectUnknownFields, rejectOrgFields } from "@/lib/api-v1/validate";
+import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
 
 const ALLOWED_CREATE = ["name", "email", "phone", "location", "company_id", "notes"] as const;
 
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/api/v1/customers")({
           .order("created_at", { ascending: false }).order("id", { ascending: false })
           .limit(limit + 1);
         if (cursor) q = q.or(`created_at.lt.${cursor.t},and(created_at.eq.${cursor.t},id.lt.${cursor.i})`);
-        if (search) q = q.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`);
+        if (search) { const s = escapePostgrestLikeValue(`%${search}%`); q = q.or(`full_name.ilike.${s},email.ilike.${s}`); }
         const { data, error } = await q;
         if (error) return apiError(500, "internal_error", "Failed to list customers");
         const rows = (data ?? []) as any[];

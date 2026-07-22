@@ -21,8 +21,8 @@ export const Route = createFileRoute("/api/public/portal/knowledge/search")({
         // Use ILIKE across safe columns; falls through to FTS index when
         // Postgres planner picks it up. Restricted to public + published — the
         // partial FTS index enforces this too.
-        const safeQ = q.replace(/[%_]/g, (m) => "\\" + m);
-        const pattern = `%${safeQ}%`;
+        const { escapePostgrestLikeValue } = await import("@/lib/postgrest-escape");
+        const pattern = escapePostgrestLikeValue(`%${q}%`);
         const { data: articles } = await supabaseAdmin
           .from("knowledge_articles")
           .select("id, title, slug, excerpt, updated_at")
