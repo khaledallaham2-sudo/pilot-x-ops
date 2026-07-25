@@ -7,6 +7,7 @@ import {
   clientIp, consumeRate, hashIp, hashToken, json, magicLinkTtlSeconds,
   mintToken, sendMagicLinkEmail,
 } from "@/lib/portal/portal.server";
+import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
 
 const BodySchema = z.object({
   slug: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/i),
@@ -44,11 +45,12 @@ export const Route = createFileRoute("/api/public/portal/magic-link/request")({
         if (!portal || !portal.enabled) return json(GENERIC);
 
         // Look up a customer with this email in this org (case-insensitive).
+        // Escape LIKE wildcards so '_' / '%' in the address can't act as a pattern.
         const { data: customer } = await supabaseAdmin
           .from("customers")
           .select("id, email, full_name")
           .eq("organization_id", portal.organization_id)
-          .ilike("email", emailNorm)
+          .ilike("email", escapePostgrestLikeValue(emailNorm))
           .limit(1)
           .maybeSingle();
 

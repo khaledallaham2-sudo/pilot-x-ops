@@ -74,7 +74,7 @@ export async function getPortalTicket(session: Session, ticketId: string) {
   if (!ticket) return null;
   const { data: comments } = await supabaseAdmin
     .from("ticket_comments")
-    .select("id, body, created_at, author_user_id")
+    .select("id, body, created_at")
     .eq("ticket_id", ticket.id)
     .eq("organization_id", session.organizationId)
     .eq("visibility", "customer")

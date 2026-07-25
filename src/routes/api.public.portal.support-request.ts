@@ -68,7 +68,7 @@ export const Route = createFileRoute("/api/public/portal/support-request")({
         } as never);
 
         // 3) Ticket
-        const { data: ticket } = await supabaseAdmin
+        const { data: ticket, error: tErr } = await supabaseAdmin
           .from("tickets")
           .insert({
             organization_id: session.organizationId,
@@ -82,6 +82,9 @@ export const Route = createFileRoute("/api/public/portal/support-request")({
           } as never)
           .select("id, number")
           .maybeSingle();
+        // Conversation + message already exist, so don't fail the request —
+        // but never report a failed ticket insert as success.
+        if (tErr) console.error("portal support-request: ticket insert failed", tErr.message);
 
         // 4) Fan-out notifications to org owners/admins
         const { data: managers } = await supabaseAdmin
@@ -110,7 +113,7 @@ export const Route = createFileRoute("/api/public/portal/support-request")({
           metadata: { conversation_id: conv.id, ticket_id: ticket?.id ?? null },
         } as never);
 
-        return json({ ok: true, conversationId: conv.id, ticketNumber: ticket?.number ?? null });
+        return json({ ok: true, conversationId: conv.id, ticketNumber: ticket?.number ?? null, ticketCreated: !tErr });
       },
     },
   },

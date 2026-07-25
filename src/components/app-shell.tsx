@@ -240,8 +240,8 @@ function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (
     queryKey: ["cmdk", orgId, q],
     enabled: !!orgId && q.length > 0,
     queryFn: async () => {
-      const { escapePostgrestLikeValue } = await import("@/lib/postgrest-escape");
-      const like = escapePostgrestLikeValue(`%${q}%`);
+      const { escapePostgrestContainsValue } = await import("@/lib/postgrest-escape");
+      const like = escapePostgrestContainsValue(q);
       const [c, co, cv, t] = await Promise.all([
         supabase.from("customers").select("id, full_name, email").eq("organization_id", orgId!).or(`full_name.ilike.${like},email.ilike.${like}`).limit(5),
         supabase.from("companies").select("id, name, domain").eq("organization_id", orgId!).ilike("name", `%${q}%`).limit(5),

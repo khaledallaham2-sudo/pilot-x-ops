@@ -220,12 +220,14 @@ function normalizeStripeSubscription(raw: unknown, env: BillingEnvironment): Nor
 // ---------------------------------------------------------------------------
 // Plan → Stripe price resolution (server-authoritative)
 
-async function resolvePriceId(planCode: string, interval: "month" | "year"): Promise<string> {
+export async function resolvePriceId(planCode: string, interval: "month" | "year"): Promise<string> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: plan, error: planErr } = await supabaseAdmin
     .from("billing_plans")
     .select("id")
     .eq("code", planCode)
+    .eq("status", "active")
+    .eq("is_internal", false)
     .maybeSingle();
   if (planErr) throw new BillingProviderError("provider_error", `plan lookup failed: ${planErr.message}`);
   if (!plan) throw new BillingProviderError("not_found", `plan "${planCode}" not found`);

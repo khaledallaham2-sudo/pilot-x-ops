@@ -77,8 +77,9 @@ export const Route = createFileRoute("/api/public/hooks/webhooks-tick")({
             { headers: { "content-type": "application/json" } },
           );
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "worker error";
-          return new Response(JSON.stringify({ error: msg }), {
+          // Do not echo PostgREST/DB internals to the caller; log detail only.
+          console.error("[webhooks-tick] worker error", err instanceof Error ? err.message : err);
+          return new Response(JSON.stringify({ error: "worker error" }), {
             status: 500,
             headers: { "content-type": "application/json" },
           });

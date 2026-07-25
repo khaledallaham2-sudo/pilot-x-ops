@@ -56,10 +56,18 @@ function BillingPage() {
       });
     },
     onSuccess: (res) => {
-      if (res.url) window.location.href = res.url;
+      if (res.url) {
+        window.location.href = res.url;
+      } else {
+        // Existing subscription was switched in place — no Checkout redirect.
+        toast.success("Plan switch requested — it will apply once Stripe confirms.");
+        qc.invalidateQueries({ queryKey: ["billing-overview", orgId] });
+      }
     },
     onError: (e) => {
       toast.error(e instanceof Error ? e.message : "Failed to start checkout");
+    },
+    onSettled: () => {
       setPending(null);
     },
   });

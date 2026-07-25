@@ -124,12 +124,18 @@ export function withApi<TBody = unknown>(
 
       // 4. IDEMPOTENCY (write endpoints only). Atomic claim/finalize.
       const idemHeader = validIdempotencyKey(request.headers.get("idempotency-key"));
+      // Scope the claim to the concrete resource, not just the route
+      // template: the same key+body sent to /conversations/A and
+      // /conversations/B must claim independently — never replay A's cached
+      // response for B. Params are stable-serialized (sorted keys).
+      const sortedParams = Object.fromEntries(Object.entries(params ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+      const idemEndpoint = `${opts.endpoint} ${JSON.stringify(sortedParams)}`;
       let claimed = false;
       let fingerprint = "";
       if (opts.idempotent && idemHeader) {
-        fingerprint = fingerprintRequest(opts.method, opts.endpoint, bodyRaw);
+        fingerprint = fingerprintRequest(opts.method, idemEndpoint, bodyRaw);
         const claim = await claimIdempotency({
-          key: idemHeader, endpoint: opts.endpoint, auth, fingerprint,
+          key: idemHeader, endpoint: idemEndpoint, auth, fingerprint,
         });
         if (claim.state === "fingerprint_mismatch") {
           return apiError(409, "conflict", "Idempotency-Key was reused with a different payload");
@@ -159,7 +165,7 @@ export function withApi<TBody = unknown>(
         res = await handler(ctx);
       } catch (err) {
         if (claimed) {
-          void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+          void releaseIdempotency({ key: idemHeader!, endpoint: idemEndpoint, auth }).catch(() => {});
         }
         return apiFromThrown(err);
       }
@@ -172,15 +178,15 @@ export function withApi<TBody = unknown>(
             const txt = await cloned.text();
             const parsed = txt ? JSON.parse(txt) : null;
             void finalizeIdempotency({
-              key: idemHeader!, endpoint: opts.endpoint, auth,
+              key: idemHeader!, endpoint: idemEndpoint, auth,
               status: res.status, body: parsed,
             }).catch(() => {});
           } catch {
             // If we can't buffer the body, drop the claim so retries work.
-            void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+            void releaseIdempotency({ key: idemHeader!, endpoint: idemEndpoint, auth }).catch(() => {});
           }
         } else {
-          void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+          void releaseIdempotency({ key: idemHeader!, endpoint: idemEndpoint, auth }).catch(() => {});
         }
       }
 
@@ -192,11 +198,17 @@ export function withApi<TBody = unknown>(
       const usageKey = idemHeader
         ? `api:${idemHeader}`
         : `api:${crypto.randomUUID()}`;
+      // The billing ledger dedupes forever on (org, metric, key), while API
+      // idempotency keys expire after 24h and are scoped per-endpoint — so
+      // namespace the metering key by endpoint + UTC day, otherwise legit
+      // fresh calls (key reused on another endpoint, or after expiry) would
+      // be silently un-metered.
+      const meteredKey = `${usageKey}:${opts.endpoint}:${new Date().toISOString().slice(0, 10)}`;
       if (res.status >= 200 && res.status < 300) {
         void recordUsage({
           orgId: auth.organizationId, metric: "api_requests", quantity: 1,
           sourceType: "api_request", sourceId: null,
-          idempotencyKey: usageKey,
+          idempotencyKey: meteredKey,
           metadata: { endpoint: opts.endpoint, method: opts.method },
         }).catch((e) => console.error("[billing.usage] api_requests metering failed", (e as Error).message));
       }

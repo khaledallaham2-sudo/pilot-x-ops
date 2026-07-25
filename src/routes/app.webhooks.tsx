@@ -133,6 +133,7 @@ export function WebhooksPage() {
         <div>
           {selected ? (
             <EndpointDetail
+              key={selected}
               endpoint={endpoints.find((e: any) => e.id === selected)}
               subscriptions={subsByEp[selected] ?? []}
               secrets={secretsByEp[selected] ?? []}

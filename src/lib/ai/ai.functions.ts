@@ -377,14 +377,58 @@ export const respondAiFirst = createServerFn({ method: "POST" })
     if (!conv) throw new Error("Conversation not found");
     await assertMember(context, conv.organization_id);
 
-    if (conv.ai_paused) return { skipped: "paused" };
-    if (!["ai_first", "fully_automated"].includes(conv.ai_mode ?? "")) return { skipped: "mode" };
+    // ---- Idempotency: one AI reply per source customer message ----
+    // Mirrors the widget path (widget-ai.server.ts): the UNIQUE PK on
+    // ai_response_locks.source_message_id guarantees a single AI reply per
+    // inbound message, even under double-invocation. respondAiFirst is keyed
+    // by conversation, so the lock is taken on the latest customer message.
+    // RLS on ai_response_locks is server-only → use the service-role client.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: sourceMsg } = await supabase
+      .from("messages")
+      .select("id")
+      .eq("conversation_id", conv.id)
+      .eq("kind", "customer")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const lockSourceMessageId = (sourceMsg?.id as string | undefined) ?? null;
+    if (lockSourceMessageId) {
+      const { error: lockErr } = await supabaseAdmin.from("ai_response_locks").insert({
+        source_message_id: lockSourceMessageId,
+        organization_id: conv.organization_id,
+        conversation_id: conv.id,
+        status: "in_flight",
+      } as never);
+      if (lockErr) {
+        // 23505 = unique_violation → another request owns this message. Skip.
+        if (String(lockErr.code ?? lockErr.message ?? "").includes("23505") || /duplicate/i.test(String(lockErr.message ?? ""))) {
+          return { skipped: "duplicate_lock" };
+        }
+        // Other lock failures → record and bail (don't generate AI unguarded).
+        console.error("[respondAiFirst] lock insert failed", lockErr);
+        return { skipped: "lock_error" };
+      }
+    }
+
+    if (conv.ai_paused) {
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", null);
+      return { skipped: "paused" };
+    }
+    if (!["ai_first", "fully_automated"].includes(conv.ai_mode ?? "")) {
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", null);
+      return { skipped: "mode" };
+    }
 
     const agent = await loadAgent(supabase, conv.organization_id, conv.ai_agent_id);
-    if (!agent || agent.status !== "active" || !agent.auto_send_enabled) return { skipped: "agent" };
+    if (!agent || agent.status !== "active" || !agent.auto_send_enabled) {
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", null);
+      return { skipped: "agent" };
+    }
 
     if ((conv.ai_auto_message_count ?? 0) >= (agent.max_messages_before_escalation ?? 5)) {
       await escalate(supabase, userId, conv, agent, "max_messages", "Reached max automated messages");
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", null);
       return { escalated: "max_messages" };
     }
 
@@ -392,6 +436,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
     const kw = classifyKeyword(data.customerMessage);
     if (kw === "human_requested") {
       await escalate(supabase, userId, conv, agent, "human_requested", "Customer asked to speak with a person");
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", null);
       return { escalated: "human_requested" };
     }
 
@@ -412,6 +457,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
       });
     } catch (e: any) {
       await escalate(supabase, userId, conv, agent, "ai_failure", e.message);
+      await markLock(supabaseAdmin, lockSourceMessageId, "failed", null);
       return { escalated: "ai_failure" };
     }
 
@@ -443,6 +489,7 @@ export const respondAiFirst = createServerFn({ method: "POST" })
       if (escalate_reason === "low_confidence") {
         await ensureKnowledgeGap(supabase, conv, data.customerMessage);
       }
+      await markLock(supabaseAdmin, lockSourceMessageId, "completed", interactionId ?? null);
       return { escalated: escalate_reason, interactionId };
     }
 
@@ -466,8 +513,23 @@ export const respondAiFirst = createServerFn({ method: "POST" })
       })
       .eq("id", conv.id);
 
+    await markLock(supabaseAdmin, lockSourceMessageId, "completed", interactionId ?? null);
+
     return { sent: true, interactionId, confidence: parsed.confidence };
   });
+
+// Mark the idempotency lock as completed/failed (mirrors widget-ai.server.ts).
+// No-op when no lock was taken (no persisted customer message to key on).
+async function markLock(supabase: any, sourceMessageId: string | null, status: "completed" | "failed", interactionId: string | null) {
+  if (!sourceMessageId) return;
+  try {
+    await supabase.from("ai_response_locks").update({
+      status,
+      ai_interaction_id: interactionId,
+      completed_at: new Date().toISOString(),
+    }).eq("source_message_id", sourceMessageId);
+  } catch { /* best-effort */ }
+}
 
 async function escalate(
   supabase: any,

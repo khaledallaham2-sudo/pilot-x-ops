@@ -81,8 +81,23 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
           console.error("stripe webhook: event insert failed", insertErr.message);
           return new Response("internal error", { status: 500 });
         }
-        if (!inserted) {
-          return new Response("duplicate", { status: 200 });
+
+        let eventId: string | null = (inserted as any)?.id ?? null;
+        if (!eventId) {
+          // The event row already exists. If the original attempt failed (or
+          // the process died before acting), Stripe's retry must reprocess
+          // the stored event — otherwise it is permanently lost behind the
+          // UNIQUE(provider, provider_event_id) constraint.
+          const { data: existing } = await supabaseAdmin
+            .from("billing_provider_events")
+            .select("id, status")
+            .eq("provider", provider.code)
+            .eq("provider_event_id", verified.providerEventId)
+            .maybeSingle();
+          if (!existing || ((existing as any).status !== "failed" && (existing as any).status !== "received")) {
+            return new Response("duplicate", { status: 200 });
+          }
+          eventId = String((existing as any).id);
         }
 
         if (ACTED_EVENTS.has(verified.eventType)) {
@@ -91,13 +106,13 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
             await supabaseAdmin
               .from("billing_provider_events")
               .update({ processed_at: new Date().toISOString(), status: "processed" } as any)
-              .eq("id", (inserted as any).id);
+              .eq("id", eventId);
           } catch (err) {
             console.error("stripe webhook: handler failed", err);
             await supabaseAdmin
               .from("billing_provider_events")
               .update({ status: "failed", error: err instanceof Error ? err.message : String(err) } as any)
-              .eq("id", (inserted as any).id);
+              .eq("id", eventId);
             // Return 500 so Stripe retries.
             return new Response("handler failed", { status: 500 });
           }
@@ -106,7 +121,7 @@ export const Route = createFileRoute("/api/public/billing/stripe/webhook")({
           await supabaseAdmin
             .from("billing_provider_events")
             .update({ processed_at: new Date().toISOString(), status: "ignored" } as any)
-            .eq("id", (inserted as any).id);
+            .eq("id", eventId);
         }
 
 
@@ -188,16 +203,6 @@ async function upsertSubscription(
     return;
   }
 
-  // Ordering guard: skip if we've already processed a newer event.
-  const { data: current } = await supabaseAdmin
-    .from("organization_subscriptions")
-    .select("last_event_at")
-    .eq("organization_id", organizationId)
-    .maybeSingle();
-  if (current?.last_event_at && new Date(current.last_event_at).getTime() > new Date(verified.occurredAt).getTime()) {
-    return;
-  }
-
   // Resolve plan_id from provider_price_id (server-authoritative). If the
   // price isn't in our catalog we still record the subscription against the
   // organization's current plan to avoid dropping state.
@@ -234,29 +239,28 @@ async function upsertSubscription(
     return;
   }
 
-  await supabaseAdmin
-    .from("organization_subscriptions")
-    .upsert(
-      {
-        organization_id: organizationId,
-        plan_id: planId,
-        provider: providerCode,
-        provider_subscription_id: norm.providerSubscriptionId,
-        provider_customer_id: norm.providerCustomerId,
-        provider_price_id: norm.providerPriceId,
-        provider_environment: norm.environment,
-        status: norm.status,
-        current_period_start: norm.currentPeriodStart,
-        current_period_end: norm.currentPeriodEnd,
-        trial_start: norm.trialStart,
-        trial_end: norm.trialEnd,
-        cancel_at_period_end: norm.cancelAtPeriodEnd,
-        canceled_at: norm.canceledAt,
-        last_event_at: verified.occurredAt,
-        last_event_id: verified.providerEventId,
-        updated_at: new Date().toISOString(),
-      } as any,
-      { onConflict: "organization_id" },
-    );
+  // Ordering guard + upsert in ONE atomic statement: the RPC applies the
+  // write only when the stored last_event_at is not newer than this event,
+  // so concurrent out-of-order Stripe deliveries cannot regress the
+  // mirrored subscription state (the previous SELECT-then-upsert raced).
+  const { error: applyErr } = await supabaseAdmin.rpc("billing_apply_subscription_event", {
+    _org: organizationId,
+    _plan: planId,
+    _provider: providerCode,
+    _provider_subscription_id: norm.providerSubscriptionId,
+    _provider_customer_id: norm.providerCustomerId,
+    _provider_price_id: norm.providerPriceId,
+    _provider_environment: norm.environment,
+    _status: norm.status,
+    _current_period_start: norm.currentPeriodStart,
+    _current_period_end: norm.currentPeriodEnd,
+    _trial_start: norm.trialStart,
+    _trial_end: norm.trialEnd,
+    _cancel_at_period_end: norm.cancelAtPeriodEnd,
+    _canceled_at: norm.canceledAt,
+    _event_at: verified.occurredAt,
+    _event_id: verified.providerEventId,
+  });
+  if (applyErr) throw applyErr;
 
 }

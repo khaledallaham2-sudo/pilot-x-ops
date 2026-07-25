@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { generateReply, transformText, setConversationMode, takeOverConversation, returnToAi, recordDraftOutcome } from "@/lib/ai/ai.functions";
 import { sendEmailReply } from "@/lib/email/email.functions";
-import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
+import { escapePostgrestContainsValue } from "@/lib/postgrest-escape";
 
 
 type FilterKey = "all" | "mine" | "unassigned" | "pending" | "resolved" | "closed";
@@ -51,7 +51,7 @@ function InboxPage() {
       else if (filter === "resolved") query = query.eq("status", "resolved");
       else if (filter === "closed") query = query.eq("status", "closed");
       else query = query.in("status", ["open", "pending"]);
-      if (q) { const s = escapePostgrestLikeValue(`%${q}%`); query = query.or(`subject.ilike.${s},last_message_preview.ilike.${s}`); }
+      if (q) { const s = escapePostgrestContainsValue(q); query = query.or(`subject.ilike.${s},last_message_preview.ilike.${s}`); }
       const { data, error } = await query;
       if (error) throw error;
       return data ?? [];

@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PortalShell, type PortalBranding } from "@/components/portal/portal-chrome";
 
-type Detail = { ticket: { id: string; number: number; title: string; description: string | null; status: string; priority: string; created_at: string; updated_at: string; conversation_id: string | null }; comments: Array<{ id: string; body: string; created_at: string; author_user_id: string | null }> };
+type Detail = { ticket: { id: string; number: number; title: string; description: string | null; status: string; priority: string; created_at: string; updated_at: string; conversation_id: string | null }; comments: Array<{ id: string; body: string; created_at: string }> };
 
 export const Route = createFileRoute("/portal/$slug/tickets/$id")({
   ssr: false,

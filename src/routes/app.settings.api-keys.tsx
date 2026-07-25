@@ -187,7 +187,7 @@ function CreateKeyDialog({
         organization_id: orgId,
         name: name.trim(),
         scopes: Array.from(scopes),
-        expires_at: expires ? new Date(expires + "T00:00:00Z").toISOString() : null,
+        expires_at: expires ? new Date(expires + "T23:59:59.999Z").toISOString() : null,
       } });
       const full = (res as any)?.full_key as string;
       onCreated(full, name.trim());

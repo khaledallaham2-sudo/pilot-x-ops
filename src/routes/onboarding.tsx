@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Check, ArrowRight, Sparkles, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useOrgs } from "@/lib/auth";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/onboarding")({
@@ -19,6 +19,7 @@ const STEPS = ["Welcome", "Workspace", "Use case", "AI agent", "Launch"];
 function Onboarding() {
   const nav = useNavigate();
   const { user, profile, loading, refetchProfile } = useAuth();
+  const { data: orgs, isLoading: orgsLoading } = useOrgs();
   const [step, setStep] = useState(0);
   const [uses, setUses] = useState<string[]>(["Customer Support", "AI Customer Service"]);
   const [name, setName] = useState("");
@@ -35,11 +36,21 @@ function Onboarding() {
   useEffect(() => {
     if (loading) return;
     if (!user) { nav({ to: "/login", replace: true }); return; }
-    if (profile?.onboarded_at) { nav({ to: "/app", replace: true }); return; }
+    if (profile?.onboarded_at) {
+      // Only send an onboarded user to /app when they actually have an
+      // active org. With zero active orgs (org deleted, membership
+      // deactivated, or a previous launch that failed after onboarded_at
+      // was set) AppGate bounces /app → /onboarding — redirecting back
+      // here would loop forever, so land on the workspace step instead.
+      if (orgsLoading) return;
+      if (orgs && orgs.length > 0) { nav({ to: "/app", replace: true }); return; }
+      setStep(1);
+      return;
+    }
     if (profile?.full_name && !name) setName(profile.full_name);
     if (!tz || tz === "UTC") try { setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"); } catch { /* noop */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, profile, loading]);
+  }, [user, profile, loading, orgs, orgsLoading]);
 
   async function finish() {
     if (!user) return;
@@ -47,36 +58,66 @@ function Onboarding() {
     setSaving(true);
     try {
       if (name && name !== profile?.full_name) {
-        await supabase.from("profiles").update({ full_name: name }).eq("id", user.id);
+        const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", user.id);
+        if (error) throw error;
       }
-      const { data: orgId, error: orgErr } = await supabase.rpc("create_organization", {
-        _name: orgName.trim(),
-        _website: website || undefined,
-        _industry: industry || undefined,
-        _size: size || undefined,
-        _country: country || undefined,
-        _timezone: tz || "UTC",
-        _onboarding: { uses },
-      });
-      if (orgErr || !orgId) throw orgErr ?? new Error("Failed to create organization");
 
-      if (agentName.trim()) {
-        await supabase.from("ai_agents").insert({
-          organization_id: orgId as string,
-          name: agentName.trim(),
-          role: "Customer Support AI",
-          tone: agentTone,
-          status: "active",
+      // Reuse an org the user already owns instead of blindly inserting a
+      // new one — a retry after a partial failure (e.g. the onboarded_at
+      // update failed on the first attempt) must not create a duplicate.
+      const { data: owned, error: ownedErr } = await supabase
+        .from("organization_members")
+        .select("organization_id")
+        .eq("user_id", user.id)
+        .eq("role", "owner")
+        .eq("status", "active")
+        .order("created_at", { ascending: true })
+        .limit(1);
+      if (ownedErr) throw ownedErr;
+
+      let orgId: string;
+      let createdNew = false;
+      if (owned && owned.length > 0) {
+        orgId = owned[0].organization_id;
+      } else {
+        const { data: newOrgId, error: orgErr } = await supabase.rpc("create_organization", {
+          _name: orgName.trim(),
+          _website: website || undefined,
+          _industry: industry || undefined,
+          _size: size || undefined,
+          _country: country || undefined,
+          _timezone: tz || "UTC",
+          _onboarding: { uses },
         });
+        if (orgErr || !newOrgId) throw orgErr ?? new Error("Failed to create organization");
+        orgId = newOrgId;
+        createdNew = true;
       }
 
-      // seed a default team so team assignment works
-      await supabase.from("teams").insert({ organization_id: orgId as string, name: "Support" });
+      // Seed the default agent/team only for a freshly created org — on the
+      // reuse path they were already inserted by the first attempt.
+      if (createdNew) {
+        if (agentName.trim()) {
+          const { error } = await supabase.from("ai_agents").insert({
+            organization_id: orgId,
+            name: agentName.trim(),
+            role: "Customer Support AI",
+            tone: agentTone,
+            status: "active",
+          });
+          if (error) throw error;
+        }
 
-      await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", user.id);
+        // seed a default team so team assignment works
+        const { error } = await supabase.from("teams").insert({ organization_id: orgId, name: "Support" });
+        if (error) throw error;
+      }
+
+      const { error: onboardErr } = await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", user.id);
+      if (onboardErr) throw onboardErr;
       await refetchProfile();
 
-      try { localStorage.setItem("opspilot.currentOrgId", orgId as string); } catch { /* noop */ }
+      try { localStorage.setItem("opspilot.currentOrgId", orgId); } catch { /* noop */ }
       toast.success("Workspace ready");
       nav({ to: "/app", replace: true });
     } catch (e: unknown) {

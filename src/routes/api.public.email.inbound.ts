@@ -113,14 +113,26 @@ export const Route = createFileRoute("/api/public/email/inbound")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        // Idempotency
+        // Idempotency: insert the event row FIRST. The PK on
+        // inbound_email_events.provider_event_id is the dedupe gate — a
+        // unique violation means a concurrent/duplicate delivery already
+        // claimed this event, so we stop before any other writes.
         const eventId = evt.providerEventId ?? evt.messageId;
-        const { data: existing } = await supabaseAdmin
+        const { error: evtInsErr } = await supabaseAdmin
           .from("inbound_email_events")
-          .select("provider_event_id")
-          .eq("provider_event_id", eventId)
-          .maybeSingle();
-        if (existing) return Response.json({ ok: true, deduped: true });
+          .insert({
+            provider_event_id: eventId,
+            provider: evt.provider,
+            received_at: new Date().toISOString(),
+            raw_headers: evt.headers ?? null,
+          } as never);
+        if (evtInsErr) {
+          // 23505 = unique_violation → already processed (or in flight).
+          if (String(evtInsErr.code ?? "") === "23505") {
+            return Response.json({ ok: true, deduped: true });
+          }
+          return Response.json({ error: evtInsErr.message }, { status: 500 });
+        }
 
         // Resolve destination channel: first `to` address that matches a configured support_address.
         const toList = Array.isArray(evt.to) ? evt.to : [evt.to];
@@ -135,13 +147,8 @@ export const Route = createFileRoute("/api/public/email/inbound")({
           }
         }
         if (!channelAccountId || !organizationId) {
-          // Record the event but don't process (unknown recipient).
-          await supabaseAdmin.from("inbound_email_events").insert({
-            provider_event_id: eventId,
-            provider: evt.provider,
-            received_at: new Date().toISOString(),
-            raw_headers: evt.headers ?? null,
-          } as never);
+          // Event row already recorded by the idempotency gate above;
+          // nothing to process for an unknown recipient.
           return Response.json({ ok: false, reason: "unknown_recipient" }, { status: 202 });
         }
 
@@ -237,16 +244,12 @@ export const Route = createFileRoute("/api/public/email/inbound")({
           .maybeSingle();
         if (msgErr) return Response.json({ error: msgErr.message }, { status: 500 });
 
-        // Record event for idempotency + audit.
-        await supabaseAdmin.from("inbound_email_events").insert({
-          provider_event_id: eventId,
-          provider: evt.provider,
+        // Fill in processing outcome on the event row claimed by the gate.
+        await supabaseAdmin.from("inbound_email_events").update({
           organization_id: organizationId,
           channel_account_id: channelAccountId,
           message_id: msg?.id ?? null,
-          received_at: new Date().toISOString(),
-          raw_headers: evt.headers ?? null,
-        } as never);
+        } as never).eq("provider_event_id", eventId);
 
         return Response.json({ ok: true, conversationId, messageId: msg?.id });
       },

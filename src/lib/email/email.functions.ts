@@ -206,7 +206,10 @@ export const sendEmailReply = createServerFn({ method: "POST" })
       .update({
         delivery_status: "sent" as const,
         sent_at: new Date().toISOString(),
-        provider_message_id: providerId ?? providerMessageId,
+        // Keep the header Message-Id: customers reply to it, and inbound
+        // threading matches provider_message_id against In-Reply-To/References.
+        // Resend's returned id is its internal send id, not the header value.
+        provider_message_id: providerMessageId,
       } as never)
       .eq("id", msg.id);
 
@@ -360,7 +363,9 @@ export const retryEmailMessage = createServerFn({ method: "POST" })
     await supabaseAdmin.from("messages").update({
       delivery_status: "sent",
       sent_at: new Date().toISOString(),
-      provider_message_id: providerId ?? providerMessageId,
+      // Keep the header Message-Id (see sendEmailReply): Resend's returned id
+      // is its internal send id and would break inbound threading.
+      provider_message_id: providerMessageId,
       error_detail: null,
     }).eq("id", msg.id);
 

@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useAuth, useCurrentOrg } from "@/lib/auth";
 
 export const Route = createFileRoute("/app")({
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/app")({
 
 function AppGate() {
   const nav = useNavigate();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, profileError, loading, refetchProfile } = useAuth();
   const { orgs, loading: orgsLoading } = useCurrentOrg();
 
   useEffect(() => {
@@ -21,6 +22,16 @@ function AppGate() {
       nav({ to: "/onboarding", replace: true });
     }
   }, [user, profile, loading, orgs, orgsLoading, nav]);
+
+  if (!loading && user && !profile && profileError) {
+    // Profile fetch failed — don't strand the user on a spinner forever.
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-3">
+        <p className="text-sm text-muted-foreground">We couldn't load your profile. Check your connection and try again.</p>
+        <Button variant="outline" onClick={() => void refetchProfile()}>Retry</Button>
+      </div>
+    );
+  }
 
   if (loading || !user || !profile || orgsLoading) {
     return (

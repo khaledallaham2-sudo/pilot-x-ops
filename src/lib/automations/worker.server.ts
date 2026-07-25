@@ -51,11 +51,35 @@ export async function processAutomationBatch(limit = 25): Promise<{
           })
           .select("id")
           .maybeSingle();
+        let runId: string;
         if (insErr) {
-          if (/duplicate key/i.test(insErr.message)) continue; // already ran
-          throw insErr;
+          if (!/duplicate key/i.test(insErr.message)) throw insErr;
+          // A run row already exists for (automation_id, source_event_id).
+          // Terminal statuses mean the work finished — keep the skip. A row
+          // still 'running' or 'failed' means a previous attempt crashed or
+          // errored mid-execution: reset it and re-execute, otherwise the
+          // retry is swallowed when the event is marked processed below.
+          const { data: existing } = await admin
+            .from("automation_runs")
+            .select("id, status")
+            .eq("automation_id", auto.id)
+            .eq("source_event_id", ev.event_id)
+            .maybeSingle();
+          if (!existing || (existing.status !== "running" && existing.status !== "failed")) {
+            continue; // already ran
+          }
+          runId = existing.id as string;
+          await admin.from("automation_run_steps").delete().eq("automation_run_id", runId);
+          await admin.from("automation_runs").update({
+            status: "running" as any,
+            started_at: new Date().toISOString(),
+            completed_at: null,
+            error_summary: null,
+            skipped_reason: null,
+          }).eq("id", runId);
+        } else {
+          runId = inserted!.id as string;
         }
-        const runId = inserted!.id as string;
 
         // Meter usage. Idempotency key = run id, so worker crash + reclaim
         // of the same run (which produces the same runId once inserted)
@@ -67,30 +91,20 @@ export async function processAutomationBatch(limit = 25): Promise<{
           metadata: { automation_id: auto.id, event_type: ev.event_type },
         }).catch((e) => console.error("[billing.usage] automation metering failed", e.message));
 
-        // Set chain depth in a session variable so trigger-based emitters can
-        // forward it (prevents unbounded automation loops via cascading writes).
-        // Cleared in the finally block below. Best-effort: wrapped in try/catch
-        // since the set_config RPC may not exist on all deployments.
-        try {
-          await (admin.rpc as any)("set_config", {
-            setting_name: "app.automation_chain_depth",
-            setting_value: String(ev.chain_depth + 1),
-            is_local: true,
-          });
-        } catch { /* best-effort */ }
+        // NOTE: trigger-based emitters read the `app.automation_chain_depth`
+        // GUC (public.current_automation_chain_depth()) to stamp cascading
+        // events with an incremented chain depth. That mechanism cannot work
+        // over PostgREST: each supabase call is a separate HTTP request and
+        // transaction, so a transaction-local GUC set here would never be
+        // visible to the trigger statements below — and `set_config` is not
+        // exposed as an RPC anyway. The previous rpc("set_config") calls here
+        // were therefore dead code and have been removed. Loop protection
+        // currently rests on the queue row's chain_depth + the engine's
+        // MAX_CHAIN_DEPTH entry check; making cascade depth propagation real
+        // requires routing automation writes through a depth-aware SECURITY
+        // DEFINER RPC (sets the GUC and writes in one transaction).
 
-        let outcome;
-        try {
-          outcome = await executeAutomation(ev, auto as any, { dryRun: false }, webhookBudget);
-        } finally {
-          try {
-            await (admin.rpc as any)("set_config", {
-              setting_name: "app.automation_chain_depth",
-              setting_value: "0",
-              is_local: true,
-            });
-          } catch { /* best-effort cleanup */ }
-        }
+        const outcome = await executeAutomation(ev, auto as any, { dryRun: false }, webhookBudget);
         if (outcome.steps.length) {
           await admin.from("automation_run_steps").insert(outcome.steps.map((s) => ({
             organization_id: ev.organization_id,

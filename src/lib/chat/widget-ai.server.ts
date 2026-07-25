@@ -75,11 +75,23 @@ export async function respondToVisitorMessage(opts: {
     .select("id, organization_id, ai_agent_id, ai_mode, ai_paused, ai_auto_message_count, assigned_user_id, status, channel_account_id")
     .eq("id", opts.conversationId)
     .maybeSingle();
-  if (!conv) return { skipped: "no_conversation", };
-  if (conv.ai_paused) return { skipped: "paused" };
-  if (![ "ai_first", "fully_automated", "copilot"].includes(conv.ai_mode ?? "")) return { skipped: "mode" };
+  if (!conv) {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "no_conversation", };
+  }
+  if (conv.ai_paused) {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "paused" };
+  }
+  if (![ "ai_first", "fully_automated", "copilot"].includes(conv.ai_mode ?? "")) {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "mode" };
+  }
   // ---- P6 guards: closed conversation must not trigger AI ----
-  if (conv.status === "closed" || conv.status === "resolved") return { skipped: "closed_conversation" };
+  if (conv.status === "closed" || conv.status === "resolved") {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "closed_conversation" };
+  }
 
   // ---- P6 guard: channel must still be connected + enabled ----
   if (conv.channel_account_id) {
@@ -88,7 +100,10 @@ export async function respondToVisitorMessage(opts: {
       .select("status")
       .eq("id", conv.channel_account_id)
       .maybeSingle();
-    if (!ca || ca.status !== "active") return { skipped: "channel_disabled" };
+    if (!ca || ca.status !== "active") {
+      await markLock(supabase, opts.sourceMessageId, "completed", null);
+      return { skipped: "channel_disabled" };
+    }
   }
 
   // Load agent (channel-configured or default active)
@@ -105,18 +120,29 @@ export async function respondToVisitorMessage(opts: {
     agent = data;
   }
   // ---- P6 guard: agent must be active ----
-  if (!agent || agent.status !== "active") return { skipped: "no_agent" };
-  if (conv.ai_mode === "copilot") return { skipped: "copilot_mode" };
-  if (!agent.auto_send_enabled) return { skipped: "auto_send_off" };
+  if (!agent || agent.status !== "active") {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "no_agent" };
+  }
+  if (conv.ai_mode === "copilot") {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "copilot_mode" };
+  }
+  if (!agent.auto_send_enabled) {
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
+    return { skipped: "auto_send_off" };
+  }
 
   if ((conv.ai_auto_message_count ?? 0) >= (agent.max_messages_before_escalation ?? 5)) {
     await escalate(supabase, conv, agent, "max_messages", "Reached max automated messages");
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
     return { escalated: "max_messages" };
   }
 
   const kw = classifyKeyword(opts.customerMessage);
   if (kw === "human_requested") {
     await escalate(supabase, conv, agent, "human_requested", "Customer asked for a person");
+    await markLock(supabase, opts.sourceMessageId, "completed", null);
     return { escalated: "human_requested" };
   }
 

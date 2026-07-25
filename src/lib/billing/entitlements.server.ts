@@ -167,7 +167,9 @@ export async function checkUsageLimit(
   if (!ent.subscriptionStatus) {
     return { allowed: false, limit: 0, usage: currentUsage, remaining: 0 };
   }
-  if (!ent.allowed && ent.valueType !== "unlimited" && ent.valueType !== "number") {
+  // Subscription-state revocation applies to every value type — `allowed`
+  // already folds it in, so carve-outs would let revoked orgs keep access.
+  if (!ent.allowed) {
     return { allowed: false, limit: 0, usage: currentUsage, remaining: 0 };
   }
   if (ent.valueType === "unlimited") {

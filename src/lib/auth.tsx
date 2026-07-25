@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,8 @@ type AuthCtx = {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  /** Set when the profiles query failed; cleared on the next successful load. */
+  profileError: string | null;
   /** @deprecated prefer `status === "hydrating"`. Kept for existing callers. */
   loading: boolean;
   signOut: () => Promise<void>;
@@ -61,10 +63,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const qc = useQueryClient();
+  // Tracks the user the provider currently considers signed in. Updated
+  // synchronously in the auth handlers so an in-flight loadProfile can
+  // detect that its response is stale (sign-out / user switch mid-fetch).
+  const currentUserId = useRef<string | null>(null);
 
   async function loadProfile(uid: string) {
-    const { data } = await supabase.from("profiles").select("id, email, full_name, avatar_url, onboarded_at").eq("id", uid).maybeSingle();
+    const { data, error } = await supabase.from("profiles").select("id, email, full_name, avatar_url, onboarded_at").eq("id", uid).maybeSingle();
+    // A sign-out (or identity switch) during the fetch must not let this
+    // late response resurrect the previous user's profile.
+    if (currentUserId.current !== uid) return;
+    if (error) {
+      console.warn("[auth] profile fetch failed", error);
+      setProfile(null);
+      setProfileError(error.message);
+      return;
+    }
+    setProfileError(null);
     setProfile((data as Profile | null) ?? null);
   }
 
@@ -86,9 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       const nextUser = s?.user ?? null;
       setUser(nextUser);
+      currentUserId.current = nextUser?.id ?? null;
 
       if (event === "SIGNED_OUT") {
         setProfile(null);
+        setProfileError(null);
         setStatus("unauthenticated");
         try { localStorage.removeItem(CURRENT_ORG_KEY); } catch { /* noop */ }
         qc.clear();
@@ -121,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (hydrated) return; // onAuthStateChange already resolved it
         setSession(data.session);
         setUser(data.session?.user ?? null);
+        currentUserId.current = data.session?.user?.id ?? null;
         if (data.session?.user) {
           lastUserId = data.session.user.id;
           setStatus("authenticated");
@@ -146,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     user,
     profile,
+    profileError,
     loading: status === "hydrating",
     signOut: async () => { await supabase.auth.signOut(); },
     refetchProfile: async () => { if (user) await loadProfile(user.id); },

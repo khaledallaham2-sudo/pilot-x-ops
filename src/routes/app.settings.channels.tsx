@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Mail, MessageCircle, Globe, Phone, Instagram, Plus, Radio, Trash2, Settings2, Loader2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/settings/channels")({
@@ -228,7 +228,11 @@ function CreateChannelDialog({ channel, onClose, onCreated }: { channel: Channel
           sending_domain: domain,
           provider: "resend",
         } as never);
-        if (sErr) throw sErr;
+        if (sErr) {
+          // Roll back the account row so a failed settings insert does not orphan it.
+          await supabase.from("channel_accounts").delete().eq("id", acct.id);
+          throw sErr;
+        }
       }
       toast.success(`${meta.label} channel created`);
       onCreated(acct.id);
@@ -298,17 +302,24 @@ function EditChannelDialog({ accountId, onClose }: { accountId: string; onClose:
   const [replyName, setReplyName] = useState("");
   const [signatureHtml, setSignatureHtml] = useState("");
 
-  const initialized = acct?.id === accountId;
-  if (initialized && name === "" && acct) {
-    setName(acct.name);
-    setStatus(acct.status);
-    setAiMode(acct.default_ai_mode ?? "copilot");
-  }
-  if (emailSettings && supportAddr === "") {
-    setSupportAddr(emailSettings.support_address);
-    setReplyName(emailSettings.reply_from_name ?? "");
-    setSignatureHtml(emailSettings.signature_html ?? "");
-  }
+  const acctInitFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (acct?.id === accountId && acctInitFor.current !== accountId) {
+      acctInitFor.current = accountId;
+      setName(acct.name);
+      setStatus(acct.status);
+      setAiMode(acct.default_ai_mode ?? "copilot");
+    }
+  }, [acct, accountId]);
+  const settingsInitFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (emailSettings && settingsInitFor.current !== accountId) {
+      settingsInitFor.current = accountId;
+      setSupportAddr(emailSettings.support_address);
+      setReplyName(emailSettings.reply_from_name ?? "");
+      setSignatureHtml(emailSettings.signature_html ?? "");
+    }
+  }, [emailSettings, accountId]);
 
   async function save() {
     if (!orgId || !acct) return;
@@ -322,12 +333,13 @@ function EditChannelDialog({ accountId, onClose }: { accountId: string; onClose:
       if (acct.channel === "email") {
         const { error: sErr } = await supabase
           .from("email_channel_settings")
-          .update({
+          .upsert({
+            channel_account_id: accountId,
+            organization_id: orgId,
             support_address: supportAddr.trim().toLowerCase(),
             reply_from_name: replyName.trim() || null,
             signature_html: signatureHtml.trim() || null,
-          } as never)
-          .eq("channel_account_id", accountId);
+          } as never, { onConflict: "channel_account_id" });
         if (sErr) throw sErr;
       }
       toast.success("Channel saved");

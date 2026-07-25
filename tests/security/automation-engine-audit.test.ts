@@ -250,7 +250,13 @@ test("create_ticket uses hydrated customer/company/conversation (server-derived)
 test("set_ai_mode validates allowed modes (allowlist)", () => {
   const block = ENGINE.match(/case ["']set_ai_mode["'][\s\S]*?case ["']add_tag["']/);
   expect(block).not.toBeNull();
-  expect(block![0]).toMatch(/\["off","assist","autonomous","escalated"\]/);
+  // conversations.ai_mode is the conversation_mode enum
+  // ('human_only','copilot','ai_first','fully_automated'); legacy aliases
+  // ('off','assist','autonomous') must map onto it, never reach the DB raw.
+  expect(block![0]).toMatch(/human_only/);
+  expect(block![0]).toMatch(/copilot/);
+  expect(block![0]).toMatch(/ai_first/);
+  expect(block![0]).toMatch(/fully_automated/);
   expect(block![0]).toMatch(/invalid ai_mode/);
 });
 

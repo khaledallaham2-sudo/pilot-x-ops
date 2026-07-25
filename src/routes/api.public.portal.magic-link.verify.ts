@@ -43,13 +43,16 @@ export const Route = createFileRoute("/api/public/portal/magic-link/verify")({
         if (link.consumed_at) return json({ error: "invalid_or_expired" }, { status: 400 });
         if (new Date(link.expires_at).getTime() <= Date.now()) return json({ error: "invalid_or_expired" }, { status: 400 });
 
-        // Mark magic link consumed (single-use)
-        const { error: consumeErr } = await supabaseAdmin
+        // Mark magic link consumed (single-use). A replayed/raced token matches
+        // zero rows — .single() then errors, so no session is minted.
+        const { data: consumed, error: consumeErr } = await supabaseAdmin
           .from("portal_sessions")
           .update({ consumed_at: new Date().toISOString() } as never)
           .eq("id", link.id)
-          .is("consumed_at", null);
-        if (consumeErr) return json({ error: "invalid_or_expired" }, { status: 400 });
+          .is("consumed_at", null)
+          .select("id")
+          .single();
+        if (consumeErr || !consumed) return json({ error: "invalid_or_expired" }, { status: 400 });
 
         // Issue new session row
         const sessionToken = mintToken();

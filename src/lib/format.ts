@@ -2,10 +2,12 @@ export function relativeTime(input: string | Date | null | undefined): string {
   if (!input) return "";
   const d = typeof input === "string" ? new Date(input) : input;
   const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d ago`;
+  const future = diff < 0;
+  const secs = Math.abs(diff);
+  if (secs < 60) return future ? "in <1m" : "just now";
+  if (secs < 3600) return future ? `in ${Math.floor(secs / 60)}m` : `${Math.floor(secs / 60)}m ago`;
+  if (secs < 86400) return future ? `in ${Math.floor(secs / 3600)}h` : `${Math.floor(secs / 3600)}h ago`;
+  if (secs < 86400 * 7) return future ? `in ${Math.floor(secs / 86400)}d` : `${Math.floor(secs / 86400)}d ago`;
   return d.toLocaleDateString();
 }
 

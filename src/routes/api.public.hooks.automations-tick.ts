@@ -38,8 +38,9 @@ export const Route = createFileRoute("/api/public/hooks/automations-tick")({
           const result = await processAutomationBatch(MAX_BATCH);
           return new Response(JSON.stringify({ ok: true, ...result }), { headers: { "content-type": "application/json" } });
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "worker error";
-          return new Response(JSON.stringify({ error: msg }), { status: 500, headers: { "content-type": "application/json" } });
+          // Do not echo PostgREST/DB internals to the caller; log detail only.
+          console.error("[automations-tick] worker error", err instanceof Error ? err.message : err);
+          return new Response(JSON.stringify({ error: "worker error" }), { status: 500, headers: { "content-type": "application/json" } });
         }
       },
     },

@@ -165,15 +165,32 @@ async function executeAction(
       case "escalate_conversation": {
         if (!ctx.conversation?.id) return { ...base, status: "skipped", error: "no conversation" };
         if (opts.dryRun) return base;
-        await admin.from("conversations").update({ ai_mode: "escalated" as any, priority: "high" as any }).eq("id", ctx.conversation.id).eq("organization_id", org);
+        // Mirror the app's escalation path (widget-ai.server.ts): record an
+        // ai_escalations row and pause the AI. conversations.ai_mode is the
+        // conversation_mode enum ('human_only','copilot','ai_first',
+        // 'fully_automated') — there is no 'escalated' value to set.
+        await admin.from("ai_escalations").insert({
+          organization_id: org,
+          conversation_id: ctx.conversation.id,
+          reason: "manual" as any,
+          detail: "Escalated by automation",
+        });
+        await admin.from("conversations").update({ ai_paused: true, priority: "high" as any }).eq("id", ctx.conversation.id).eq("organization_id", org);
         return base;
       }
       case "set_ai_mode": {
         if (!ctx.conversation?.id) return { ...base, status: "skipped", error: "no conversation" };
         const m = String(rendered.ai_mode ?? "");
-        if (!["off","assist","autonomous","escalated"].includes(m)) throw new Error("invalid ai_mode");
+        // conversations.ai_mode is the conversation_mode enum; accept the
+        // canonical values plus the legacy aliases used by older automations.
+        const MODE_MAP: Record<string, string> = {
+          human_only: "human_only", copilot: "copilot", ai_first: "ai_first", fully_automated: "fully_automated",
+          off: "human_only", assist: "copilot", autonomous: "fully_automated",
+        };
+        const mode = MODE_MAP[m];
+        if (!mode) throw new Error("invalid ai_mode");
         if (opts.dryRun) return base;
-        await admin.from("conversations").update({ ai_mode: m as any }).eq("id", ctx.conversation.id).eq("organization_id", org);
+        await admin.from("conversations").update({ ai_mode: mode as any, ai_paused: mode === "human_only" }).eq("id", ctx.conversation.id).eq("organization_id", org);
         return base;
       }
       case "add_tag":
@@ -292,7 +309,7 @@ function sanitize(v: unknown): unknown {
 export async function loadMatchingAutomations(org: string, eventType: string) {
   const admin = supabaseAdmin;
   const { data } = await admin.from("automations")
-    .select("id, name, conditions, actions, trigger_type, trigger_config, status, organization_id")
+    .select("id, name, conditions, actions, trigger_type, trigger_config, status, organization_id, run_count")
     .eq("organization_id", org).eq("status", "active").eq("trigger_type", eventType)
     .limit(MAX_AUTOMATIONS_PER_EVENT);
   return data ?? [];

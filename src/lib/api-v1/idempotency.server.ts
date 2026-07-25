@@ -6,13 +6,18 @@
 //     (api_key_id, endpoint, idempotency_key).
 //   - Concurrent duplicate requests race on the same INSERT; the loser
 //     receives an `in_flight` reply and MUST NOT run the handler again.
-//   - `finalizeIdempotency` UPDATEs the row with the real status/body.
-//     If the caller never finalizes (crash), the placeholder eventually
-//     expires and future requests may retry.
+//   - `finalizeIdempotency` UPDATEs the row with the real status/body and
+//     refreshes expires_at, so a later retry replays instead of
+//     re-executing. If the caller never finalizes (crash), the placeholder
+//     eventually expires and future requests may retry.
+//   - Expired rows are re-claimed atomically: a conditional UPDATE guarded
+//     by the previously-read expires_at plus a per-attempt claim token, so
+//     concurrent retries on an expired row cannot both execute — the loser
+//     sees `in_flight`.
 //   - Same key + different payload ⇒ `fingerprint_mismatch` (409).
 //   - Idempotency is always scoped by (api_key_id, endpoint, key). Two
 //     different keys — same or different org — never collide.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { AuthenticatedKey } from "@/lib/api-keys/authenticate.server";
 
 const MAX_KEY_LENGTH = 200;
@@ -78,6 +83,13 @@ export async function claimIdempotency(params: {
 
   if (!insErr) return { state: "fresh" };
 
+  // Only a uniqueness violation means a row already exists. Any other DB
+  // error must fail closed (surface as 5xx) instead of silently degrading
+  // to zero idempotency protection.
+  if ((insErr as any).code !== "23505") {
+    throw new Error(`idempotency claim failed: ${(insErr as any).message ?? "unknown error"}`);
+  }
+
   // Uniqueness violation ⇒ some row exists. Load it and dispatch.
   const { data } = await db
     .from("api_idempotency_keys")
@@ -88,7 +100,47 @@ export async function claimIdempotency(params: {
     .maybeSingle();
 
   if (!data) return { state: "fresh" }; // extremely rare TOCTOU; treat as new
-  if (new Date((data as any).expires_at).getTime() < now()) return { state: "fresh" };
+
+  if (new Date((data as any).expires_at).getTime() < now()) {
+    // Expired row: re-claim it atomically. The UPDATE only matches while
+    // the row still carries the expires_at we just read, so a concurrent
+    // re-claim turns it into a no-op; the per-attempt claim token stored in
+    // response_body then tells us whether WE won the row. The loser falls
+    // through and dispatches on the winner's row below.
+    const claimToken = randomUUID();
+    const { error: reclaimErr } = await db
+      .from("api_idempotency_keys")
+      .update({
+        request_fingerprint: params.fingerprint,
+        response_status: IN_FLIGHT_STATUS,
+        response_body: { in_flight: true, claim: claimToken },
+        expires_at: expires,
+      })
+      .eq("api_key_id", params.auth.keyId)
+      .eq("endpoint", params.endpoint)
+      .eq("idempotency_key", params.key)
+      .eq("expires_at", (data as any).expires_at);
+    if (reclaimErr) {
+      throw new Error(`idempotency re-claim failed: ${(reclaimErr as any).message ?? "unknown error"}`);
+    }
+    const { data: claimedRow } = await db
+      .from("api_idempotency_keys")
+      .select("request_fingerprint, response_status, response_body, expires_at")
+      .eq("api_key_id", params.auth.keyId)
+      .eq("endpoint", params.endpoint)
+      .eq("idempotency_key", params.key)
+      .maybeSingle();
+    if (!claimedRow) return { state: "fresh" }; // row vanished mid-claim; nothing to replay
+    if ((claimedRow as any).response_body?.claim === claimToken) return { state: "fresh" };
+    if ((claimedRow as any).request_fingerprint !== params.fingerprint) return { state: "fingerprint_mismatch" };
+    if ((claimedRow as any).response_status === IN_FLIGHT_STATUS) return { state: "in_flight" };
+    return {
+      state: "replay",
+      status: (claimedRow as any).response_status,
+      body: (claimedRow as any).response_body,
+    };
+  }
+
   if ((data as any).request_fingerprint !== params.fingerprint) return { state: "fingerprint_mismatch" };
   if ((data as any).response_status === IN_FLIGHT_STATUS) return { state: "in_flight" };
   return {
@@ -111,8 +163,13 @@ export async function finalizeIdempotency(params: {
   // MUST NOT contain secrets, key hashes, auth context, or provider raw
   // credentials — call sites already redact these before responding.
   const db = params.deps?.db ?? (await defaultDb());
+  const now = params.deps?.now ?? Date.now;
+  // Refresh the TTL on finalize: the row otherwise keeps its claim-time
+  // expiry, so a retry arriving after expiry would re-execute instead of
+  // replaying the stored response.
+  const expires = new Date(now() + 86400 * 1000).toISOString();
   await db.from("api_idempotency_keys")
-    .update({ response_status: params.status, response_body: params.body as any })
+    .update({ response_status: params.status, response_body: params.body as any, expires_at: expires })
     .eq("api_key_id", params.auth.keyId)
     .eq("endpoint", params.endpoint)
     .eq("idempotency_key", params.key);

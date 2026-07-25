@@ -84,6 +84,32 @@ export const createBillingCheckout = createServerFn({ method: "POST" })
     const { getActiveBillingProvider } = await import("@/lib/billing/providers/registry.server");
     const provider = await getActiveBillingProvider();
 
+    // Plan switch on a live provider subscription must UPDATE it in place —
+    // opening a second Checkout session would bill the org twice.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existingSub } = await supabaseAdmin
+      .from("organization_subscriptions")
+      .select("provider, provider_subscription_id, provider_environment, status")
+      .eq("organization_id", data.organizationId)
+      .maybeSingle();
+    if (
+      existingSub?.provider_subscription_id &&
+      existingSub.provider === provider.code &&
+      (!existingSub.provider_environment || existingSub.provider_environment === provider.environment) &&
+      ["active", "trialing", "past_due"].includes(String(existingSub.status)) &&
+      provider.updateSubscription
+    ) {
+      try {
+        const { resolvePriceId } = await import("@/lib/billing/providers/stripe.server");
+        const providerPriceId = await resolvePriceId(data.planCode, data.interval);
+        await provider.updateSubscription(existingSub.provider_subscription_id, { providerPriceId });
+        return { url: null };
+      } catch (err) {
+        if (err instanceof BillingProviderError) throw new Error(err.message);
+        throw err;
+      }
+    }
+
     // Pull the actor's email for the customer record.
     const { data: profile } = await context.supabase
       .from("profiles")

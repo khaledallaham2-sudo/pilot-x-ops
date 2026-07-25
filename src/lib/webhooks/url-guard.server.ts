@@ -40,7 +40,11 @@ function isPrivateIPv6(host: string): boolean {
   // Strip brackets, lowercase, handle scope id.
   const h = host.replace(/^\[|\]$/g, "").toLowerCase().split("%")[0];
   if (h === "::" || h === "::1") return true;
-  if (h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) return true; // link-local + ULA
+  // Link-local is fe80::/10 (first hextet fe80–febf), not just the fe80::/16
+  // prefix. Also block deprecated site-local fec0::/10 (fec0–feff).
+  const firstHextet = parseInt(h.split(":")[0], 16);
+  if ((firstHextet & 0xffc0) === 0xfe80 || (firstHextet & 0xffc0) === 0xfec0) return true;
+  if (h.startsWith("fc") || h.startsWith("fd")) return true; // ULA
   if (h.startsWith("ff")) return true; // multicast
   // IPv4-mapped dotted: ::ffff:a.b.c.d
   const mapped = h.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);

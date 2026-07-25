@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/portal/knowledge/$slug")({
           .eq("organization_id", p.organization_id)
           .eq("status", "published")
           .eq("visibility", "public")
-          .ilike("slug", articleSlug)
+          .eq("slug", articleSlug)
           .limit(1)
           .maybeSingle();
         if (!article) return json({ error: "not_found" }, { status: 404 });

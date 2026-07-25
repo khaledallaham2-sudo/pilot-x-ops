@@ -12,6 +12,12 @@ export function encodeCursor(c: Cursor): string {
   return Buffer.from(json, "utf8").toString("base64url");
 }
 
+// Full ISO-8601 timestamp. Callers interpolate cursor.t RAW into PostgREST
+// .or() filters, so a prefix check is not enough — the whole value must be a
+// well-formed timestamp that Date.parse accepts (rejects injected
+// commas/parens/quotes as well as impossible dates like month 13).
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
+
 export function decodeCursor(raw: string | null | undefined): Cursor | null {
   if (!raw) return null;
   try {
@@ -20,7 +26,8 @@ export function decodeCursor(raw: string | null | undefined): Cursor | null {
     if (
       typeof j?.t === "string" &&
       typeof j?.i === "string" &&
-      /^\d{4}-\d{2}-\d{2}T/.test(j.t) &&
+      ISO_TIMESTAMP.test(j.t) &&
+      Number.isFinite(Date.parse(j.t)) &&
       /^[0-9a-f-]{36}$/i.test(j.i)
     ) return { t: j.t, i: j.i };
     return null;

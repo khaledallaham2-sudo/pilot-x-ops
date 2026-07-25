@@ -229,14 +229,16 @@ export async function checkUsageLimit(
     return { allowed: false, limit: 0, usage: 0, remaining: 0, entitlement };
   }
 
+  // Subscription state revoked access (canceled past period end / unpaid /
+  // paused). getEntitlement already folds that into `allowed` — any valueType
+  // carve-out here would let revoked orgs pass the limit check forever.
+  if (!entitlement.allowed) {
+    return { allowed: false, limit: 0, usage: 0, remaining: 0, entitlement };
+  }
+
   // Unlimited short-circuits the (potentially expensive) usage query.
   if (entitlement.valueType === "unlimited") {
     return { allowed: true, limit: null, usage: 0, remaining: null, entitlement };
-  }
-
-  // Subscription state revoked access even though the plan defines a limit.
-  if (!entitlement.allowed && entitlement.valueType !== "number") {
-    return { allowed: false, limit: 0, usage: 0, remaining: 0, entitlement };
   }
 
   const limit = Math.max(0, entitlement.limit ?? 0);

@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Plus, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { initialsOf, relativeTime } from "@/lib/format";
-import { escapePostgrestLikeValue } from "@/lib/postgrest-escape";
+import { escapePostgrestContainsValue } from "@/lib/postgrest-escape";
 
 export const Route = createFileRoute("/app/customers")({
   head: () => ({ meta: [{ title: "Customers — OpsPilot" }] }),
@@ -34,7 +34,7 @@ function Customers() {
     enabled: !!orgId,
     queryFn: async () => {
       let query = supabase.from("customers").select("id, full_name, email, phone, location, created_at, companies(id, name)").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(100);
-      if (q) { const s = escapePostgrestLikeValue(`%${q}%`); query = query.or(`full_name.ilike.${s},email.ilike.${s}`); }
+      if (q) { const s = escapePostgrestContainsValue(q); query = query.or(`full_name.ilike.${s},email.ilike.${s}`); }
       const { data } = await query;
       return data ?? [];
     },

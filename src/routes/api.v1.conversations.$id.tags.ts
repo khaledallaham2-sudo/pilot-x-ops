@@ -46,10 +46,11 @@ export const Route = createFileRoute("/api/v1/conversations/$id/tags")({
           } else return apiError(404, "not_found", "Tag not found; pass create_if_missing:true to create it");
         }
 
-        await supabaseAdmin.from("entity_tags").upsert({
+        const { error: linkErr } = await supabaseAdmin.from("entity_tags").upsert({
           organization_id: ctx.auth.organizationId, tag_id: tagId!,
           entity_type: "conversation", entity_id: ctx.params.id,
         }, { onConflict: "tag_id,entity_type,entity_id" });
+        if (linkErr) return apiError(500, "internal_error", "Failed to attach tag");
         const { data: tag } = await supabaseAdmin.from("tags").select("*").eq("id", tagId!).maybeSingle();
         void auditApi({ auth: ctx.auth, action: "api.conversation.tagged", entityType: "conversation", entityId: ctx.params.id, metadata: { tag_id: tagId } });
         return apiOk(tagRepr(tag));
