@@ -2583,6 +2583,41 @@ export type Database = {
           },
         ]
       }
+      org_notification_settings: {
+        Row: {
+          created_at: string
+          notification_email: string | null
+          notify_on_escalation: boolean
+          organization_id: string
+          slack_webhook_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          notification_email?: string | null
+          notify_on_escalation?: boolean
+          organization_id: string
+          slack_webhook_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          notification_email?: string | null
+          notify_on_escalation?: boolean
+          organization_id?: string
+          slack_webhook_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_notification_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_entitlement_overrides: {
         Row: {
           bool_value: boolean | null
