@@ -277,4 +277,15 @@ async function escalate(supabase: any, conv: any, agent: any, reason: string, de
       link: `/app/inbox?c=${conv.id}`,
     });
   }
+  // Fire-and-forget external notifications (email + Slack). Never throws.
+  try {
+    const { notifyEscalation } = await import("@/lib/notifications/escalation.server");
+    await notifyEscalation({
+      orgId: conv.organization_id,
+      conversationId: conv.id,
+      reason,
+      detail,
+      preview: detail,
+    });
+  } catch { /* best-effort */ }
 }
