@@ -48,6 +48,7 @@ import { Route as PortalSlugConversationsRouteImport } from './routes/portal.$sl
 import { Route as PortalSlugAskRouteImport } from './routes/portal.$slug.ask'
 import { Route as PortalSlugAccountRouteImport } from './routes/portal.$slug.account'
 import { Route as AppSettingsWidgetRouteImport } from './routes/app.settings.widget'
+import { Route as AppSettingsNotificationsRouteImport } from './routes/app.settings.notifications'
 import { Route as AppSettingsChannelsRouteImport } from './routes/app.settings.channels'
 import { Route as AppSettingsBillingRouteImport } from './routes/app.settings.billing'
 import { Route as AppSettingsApiKeysRouteImport } from './routes/app.settings.api-keys'
@@ -293,6 +294,12 @@ const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
   path: '/widget',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsNotificationsRoute =
+  AppSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppSettingsRoute,
+  } as any)
 const AppSettingsChannelsRoute = AppSettingsChannelsRouteImport.update({
   id: '/channels',
   path: '/channels',
@@ -602,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
   '/portal/$slug/ask': typeof PortalSlugAskRoute
@@ -690,6 +698,7 @@ export interface FileRoutesByTo {
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
   '/portal/$slug/ask': typeof PortalSlugAskRoute
@@ -781,6 +790,7 @@ export interface FileRoutesById {
   '/app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/app/settings/billing': typeof AppSettingsBillingRoute
   '/app/settings/channels': typeof AppSettingsChannelsRoute
+  '/app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/app/settings/widget': typeof AppSettingsWidgetRoute
   '/portal/$slug/account': typeof PortalSlugAccountRoute
   '/portal/$slug/ask': typeof PortalSlugAskRoute
@@ -873,6 +883,7 @@ export interface FileRouteTypes {
     | '/app/settings/api-keys'
     | '/app/settings/billing'
     | '/app/settings/channels'
+    | '/app/settings/notifications'
     | '/app/settings/widget'
     | '/portal/$slug/account'
     | '/portal/$slug/ask'
@@ -961,6 +972,7 @@ export interface FileRouteTypes {
     | '/app/settings/api-keys'
     | '/app/settings/billing'
     | '/app/settings/channels'
+    | '/app/settings/notifications'
     | '/app/settings/widget'
     | '/portal/$slug/account'
     | '/portal/$slug/ask'
@@ -1051,6 +1063,7 @@ export interface FileRouteTypes {
     | '/app/settings/api-keys'
     | '/app/settings/billing'
     | '/app/settings/channels'
+    | '/app/settings/notifications'
     | '/app/settings/widget'
     | '/portal/$slug/account'
     | '/portal/$slug/ask'
@@ -1407,6 +1420,13 @@ declare module '@tanstack/react-router' {
       path: '/widget'
       fullPath: '/app/settings/widget'
       preLoaderRoute: typeof AppSettingsWidgetRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/app/settings/notifications': {
+      id: '/app/settings/notifications'
+      path: '/notifications'
+      fullPath: '/app/settings/notifications'
+      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
     '/app/settings/channels': {
@@ -1783,6 +1803,7 @@ interface AppSettingsRouteChildren {
   AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
   AppSettingsBillingRoute: typeof AppSettingsBillingRoute
   AppSettingsChannelsRoute: typeof AppSettingsChannelsRoute
+  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsWidgetRoute: typeof AppSettingsWidgetRoute
 }
 
@@ -1790,6 +1811,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsApiKeysRoute: AppSettingsApiKeysRoute,
   AppSettingsBillingRoute: AppSettingsBillingRoute,
   AppSettingsChannelsRoute: AppSettingsChannelsRoute,
+  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsWidgetRoute: AppSettingsWidgetRoute,
 }
 
