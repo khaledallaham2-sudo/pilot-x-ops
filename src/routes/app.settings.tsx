@@ -36,6 +36,8 @@ function Settings() {
               <Link key={n} to="/app/settings/api-keys" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
             ) : n === "Webhooks" ? (
               <Link key={n} to="/app/webhooks" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
+            ) : n === "Notifications" ? (
+              <Link key={n} to="/app/settings/notifications" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
             ) : n === "Billing" ? (
               <Link key={n} to="/app/settings/billing" className="block w-full text-left px-2.5 py-1.5 rounded-md text-[13px] text-muted-foreground hover:bg-accent/60">{n}</Link>
             ) : (
