@@ -20,11 +20,16 @@ export const Route = createFileRoute("/widget/embed")({
   component: WidgetEmbed,
 });
 
+function readParam(key: string): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get(key) ?? "";
+}
+
 function WidgetEmbed() {
-  const [publicKey] = useState(() => new URLSearchParams(location.search).get("key") ?? "");
-  const [initialToken] = useState(() => new URLSearchParams(location.search).get("token") ?? "");
-  const [pageUrl] = useState(() => new URLSearchParams(location.search).get("pageUrl") ?? "");
-  const [referrer] = useState(() => new URLSearchParams(location.search).get("referrer") ?? "");
+  const [publicKey] = useState(() => readParam("key"));
+  const [initialToken] = useState(() => readParam("token"));
+  const [pageUrl] = useState(() => readParam("pageUrl"));
+  const [referrer] = useState(() => readParam("referrer"));
 
   const [phase, setPhase] = useState<"loading" | "gate" | "chat" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +97,7 @@ function WidgetEmbed() {
     if (phase !== "chat" || !token) return;
     let alive = true;
     async function tick() {
-      const url = new URL("/api/public/chat/messages", location.origin);
+      const url = new URL("/api/public/chat/messages", window.location.origin);
       url.searchParams.set("token", token!);
       if (sinceRef.current) url.searchParams.set("since", sinceRef.current);
       try {
