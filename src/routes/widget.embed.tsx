@@ -97,7 +97,7 @@ function WidgetEmbed() {
     if (phase !== "chat" || !token) return;
     let alive = true;
     async function tick() {
-      const url = new URL("/api/public/chat/messages", location.origin);
+      const url = new URL("/api/public/chat/messages", window.location.origin);
       url.searchParams.set("token", token!);
       if (sinceRef.current) url.searchParams.set("since", sinceRef.current);
       try {
