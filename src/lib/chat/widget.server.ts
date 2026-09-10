@@ -233,7 +233,9 @@ export function tokenHash(token: string): string {
 export function originHost(origin: string | null | undefined): string | null {
   if (!origin) return null;
   try {
-    return new URL(origin).hostname.toLowerCase().replace(/\.+$/, "");
+    const url = new URL(origin);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
+    return url.hostname.toLowerCase().replace(/\.+$/, "");
   } catch {
     return null;
   }
@@ -261,8 +263,7 @@ export function hostMatches(host: string, allowed: string): boolean {
  * dev only (and only when WIDGET_ALLOW_LOCALHOST_DEV=1 is set). Production
  * widgets MUST configure allowed_domains explicitly.
  *
- * Lovable preview hosts (*.lovableapp.com / *.lovable.dev) are allowed as a
- * first-party exception so the customer's own Lovable-hosted site preview works.
+ * Preview hosts must be explicitly listed too: other tenants can own them.
  */
 export function isOriginAllowed(
   origin: string | null | undefined,
@@ -270,9 +271,6 @@ export function isOriginAllowed(
 ): boolean {
   const host = originHost(origin);
   if (!host) return false;
-
-  // First-party Lovable preview exception (the operator's own preview).
-  if (isLovablePreviewHost(host)) return true;
 
   const list = (allowed ?? []).map((d) => d.trim()).filter(Boolean);
   if (list.length === 0) {
@@ -287,15 +285,6 @@ function isLocalhost(host: string): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".localhost");
 }
 
-function isLovablePreviewHost(host: string): boolean {
-  return (
-    host === "lovable.dev" ||
-    host.endsWith(".lovable.dev") ||
-    host === "lovableapp.com" ||
-    host.endsWith(".lovableapp.com")
-  );
-}
-
 export const WIDGET_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -307,7 +296,7 @@ export const WIDGET_CORS_HEADERS = {
 export function jsonCors(data: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(data), {
     ...init,
-    headers: { "Content-Type": "application/json", ...WIDGET_CORS_HEADERS, ...(init.headers ?? {}) },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...WIDGET_CORS_HEADERS, ...(init.headers ?? {}) },
   });
 }
 

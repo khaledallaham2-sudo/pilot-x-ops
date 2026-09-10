@@ -71,16 +71,16 @@ function makeStubDb() {
           return chain;
         },
         delete() {
-          const filters: Array<[string, unknown]> = [];
+          const filters: Array<(row: Row) => boolean> = [];
           const chain: any = {
-            eq(col: string, val: unknown) {
-              filters.push([col, val]);
+            eq(col: string, val: unknown) { filters.push(r => (r as any)[col] === val); return chain; },
+            lt(col: string, val: string) { filters.push(r => (r as any)[col] < val); return chain; },
+            then(resolve: any) {
               for (let i = rows.length - 1; i >= 0; i--) {
-                if (filters.every(([c, v]) => (rows[i] as any)[c] === v)) rows.splice(i, 1);
+                if (filters.every(matches => matches(rows[i]))) rows.splice(i, 1);
               }
-              return chain;
+              return Promise.resolve({ error: null }).then(resolve);
             },
-            then(res: any) { return Promise.resolve({ error: null }).then(res); },
           };
           return chain;
         },
@@ -174,9 +174,11 @@ describe("api-v1 idempotency: atomic claim/finalize", () => {
       key: "old", endpoint: "POST /x", fingerprint: "new",
       auth, deps: { db, now },
     } as any);
-    // insert already exists with same PK ⇒ falls into read path; since expired
-    // we treat it as fresh so the next request can proceed.
-    expect(["fresh", "fingerprint_mismatch"]).toContain(r.state);
+    // Expiration removes the old row and obtains a real, exclusive new claim.
+    expect(r.state).toBe("fresh");
+    const duplicate = await claimIdempotency({ key: "old", endpoint: "POST /x", fingerprint: "new", auth, deps: { db, now } } as any);
+    expect(duplicate.state).toBe("in_flight");
+    expect(db.rows[0].request_fingerprint).toBe("new");
   });
 
   it("validIdempotencyKey rejects malformed inputs", async () => {

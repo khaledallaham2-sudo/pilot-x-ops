@@ -66,11 +66,8 @@ function buildScript(origin: string): string {
       iframe.style.boxShadow = "0 20px 60px rgba(0,0,0,.25)";
       launcher.style.display = "none";
       if (!iframe.src) {
-        var t = localStorage.getItem(storageKey) || "";
         var u = origin + "/widget/embed?key=" + encodeURIComponent(key) +
-          (t ? "&token=" + encodeURIComponent(t) : "") +
-          "&pageUrl=" + encodeURIComponent(location.href) +
-          "&referrer=" + encodeURIComponent(document.referrer || "");
+          "&parentOrigin=" + encodeURIComponent(location.origin);
         iframe.src = u;
       }
     } else {
@@ -81,7 +78,25 @@ function buildScript(origin: string): string {
   launcher.addEventListener("click", function () { setOpen(true); });
 
   window.addEventListener("message", function (e) {
+    if (e.origin !== origin || e.source !== iframe.contentWindow) return;
     if (!e.data || typeof e.data !== "object") return;
+    if (e.data.type === "opspilot:session" && typeof e.data.requestId === "string") {
+      var requestId = e.data.requestId;
+      var existingToken = "";
+      try { existingToken = localStorage.getItem(storageKey) || ""; } catch (_) {}
+      // Run on the embedding site so the browser supplies its actual Origin.
+      fetch(origin + "/api/public/chat/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publicKey: key, existingToken: existingToken || undefined,
+          visitor: e.data.visitor, pageUrl: location.href, referrer: document.referrer || "" })
+      }).then(async function (res) {
+        var data = await res.json();
+        iframe.contentWindow.postMessage({ type: "opspilot:session-result", requestId: requestId, ok: res.ok, data: data }, origin);
+      }).catch(function () {
+        iframe.contentWindow.postMessage({ type: "opspilot:session-result", requestId: requestId, ok: false, data: { error: "Could not start chat" } }, origin);
+      });
+    }
     if (e.data.type === "opspilot:close") setOpen(false);
     if (e.data.type === "opspilot:token" && typeof e.data.token === "string") {
       try { localStorage.setItem(storageKey, e.data.token); } catch (_) {}

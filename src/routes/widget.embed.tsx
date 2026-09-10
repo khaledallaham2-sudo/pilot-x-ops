@@ -25,16 +25,43 @@ function readParam(key: string): string {
   return new URLSearchParams(window.location.search).get(key) ?? "";
 }
 
+function parentOrigin(): string {
+  try { return new URL(readParam("parentOrigin") || document.referrer).origin; } catch { return window.location.origin; }
+}
+
+// Bootstrap from the parent so allowlisting sees the embedding site's Origin.
+// Tokens travel in postMessage/headers, never in iframe or polling URLs.
+async function requestSession(publicKey: string, visitor?: { name?: string; email?: string }): Promise<{ ok: boolean; data: any }> {
+  if (window.parent === window) {
+    const res = await fetch("/api/public/chat/session", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ publicKey, visitor }),
+    });
+    return { ok: res.ok, data: await res.json() };
+  }
+  return new Promise((resolve, reject) => {
+    const requestId = crypto.randomUUID();
+    const origin = parentOrigin();
+    const cleanup = () => { clearTimeout(timer); window.removeEventListener("message", receive); };
+    const receive = (event: MessageEvent) => {
+      if (event.source !== window.parent || event.origin !== origin ||
+          event.data?.type !== "opspilot:session-result" || event.data.requestId !== requestId) return;
+      cleanup();
+      resolve({ ok: event.data.ok === true, data: event.data.data });
+    };
+    const timer = window.setTimeout(() => { cleanup(); reject(new Error("Chat connection timed out")); }, 15_000);
+    window.addEventListener("message", receive);
+    window.parent.postMessage({ type: "opspilot:session", requestId, visitor }, origin);
+  });
+}
+
 function WidgetEmbed() {
   const [publicKey] = useState(() => readParam("key"));
-  const [initialToken] = useState(() => readParam("token"));
-  const [pageUrl] = useState(() => readParam("pageUrl"));
-  const [referrer] = useState(() => readParam("referrer"));
 
   const [phase, setPhase] = useState<"loading" | "gate" | "chat" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
   const [widget, setWidget] = useState<WidgetInfo | null>(null);
-  const [token, setToken] = useState<string | null>(initialToken || null);
+  const [token, setToken] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [name, setName] = useState("");
@@ -48,21 +75,16 @@ function WidgetEmbed() {
   const bootstrap = useCallback(async (visitor?: { name?: string; email?: string }) => {
     setPhase("loading");
     try {
-      const res = await fetch("/api/public/chat/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ publicKey, existingToken: token ?? undefined, visitor, pageUrl, referrer }),
-      });
-      const json = await res.json();
-      if (!res.ok) { setError(json.error || "Could not start chat"); setPhase("error"); return; }
+      const { ok, data: json } = await requestSession(publicKey, visitor);
+      if (!ok) { setError(json.error || "Could not start chat"); setPhase("error"); return; }
       setWidget(json.widget as WidgetInfo);
-      setToken(json.token);
-      window.parent?.postMessage({ type: "opspilot:token", token: json.token }, "*");
+      setToken(json.token ?? null);
+      window.parent?.postMessage({ type: "opspilot:token", token: json.token }, parentOrigin());
       setPhase("chat");
     } catch (e: any) {
       setError(e?.message || "Network error"); setPhase("error");
     }
-  }, [publicKey, token, pageUrl, referrer]);
+  }, [publicKey]);
 
   // Initial: probe widget config with existing token or ask for gate first
   useEffect(() => {
@@ -70,22 +92,17 @@ function WidgetEmbed() {
     (async () => {
       // Fetch widget config by attempting resume; if no token, do a HEAD via bootstrap without creating (send visitor={}).
       // Simpler: call bootstrap immediately — if a name/email is required we surface the gate afterward from widget config.
-      const res = await fetch("/api/public/chat/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ publicKey, existingToken: initialToken || undefined, pageUrl, referrer }),
-      });
-      const json = await res.json();
-      if (!res.ok) { setError(json.error || "Could not start chat"); setPhase("error"); return; }
+      const { ok, data: json } = await requestSession(publicKey);
+      if (!ok) { setError(json.error || "Could not start chat"); setPhase("error"); return; }
       setWidget(json.widget as WidgetInfo);
       const needGate = (json.widget?.requireName || json.widget?.requireEmail) && !json.resumed;
       if (needGate) {
-        // Discard the auto-created session — force user to identify. We keep the token though (it's harmless).
-        setToken(json.token);
+        // No session is allocated until the required identity fields are supplied.
+        setToken(json.token ?? null);
         setPhase("gate");
       } else {
-        setToken(json.token);
-        window.parent?.postMessage({ type: "opspilot:token", token: json.token }, "*");
+        setToken(json.token ?? null);
+        window.parent?.postMessage({ type: "opspilot:token", token: json.token }, parentOrigin());
         setPhase("chat");
       }
     })().catch((e) => { setError(e?.message || "Network error"); setPhase("error"); });
@@ -98,10 +115,9 @@ function WidgetEmbed() {
     let alive = true;
     async function tick() {
       const url = new URL("/api/public/chat/messages", window.location.origin);
-      url.searchParams.set("token", token!);
       if (sinceRef.current) url.searchParams.set("since", sinceRef.current);
       try {
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { headers: { "X-Widget-Token": token! } });
         const json = await res.json();
         if (!alive || !res.ok) return;
         const newMsgs: Msg[] = json.messages ?? [];
@@ -197,7 +213,7 @@ function WidgetEmbed() {
         <div style={styles.title}>{widget?.welcomeTitle || "How can we help?"}</div>
         <div style={styles.subtitle}>{widget?.welcomeMessage || "We usually reply in a few minutes."}</div>
       </div>
-      <button style={styles.close} onClick={() => window.parent?.postMessage({ type: "opspilot:close" }, "*")} aria-label="Close">×</button>
+      <button style={styles.close} onClick={() => window.parent?.postMessage({ type: "opspilot:close" }, parentOrigin())} aria-label="Close">×</button>
     </div>
   );
 

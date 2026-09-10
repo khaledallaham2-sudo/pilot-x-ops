@@ -13,6 +13,7 @@ async function assertMember(ctx: { supabase: any; userId: string }, orgId: strin
     .eq("status", "active")
     .maybeSingle();
   if (error || !data) throw new Error("Not a member of organization");
+  if (data.role === "viewer") throw new Error("Read-only members cannot run AI operations");
   return data.role as string;
 }
 

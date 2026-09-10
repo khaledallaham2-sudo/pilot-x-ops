@@ -2,7 +2,7 @@
 // Loads the same /widget/embed iframe used by customer sites, pointed at
 // the OpsPilot HQ workspace (public_key = "opspilot_hq_public"). AI first;
 // hands off to the human team on escalation triggers.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { MessageCircle, X } from "lucide-react";
 
@@ -16,6 +16,7 @@ export function OpsPilotChatLauncher() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Iframe stays mounted (hidden) once opened so the conversation persists
   // while the visitor browses the site.
@@ -23,10 +24,29 @@ export function OpsPilotChatLauncher() {
     if (open) setMounted(true);
   }, [open]);
 
-  // Listen for close events posted from inside the iframe.
+  // The iframe requests sessions from its parent so Origin identifies this site.
   useEffect(() => {
-    const onMsg = (e: MessageEvent) => {
+    const onMsg = async (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       if (e?.data?.type === "opspilot:close") setOpen(false);
+      const storageKey = `opspilot.token.${WIDGET_KEY}`;
+      if (e.data?.type === "opspilot:token" && typeof e.data.token === "string") {
+        try { localStorage.setItem(storageKey, e.data.token); } catch { /* storage may be disabled */ }
+      }
+      if (e.data?.type !== "opspilot:session" || typeof e.data.requestId !== "string") return;
+      let existingToken: string | undefined;
+      try { existingToken = localStorage.getItem(storageKey) || undefined; } catch { /* storage may be disabled */ }
+      let ok = false;
+      let data: unknown = { error: "Could not start chat" };
+      try {
+        const res = await fetch("/api/public/chat/session", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ publicKey: WIDGET_KEY, existingToken, visitor: e.data.visitor, pageUrl: location.href, referrer: document.referrer }),
+        });
+        data = await res.json();
+        ok = res.ok;
+      } catch { /* Return the generic error to the iframe. */ }
+      iframeRef.current?.contentWindow?.postMessage({ type: "opspilot:session-result", requestId: e.data.requestId, ok, data }, window.location.origin);
     };
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
@@ -54,6 +74,7 @@ export function OpsPilotChatLauncher() {
         <div className="h-full w-full rounded-2xl overflow-hidden shadow-2xl shadow-black/40 border border-border bg-background">
           {mounted && (
             <iframe
+              ref={iframeRef}
               title="Chat with OpsPilot"
               src={iframeSrc}
               className="h-full w-full border-0"

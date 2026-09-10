@@ -27,6 +27,10 @@
 
 -- 1. Stale-run recovery in automation_event_claim.
 --    Drops and recreates the function with a pre-pass that fails stuck runs.
+-- Fresh installs reach this file before the automation tables exist.
+-- The forward repair migration installs the claim function after those tables.
+DO $migration$ BEGIN
+IF to_regclass('public.automation_event_queue') IS NOT NULL THEN
 CREATE OR REPLACE FUNCTION public.automation_event_claim(_limit INT DEFAULT 25)
 RETURNS SETOF public.automation_event_queue
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -69,6 +73,8 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.automation_event_claim(INT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.automation_event_claim(INT) TO service_role;
+END IF;
+END $migration$;
 
 -- 2. Chain-depth propagation via session variable.
 --    The automation worker sets app.automation_chain_depth before executing

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/public/portal/magic-link/request")({
         const slug = parsed.data.slug.toLowerCase();
         const emailNorm = parsed.data.email.trim().toLowerCase();
 
-        // Rate limits (fail-open on infra error inside consumeRate)
+        // Rate limits fail closed if the limiter is unavailable.
         const ipHash = hashIp(clientIp(request)) ?? "anon";
         const perIp = await consumeRate(null, `req:ip:${ipHash}`, "magic_link_request", 3600, 20);
         if (!perIp.allowed) return json(GENERIC);

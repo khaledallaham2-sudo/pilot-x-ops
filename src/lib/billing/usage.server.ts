@@ -134,14 +134,11 @@ export async function getCurrentPeriodUsage(
   if (kind === "counter") {
     const { data, error } = await db.rpc("billing_usage_current_period", { _org: orgId, _metric: metric });
     if (error) {
-      // Fail-safe: if the usage RPC errors (missing function, permission
-      // issue, transient DB error), treat current usage as 0 rather than
-      // crashing the caller. This prevents billing-infra hiccups from
-      // turning every API request into a 500.
-      console.error("[billing.usage] getCurrentPeriodUsage RPC failed:", (error as any)?.message ?? error);
-      return 0;
+      throw new Error("Billing usage lookup unavailable");
     }
-    return typeof data === "number" ? data : Number(data ?? 0);
+    const usage = typeof data === "number" ? data : typeof data === "string" && data.trim() ? Number(data) : NaN;
+    if (!Number.isSafeInteger(usage) || usage < 0) throw new Error("Billing usage lookup unavailable");
+    return usage;
   }
   return computeGauge(orgId, metric, db);
 }
@@ -225,18 +222,13 @@ export async function checkUsageLimit(
   const entitlement = await getEntitlement(orgId, metric);
 
   // No subscription at all → block. Grandfathered orgs always have one.
-  if (!entitlement.subscriptionStatus) {
+  if (!entitlement.subscriptionStatus || !entitlement.allowed) {
     return { allowed: false, limit: 0, usage: 0, remaining: 0, entitlement };
   }
 
   // Unlimited short-circuits the (potentially expensive) usage query.
   if (entitlement.valueType === "unlimited") {
     return { allowed: true, limit: null, usage: 0, remaining: null, entitlement };
-  }
-
-  // Subscription state revoked access even though the plan defines a limit.
-  if (!entitlement.allowed && entitlement.valueType !== "number") {
-    return { allowed: false, limit: 0, usage: 0, remaining: 0, entitlement };
   }
 
   const limit = Math.max(0, entitlement.limit ?? 0);
@@ -265,7 +257,7 @@ export async function assertUsageLimit(
   const res = await checkUsageLimit(orgId, metric, delta, deps);
   if (res.allowed) return;
 
-  if (!res.entitlement.subscriptionStatus) {
+  if (!res.entitlement.subscriptionStatus || !res.entitlement.allowed) {
     throw new BillingError(
       BILLING_ERROR.subscription_required,
       "This workspace has no active subscription.",

@@ -358,8 +358,8 @@ describe("wiring: API handler enforces billing before + meters after", () => {
   test("api_requests metering only runs on 2xx responses (idempotent replays return earlier)", () => {
     expect(src).toMatch(/res\.status\s*>=\s*200\s*&&\s*res\.status\s*<\s*300[\s\S]{0,400}recordUsage\(\s*{[\s\S]{0,300}metric:\s*["']api_requests["']/);
   });
-  test("metering key derives from Idempotency-Key when present (retry-safe)", () => {
-    expect(src).toMatch(/usageKey\s*=\s*idemHeader\s*\?\s*`api:\$\{idemHeader\}`/);
+  test("each executed request receives a distinct metering key", () => {
+    expect(src).toContain("const usageKey = `api:${crypto.randomUUID()}`");
   });
   test("idempotency replay returns before the metering block runs", () => {
     // The replay branch returns a fresh Response inline; recordUsage() only

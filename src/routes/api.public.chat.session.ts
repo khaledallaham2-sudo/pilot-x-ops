@@ -3,6 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { WIDGET_CORS_HEADERS, jsonCors, mintWidgetToken, tokenHash, verifyWidgetToken, isOriginAllowed, ensureWidgetSecret } from "@/lib/chat/widget.server";
+import { clientIp, consumeRate, hashIp } from "@/lib/portal/portal.server";
 
 const BodySchema = z.object({
   publicKey: z.string().min(8).max(200),
@@ -16,10 +17,7 @@ const BodySchema = z.object({
 });
 
 // Conservative rate limits for session creation: 20 per visitor IP per 10 min.
-// Per-IP via the x-forwarded-for hash stored on chat_visitors; enforced by
-// counting session_create buckets keyed to the visitor_session of the most
-// recent session for that IP. (IP-level enforcement is best-effort because
-// the public route only sees the visitor after creation.)
+// Consume the IP bucket BEFORE creating any visitor, conversation, or session.
 const SESSION_CREATE_WINDOW_SEC = 600; // 10 min
 const SESSION_CREATE_MAX = 20;
 
@@ -77,9 +75,17 @@ export const Route = createFileRoute("/api/public/chat/session")({
         }
 
         // ---- New visitor + conversation ----
-        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+        if ((widget.require_name && !parsed.data.visitor?.name?.trim()) ||
+            (widget.require_email && !parsed.data.visitor?.email)) {
+          return jsonCors({ widget: widgetPublic(widget), resumed: false, requiresIdentity: true });
+        }
         const ua = request.headers.get("user-agent") ?? null;
-        const ipHash = ip ? (await import("node:crypto")).createHash("sha256").update(ip).digest("hex").slice(0, 32) : null;
+        const ipHash = hashIp(clientIp(request));
+        const rate = await consumeRate(
+          channel.organization_id, `chat:session:${channel.id}:${ipHash ?? "unknown"}`,
+          "portal_visit", SESSION_CREATE_WINDOW_SEC, SESSION_CREATE_MAX,
+        );
+        if (!rate.allowed) return jsonCors({ error: "Rate limited" }, { status: 429 });
 
         const { data: visitor, error: vErr } = await supabaseAdmin
           .from("chat_visitors")
@@ -116,7 +122,7 @@ export const Route = createFileRoute("/api/public/chat/session")({
 
         await ensureWidgetSecret(channel.id, channel.organization_id);
         const token = await mintWidgetToken({ v: visitor.id, c: conv.id, o: channel.organization_id, a: channel.id });
-        const { data: session } = await supabaseAdmin.from("visitor_sessions").insert({
+        const { data: session, error: sessionErr } = await supabaseAdmin.from("visitor_sessions").insert({
           organization_id: channel.organization_id,
           channel_account_id: channel.id,
           visitor_id: visitor.id,
@@ -125,17 +131,7 @@ export const Route = createFileRoute("/api/public/chat/session")({
           expires_at: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
         }).select("id").single();
 
-        // Best-effort session-create rate accounting (uses the new session row).
-        if (session) {
-          try {
-            await supabaseAdmin.rpc("visitor_rate_limit_consume", {
-              _org: channel.organization_id,
-              _visitor_session: session.id,
-              _kind: "session_create",
-              _window_seconds: SESSION_CREATE_WINDOW_SEC,
-            });
-          } catch { /* rate accounting is best-effort; never block on RPC error */ }
-        }
+        if (sessionErr || !session) return jsonCors({ error: "Could not start session" }, { status: 500 });
 
         return jsonCors({
           token,

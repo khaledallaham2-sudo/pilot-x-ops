@@ -1,4 +1,4 @@
-// GET  /api/public/chat/messages?token=...&since=ISO  → list visible messages
+// GET  /api/public/chat/messages?since=ISO with X-Widget-Token → visible messages
 // POST /api/public/chat/messages  { token, body }     → visitor sends a message
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/chat/messages")({
 
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const token = url.searchParams.get("token");
+        const token = request.headers.get("x-widget-token");
         const since = url.searchParams.get("since");
         const payload = await verifyWidgetToken(token);
         if (!payload) return jsonCors({ error: "Invalid token" }, { status: 401 });
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/public/chat/messages")({
           .eq("conversation_id", payload.c)
           .eq("organization_id", payload.o)
           .eq("is_internal", false)
-          .in("kind", ["customer", "ai", "agent", "system"])
+          .in("kind", ["customer", "ai", "agent"])
           .order("created_at", { ascending: true })
           .limit(200);
         if (since) q = q.gt("created_at", since);
@@ -126,17 +126,19 @@ export const Route = createFileRoute("/api/public/chat/messages")({
         // ---- AI trigger guard: per-hour cap + idempotency lock ----
         try {
           // Per-hour AI-trigger cap (atomic, per visitor session)
-          const { data: aiCount } = await supabaseAdmin.rpc("visitor_rate_limit_consume", {
+          const { data: aiCount, error: aiRateError } = await supabaseAdmin.rpc("visitor_rate_limit_consume", {
             _org: payload.o,
             _visitor_session: payload.sessionId,
             _kind: "ai_trigger",
             _window_seconds: AI_WINDOW_SEC,
           });
-          if ((aiCount as number) > AI_MAX) {
+          if (aiRateError || typeof aiCount !== "number" || !Number.isSafeInteger(aiCount) || aiCount < 1 || aiCount > AI_MAX) {
             // Soft-skip AI: the message is still delivered, but no AI reply.
             return jsonCors({ ok: true, id: msg.id, at: msg.created_at, aiSkipped: "ai_rate_cap" });
           }
-        } catch { /* best-effort */ }
+        } catch {
+          return jsonCors({ ok: true, id: msg.id, at: msg.created_at, aiSkipped: "ai_rate_cap" });
+        }
 
         // Best-effort AI response (does nothing if channel is human-only, agent paused,
         // conversation closed, or AI already responded to this message).
