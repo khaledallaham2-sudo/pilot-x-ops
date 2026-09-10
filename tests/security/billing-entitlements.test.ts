@@ -7,9 +7,9 @@ import { BILLING_ERROR, FEATURES, METRICS } from "@/lib/billing/features";
 function snap(partial: Partial<SubscriptionSnapshot>): SubscriptionSnapshot {
   return {
     status: "active",
-    current_period_end: null,
+    current_period_end: new Date(Date.now() + 86400_000).toISOString(),
     cancel_at_period_end: false,
-    trial_end: null,
+    trial_end: new Date(Date.now() + 86400_000).toISOString(),
     ...partial,
   };
 }

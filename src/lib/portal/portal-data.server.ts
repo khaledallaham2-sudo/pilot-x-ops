@@ -9,14 +9,23 @@ export async function listPortalConversations(session: Session, limit = 50) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("conversations")
-    .select("id, subject, status, priority, channel, last_message_at, last_message_preview, message_count")
+    .select("id, subject, status, priority, channel, messages(body, created_at)")
     .eq("organization_id", session.organizationId)
     .eq("customer_id", session.customerId)
     .in("channel", ["customer_portal", "email", "chat", "live_chat"])
+    .eq("messages.is_internal", false)
+    .in("messages.kind", ["customer", "agent", "ai"])
+    .order("created_at", { referencedTable: "messages", ascending: false })
+    .limit(1, { referencedTable: "messages" })
     .order("last_message_at", { ascending: false })
     .limit(limit);
   if (error) return [];
-  return data ?? [];
+  // The staff inbox preview/count includes internal notes and must never leave it.
+  return (data ?? []).map(({ messages, ...conversation }) => ({
+    ...conversation,
+    last_message_preview: messages[0]?.body?.slice(0, 200) ?? null,
+    last_message_at: messages[0]?.created_at ?? null,
+  }));
 }
 
 export async function getPortalConversation(session: Session, conversationId: string) {

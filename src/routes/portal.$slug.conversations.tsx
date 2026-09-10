@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PortalShell, type PortalBranding } from "@/components/portal/portal-chrome";
 
-type Conv = { id: string; subject: string | null; status: string; last_message_at: string; last_message_preview: string | null; channel: string; message_count: number };
+type Conv = { id: string; subject: string | null; status: string; last_message_at: string | null; last_message_preview: string | null; channel: string };
 
 export const Route = createFileRoute("/portal/$slug/conversations")({
   ssr: false,
@@ -53,7 +53,7 @@ function PortalConversations() {
                     </div>
                     <div className="text-xs text-slate-500 mt-1 line-clamp-1">{c.last_message_preview ?? "—"}</div>
                   </div>
-                  <div className="text-xs text-slate-400 shrink-0">{new Date(c.last_message_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-slate-400 shrink-0">{c.last_message_at ? new Date(c.last_message_at).toLocaleDateString() : ""}</div>
                 </div>
               </Link>
             ))}

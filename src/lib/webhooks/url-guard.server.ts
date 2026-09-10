@@ -40,7 +40,7 @@ function isPrivateIPv6(host: string): boolean {
   // Strip brackets, lowercase, handle scope id.
   const h = host.replace(/^\[|\]$/g, "").toLowerCase().split("%")[0];
   if (h === "::" || h === "::1") return true;
-  if (h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) return true; // link-local + ULA
+  if (/^fe[89ab][0-9a-f]:/.test(h) || h.startsWith("fc") || h.startsWith("fd")) return true; // fe80::/10 + ULA
   if (h.startsWith("ff")) return true; // multicast
   // IPv4-mapped dotted: ::ffff:a.b.c.d
   const mapped = h.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
@@ -57,7 +57,7 @@ function isPrivateIPv6(host: string): boolean {
 }
 
 function isDangerousHostname(host: string): boolean {
-  const h = host.toLowerCase();
+  const h = host.toLowerCase().replace(/\.+$/, "");
   if (!h) return true;
   if (h === "localhost" || h.endsWith(".localhost")) return true;
   if (h === "metadata.google.internal") return true;

@@ -87,12 +87,12 @@ test("malformed Origin rejected", async () => {
   expect(isOriginAllowed("://", ["example.com"])).toBe(false);
 });
 
-test("Lovable preview hosts always allowed (first-party exception)", async () => {
+test("Lovable preview hosts require explicit allowlisting", async () => {
   const { isOriginAllowed } = await importFresh();
   expect(isOriginAllowed("https://myapp.lovable.app", [])).toBe(false); // lovable.app not in allowlist
-  expect(isOriginAllowed("https://myapp.lovableapp.com", [])).toBe(true);
-  expect(isOriginAllowed("https://myapp.lovable.dev", [])).toBe(true);
-  expect(isOriginAllowed("https://lovable.dev", [])).toBe(true);
+  expect(isOriginAllowed("https://myapp.lovableapp.com", [])).toBe(false);
+  expect(isOriginAllowed("https://myapp.lovable.dev", [])).toBe(false);
+  expect(isOriginAllowed("https://lovable.dev", [])).toBe(false);
 });
 
 test("multiple allowed domains", async () => {

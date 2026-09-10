@@ -63,7 +63,8 @@ export function hashIp(ip: string | null): string | null {
 }
 
 export function clientIp(request: Request): string | null {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  // Cloudflare overwrites this header; the leftmost X-Forwarded-For is client-controlled.
+  return request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
 }
 
 // -------- Session resolution ------------------------------------------------
@@ -128,16 +129,22 @@ export async function consumeRate(
   windowSeconds: number,
   max: number
 ): Promise<{ allowed: boolean; count: number }> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.rpc("portal_rate_limit_consume", {
-    _org: orgId,
-    _bucket_key: bucketKey,
-    _kind: kind,
-    _window_seconds: windowSeconds,
-  } as never);
-  if (error) return { allowed: true, count: 0 }; // fail-open on infra glitch (limiter is defense-in-depth)
-  const count = (data as number | null) ?? 0;
-  return { allowed: count <= max, count };
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.rpc("portal_rate_limit_consume", {
+      _org: orgId,
+      _bucket_key: bucketKey,
+      _kind: kind,
+      _window_seconds: windowSeconds,
+    } as never);
+    if (error || typeof data !== "number" || !Number.isSafeInteger(data) || data < 1) {
+      return { allowed: false, count: 0 };
+    }
+    const count = data;
+    return { allowed: count <= max, count };
+  } catch {
+    return { allowed: false, count: 0 };
+  }
 }
 
 // -------- Magic-link email --------------------------------------------------

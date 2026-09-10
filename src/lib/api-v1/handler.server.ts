@@ -86,9 +86,8 @@ export function withApi<TBody = unknown>(
             ...(err.metric ? { "x-billing-metric": err.metric } : {}),
           });
         }
-        // Billing-infra failures (RPC errors, connection issues, etc.) should
-        // not hard-block API requests. Log and continue instead of returning 500.
-        console.error("[billing] assertUsageLimit threw non-BillingError:", (err as Error)?.message ?? err);
+        console.error("[billing] usage check unavailable");
+        return apiError(503, "internal_error", "Billing usage check unavailable. Retry later.");
       }
 
       // 3. BODY
@@ -127,7 +126,7 @@ export function withApi<TBody = unknown>(
       let claimed = false;
       let fingerprint = "";
       if (opts.idempotent && idemHeader) {
-        fingerprint = fingerprintRequest(opts.method, opts.endpoint, bodyRaw);
+        fingerprint = fingerprintRequest(opts.method, new URL(request.url).pathname, bodyRaw);
         const claim = await claimIdempotency({
           key: idemHeader, endpoint: opts.endpoint, auth, fingerprint,
         });
@@ -171,13 +170,13 @@ export function withApi<TBody = unknown>(
             const cloned = res.clone();
             const txt = await cloned.text();
             const parsed = txt ? JSON.parse(txt) : null;
-            void finalizeIdempotency({
+            await finalizeIdempotency({
               key: idemHeader!, endpoint: opts.endpoint, auth,
               status: res.status, body: parsed,
-            }).catch(() => {});
+            });
           } catch {
-            // If we can't buffer the body, drop the claim so retries work.
-            void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
+            // The write already succeeded. Keep its reservation to prevent duplication.
+            console.error("[api] Could not persist idempotent response");
           }
         } else {
           void releaseIdempotency({ key: idemHeader!, endpoint: opts.endpoint, auth }).catch(() => {});
@@ -186,14 +185,11 @@ export function withApi<TBody = unknown>(
 
       // 7. USAGE METERING (Stage F). Counted per FRESH handler execution —
       // idempotent replays never reach this line because they returned above
-      // at claim.state === "replay". Deterministic key: idem-header when
-      // present so a retry inside the same idem window is a no-op; otherwise
-      // a random suffix so we count each fresh call exactly once.
-      const usageKey = idemHeader
-        ? `api:${idemHeader}`
-        : `api:${crypto.randomUUID()}`;
+      // at claim.state === "replay". Each executed request gets a fresh usage
+      // key: clients cannot suppress metering by repeating an arbitrary header.
+      const usageKey = `api:${crypto.randomUUID()}`;
       if (res.status >= 200 && res.status < 300) {
-        void recordUsage({
+        await recordUsage({
           orgId: auth.organizationId, metric: "api_requests", quantity: 1,
           sourceType: "api_request", sourceId: null,
           idempotencyKey: usageKey,

@@ -63,6 +63,14 @@ export async function claimIdempotency(params: {
   const now = params.deps?.now ?? Date.now;
   const expires = new Date(now() + (params.ttlSeconds ?? 86400) * 1000).toISOString();
 
+  // Expired records must be removed before competing for a new unique claim.
+  const { error: pruneError } = await db.from("api_idempotency_keys").delete()
+    .eq("api_key_id", params.auth.keyId)
+    .eq("endpoint", params.endpoint)
+    .eq("idempotency_key", params.key)
+    .lt("expires_at", new Date(now()).toISOString());
+  if (pruneError) throw new Error("Idempotency store unavailable");
+
   // Attempt to INSERT the in-flight placeholder. If it succeeds we own the
   // slot. If it conflicts we read the existing row.
   const { error: insErr } = await db.from("api_idempotency_keys").insert({
@@ -77,6 +85,7 @@ export async function claimIdempotency(params: {
   });
 
   if (!insErr) return { state: "fresh" };
+  if (insErr.code !== "23505") throw new Error("Idempotency store unavailable");
 
   // Uniqueness violation ⇒ some row exists. Load it and dispatch.
   const { data } = await db
@@ -87,8 +96,8 @@ export async function claimIdempotency(params: {
     .eq("idempotency_key", params.key)
     .maybeSingle();
 
-  if (!data) return { state: "fresh" }; // extremely rare TOCTOU; treat as new
-  if (new Date((data as any).expires_at).getTime() < now()) return { state: "fresh" };
+  if (!data) throw new Error("Idempotency claim changed; retry the request");
+  if (new Date((data as any).expires_at).getTime() < now()) return { state: "in_flight" };
   if ((data as any).request_fingerprint !== params.fingerprint) return { state: "fingerprint_mismatch" };
   if ((data as any).response_status === IN_FLIGHT_STATUS) return { state: "in_flight" };
   return {
@@ -111,11 +120,12 @@ export async function finalizeIdempotency(params: {
   // MUST NOT contain secrets, key hashes, auth context, or provider raw
   // credentials — call sites already redact these before responding.
   const db = params.deps?.db ?? (await defaultDb());
-  await db.from("api_idempotency_keys")
+  const { error } = await db.from("api_idempotency_keys")
     .update({ response_status: params.status, response_body: params.body as any })
     .eq("api_key_id", params.auth.keyId)
     .eq("endpoint", params.endpoint)
     .eq("idempotency_key", params.key);
+  if (error) throw new Error("Idempotency finalization failed");
 }
 
 /** Release a claimed slot on non-2xx / handler error so retries can succeed. */

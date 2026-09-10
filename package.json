@@ -9,7 +9,10 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "test:db": "python3 scripts/check-database-security.py"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -58,7 +61,7 @@
     "react-hook-form": "^7.71.2",
     "react-resizable-panels": "^4.6.5",
     "recharts": "^2.15.4",
-    "sanitize-html": "^2.17.6",
+    "sanitize-html": "^2.17.7",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.1",

@@ -19,7 +19,9 @@ export interface SubscriptionSnapshot {
 export function grantsAccess(sub: SubscriptionSnapshot, now: Date = new Date()): boolean {
   switch (sub.status) {
     case "active":
+      return withinPeriodEnd(sub, now);
     case "trialing":
+      return !!sub.trial_end && new Date(sub.trial_end).getTime() > now.getTime();
     case "internal":
       return true;
     // Grace: past_due keeps access until period end so a failed retry does

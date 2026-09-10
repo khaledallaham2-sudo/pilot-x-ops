@@ -98,9 +98,11 @@ export function extractKey(req: Request): ExtractResult {
 
 /** Best-effort client IP for rate limiting (never stored raw). */
 export function clientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf;
   const xf = req.headers.get("x-forwarded-for");
   if (xf) return xf.split(",")[0]!.trim();
-  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "0.0.0.0";
+  return req.headers.get("x-real-ip") ?? "0.0.0.0";
 }
 
 // ---------------------------------------------------------------------------
@@ -201,7 +203,7 @@ export async function authenticateApiKey(
   }
 
   // Fire-and-forget last-used bump. Failures MUST NOT block auth.
-  void db.rpc("api_key_touch_last_used", { _id: meta.id }).catch(() => {});
+  void Promise.resolve(db.rpc("api_key_touch_last_used", { _id: meta.id })).catch(() => {});
 
   return {
     ok: true,

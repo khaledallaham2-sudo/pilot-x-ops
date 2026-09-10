@@ -4,7 +4,7 @@ An AI-native operating system for customer operations: unified inbox, AI
 agents, knowledge base, automations, CRM, ticketing, a branded customer
 portal, a versioned public API, webhooks, and Stripe-powered billing.
 
-Built on TanStack Start (React 19 + Vite 7), Supabase (Auth / Postgres +
+Built on TanStack Start (React 19 + Vite 8), Supabase (Auth / Postgres +
 pgvector / Realtime / RLS), Lovable AI Gateway (Gemini), Resend, and
 Stripe. Multi-tenant by construction — every row is scoped by
 `organization_id` and gated by Row-Level Security.
@@ -17,7 +17,7 @@ Stripe. Multi-tenant by construction — every row is scoped by
 bun install
 bun run dev              # http://localhost:8080
 bun test                 # full security + integration suite
-bunx tsgo --noEmit       # typecheck
+bun run typecheck       # typecheck
 bun run build            # production build
 ```
 
@@ -38,7 +38,7 @@ Never commit a real `.env` — `.gitignore` excludes it.
 ## 3. Database & Supabase
 
 - Schema lives under `supabase/migrations/*.sql` and is applied in
-  timestamp order. Every migration is idempotent and additive.
+  timestamp order. Apply each migration once; forward repair migrations are additive.
 - Every `public` table has RLS enabled and explicit `GRANT`s (see
   `<public-schema-grants>` conventions).
 - Extensions used: `pgcrypto`, `pgvector`, `pg_cron` (for worker ticks).
@@ -80,7 +80,9 @@ Required secrets: `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`.
 - Outbound conversation replies go through Resend with per-thread
   `Message-Id`/`In-Reply-To` headers.
 - Inbound email is received at `POST /api/public/email/inbound` and is
-  authenticated via HMAC signature using `RESEND_WEBHOOK_SECRET`.
+  authenticated using a constant-time comparison of the `x-webhook-secret`
+  header with `RESEND_WEBHOOK_SECRET`. It accepts a normalized payload; native
+  signed Resend events require an adapter.
 - Configure your sending domain and DNS (SPF/DKIM) in the Resend
   dashboard before enabling email channels in the app.
 
@@ -110,7 +112,7 @@ attached from Project Settings → Domains.
 
 ## 9. Test suite
 
-`bun test` runs the full security + integration suite (400+ tests
+`bun test` runs the security + regression suite (471 tests
 covering RLS, tenancy triggers, API-key scopes, idempotency, rate
 limiting, Stripe adapter, portal isolation, auth hardening, and
 onboarding).
@@ -131,3 +133,11 @@ onboarding).
       project.
 - [ ] Re-point any custom domain DNS at the new hosting.
 - [ ] Run `bun test` and `bun run build` on the transferred repo.
+
+## Security verification
+
+See [the September 2026 review](docs/security-review-2026-09-10.md) for findings,
+checks, deployment steps, and remaining limitations. Run `bun run test:db`
+(with Docker and Python 3) for a fresh migration replay and actual RLS checks
+in a disposable database. The Bun suite uses pure functions, source checks,
+and simulated transports; it does not by itself validate a deployed database.

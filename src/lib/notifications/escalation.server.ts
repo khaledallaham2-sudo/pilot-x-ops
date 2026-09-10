@@ -1,5 +1,6 @@
 // Best-effort out-of-band notifications for AI escalations.
 // Never throws — failures are logged and swallowed.
+import { validateWebhookUrl } from "@/lib/webhooks/url-guard.server";
 
 type EscalationPayload = {
   orgId: string;
@@ -47,6 +48,9 @@ export async function notifyEscalation(p: EscalationPayload): Promise<void> {
 
 async function sendSlack(webhookUrl: string, m: { subject: string; reason: string; preview: string; link: string }) {
   try {
+    // Settings can be written through the database API, bypassing the UI.
+    const url = new URL(validateWebhookUrl(webhookUrl));
+    if (url.hostname !== "hooks.slack.com" || url.port || !url.pathname.startsWith("/services/")) return;
     const body = {
       text: `${m.subject}\n${m.preview}\n${m.link}`,
       blocks: [
@@ -60,8 +64,10 @@ async function sendSlack(webhookUrl: string, m: { subject: string; reason: strin
         ] },
       ].filter(Boolean),
     };
-    const res = await fetch(webhookUrl, {
+    const res = await fetch(url, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });

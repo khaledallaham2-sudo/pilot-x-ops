@@ -167,7 +167,7 @@ export async function checkUsageLimit(
   if (!ent.subscriptionStatus) {
     return { allowed: false, limit: 0, usage: currentUsage, remaining: 0 };
   }
-  if (!ent.allowed && ent.valueType !== "unlimited" && ent.valueType !== "number") {
+  if (!ent.allowed) {
     return { allowed: false, limit: 0, usage: currentUsage, remaining: 0 };
   }
   if (ent.valueType === "unlimited") {
